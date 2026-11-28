@@ -16,7 +16,9 @@ public record Output<T> (int status, T result, String error) {
     public static <T> Output<T> notFound(String error) {
         return new Output<>(404, null, error);
     }
-
+    public static <T> Output<T> conflict(String error) {
+        return new Output<>(409, null, error);
+    }
     public boolean isSuccess() {
         return status >= 200 && status < 300;
     }
