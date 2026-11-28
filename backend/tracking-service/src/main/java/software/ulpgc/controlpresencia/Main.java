@@ -34,7 +34,7 @@ public class Main {
         RegisterPresenceUseCase swingUseCase = new RegisterPresenceUseCase(publisher, deviceReader, parser);
         deviceReader.execute(e -> swingUseCase.execute(null));
 
-        Javalin app = Javalin.create().start(7070);
+        Javalin app = Javalin.create(cfg -> cfg.bundledPlugins.enableCors(cors -> cors.addRule(it -> it.anyHost()))).start(7070);
         app.post("/events", context -> {
             DeviceReader httpReader = () -> context.queryParam("event");
             RegisterPresenceUseCase httpUseCase = new RegisterPresenceUseCase(publisher, httpReader, parser);

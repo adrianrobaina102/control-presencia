@@ -26,7 +26,7 @@ public class Main {
         UpdateBuildingUseCase updateBuildingUseCase = new UpdateBuildingUseCase(writer, reader);
         DeleteBuildingUseCase deleteBuildingUseCase = new DeleteBuildingUseCase(writer, reader);
 
-        Javalin app = Javalin.create();
+        Javalin app = Javalin.create(cfg -> cfg.bundledPlugins.enableCors(cors -> cors.addRule(it -> it.anyHost())));
         new GetBuildingEndPoint(getBuildingUseCase, gson).execute(app);
         new ListBuildingsEndPoint(listBuildingsUseCase, gson).execute(app);
         new CreateBuildingEndPoint(gson, createBuildingUseCase).execute(app);

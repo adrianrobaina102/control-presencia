@@ -3,9 +3,11 @@ package software.ulpgc.controlpresencia;
 import com.google.gson.*;
 import io.javalin.Javalin;
 import software.ulpgc.controlpresencia.architecture.ports.EmployeeReader;
-import software.ulpgc.controlpresencia.architecture.ports.EmployeeWriter;
-import software.ulpgc.controlpresencia.architecture.usecases.*;
-import software.ulpgc.controlpresencia.infrastructure.adapters.*;
+import software.ulpgc.controlpresencia.architecture.usecases.GetEmployeeUseCase;
+import software.ulpgc.controlpresencia.architecture.usecases.ListEmployeesUseCase;
+import software.ulpgc.controlpresencia.infrastructure.adapters.GetEmployeeEndPoint;
+import software.ulpgc.controlpresencia.infrastructure.adapters.JsonEmployeeReader;
+import software.ulpgc.controlpresencia.infrastructure.adapters.ListEmployeesEndPoint;
 
 import java.io.File;
 import java.time.LocalDate;
@@ -21,19 +23,12 @@ public class Main {
                 .create();
 
         EmployeeReader reader = new JsonEmployeeReader(file, gson);
-        EmployeeWriter writer = new JsonFileEmployeeWriter(file, gson);
         GetEmployeeUseCase getEmployeeUseCase = new GetEmployeeUseCase(reader);
         ListEmployeesUseCase listEmployeesUseCase = new ListEmployeesUseCase(reader);
-        CreateEmployeeUseCase createEmployeeUseCase = new CreateEmployeeUseCase(writer, reader);
-        UpdateEmployeeUseCase updateEmployeeUseCase = new UpdateEmployeeUseCase(writer, reader);
-        DeleteEmployeeUseCase deleteEmployeeUseCase = new DeleteEmployeeUseCase(writer, reader);
 
-        Javalin app = Javalin.create();
+        Javalin app = Javalin.create(cfg -> cfg.bundledPlugins.enableCors(cors -> cors.addRule(it -> it.anyHost())));
         new GetEmployeeEndPoint(getEmployeeUseCase, gson).execute(app);
         new ListEmployeesEndPoint(listEmployeesUseCase, gson).execute(app);
-        new CreateEmployeeEndPoint(gson, createEmployeeUseCase).execute(app);
-        new UpdateEmployeeEndPoint(gson, updateEmployeeUseCase).execute(app);
-        new DeleteEmployeeEndPoint(gson, deleteEmployeeUseCase).execute(app);
         app.start(7072);
 
         System.out.println("Employee-service activo en http://localhost:7072");

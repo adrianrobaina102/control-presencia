@@ -26,7 +26,7 @@ public class Main {
         GetScheduleUseCase getScheduleUseCase = new GetScheduleUseCase(reader);
         ListSchedulesUseCase listSchedulesUseCase = new ListSchedulesUseCase(reader);
 
-        Javalin app = Javalin.create();
+        Javalin app = Javalin.create(cfg -> cfg.bundledPlugins.enableCors(cors -> cors.addRule(it -> it.anyHost())));
         new GetScheduleEndPoint(getScheduleUseCase, gson).execute(app);
         new ListSchedulesEndPoint(listSchedulesUseCase, gson).execute(app);
         app.start(7074);

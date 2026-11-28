@@ -25,7 +25,7 @@ public class Main {
         StoreEventUseCase storeUseCase = new StoreEventUseCase(writer);
         GetEventsUseCase getEventsUseCase = new GetEventsUseCase(reader);
 
-        Javalin app = Javalin.create().start(7071);
+        Javalin app = Javalin.create(cfg -> cfg.bundledPlugins.enableCors(cors -> cors.addRule(it -> it.anyHost()))).start(7071);
 
         app.get("/", context -> new GetEventsEndPoint(getEventsUseCase, context).execute());
         app.get("/events", context -> new GetEventsEndPoint(getEventsUseCase, context).execute());

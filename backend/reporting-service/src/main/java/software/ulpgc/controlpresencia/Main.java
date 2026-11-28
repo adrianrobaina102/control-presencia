@@ -33,7 +33,7 @@ public class Main {
         GenerateDailyReportUseCase dailyUseCase = new GenerateDailyReportUseCase(employeeReader, eventReader, scheduleReader);
         GenerateMonthlyReportUseCase monthlyUseCase = new GenerateMonthlyReportUseCase(dailyUseCase);
 
-        Javalin app = Javalin.create();
+        Javalin app = Javalin.create(cfg -> cfg.bundledPlugins.enableCors(cors -> cors.addRule(it -> it.anyHost())));
         new GetDailyReportEndPoint(gson, dailyUseCase).register(app);
         new GetMonthlyReportEndPoint(gson, monthlyUseCase).register(app);
         app.start(7075);
