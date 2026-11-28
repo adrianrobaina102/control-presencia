@@ -4,6 +4,7 @@ const API = {
     employees: 'http://localhost:7072',
     employeesAdmin: 'http://localhost:7076',
     buildings: 'http://localhost:7073',
+    buildingsAdmin: 'http://localhost:7077',
     schedules: 'http://localhost:7074',
     reporting: 'http://localhost:7075'
 };
@@ -222,7 +223,7 @@ function resetBuildingForm() {
 
 async function deleteBuilding(id) {
     try {
-        await request(`${API.buildings}/buildings/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        await request(`${API.buildingsAdmin}/buildings/${encodeURIComponent(id)}`, { method: 'DELETE' });
         notify(`Edificio ${id} eliminado`);
         loadBuildings();
     } catch (err) {
@@ -248,14 +249,14 @@ document.getElementById('building-form').addEventListener('submit', async (e) =>
     };
     try {
         if (editingBuildingId) {
-            await request(`${API.buildings}/buildings/${encodeURIComponent(editingBuildingId)}`, {
+            await request(`${API.buildingsAdmin}/buildings/${encodeURIComponent(editingBuildingId)}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body)
             });
             notify(`Edificio ${id} actualizado`);
         } else {
-            await request(`${API.buildings}/buildings`, {
+            await request(`${API.buildingsAdmin}/buildings`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body)
