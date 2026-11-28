@@ -1,0 +1,335 @@
+const API = {
+    tracking: 'http://localhost:7070',
+    storer: 'http://localhost:7071',
+    employees: 'http://localhost:7072',
+    employeesAdmin: 'http://localhost:7076',
+    buildings: 'http://localhost:7073',
+    schedules: 'http://localhost:7074',
+    reporting: 'http://localhost:7075'
+};
+
+let editingEmployeeId = null;
+let editingBuildingId = null;
+
+function notify(message, isError = false) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = isError ? 'toast error' : 'toast';
+    setTimeout(() => toast.classList.add('hidden'), 3500);
+}
+
+async function request(url, options = {}) {
+    const res = await fetch(url, options);
+    const text = await res.text();
+    let data = text;
+    try { data = JSON.parse(text); } catch (_) {}
+    if (!res.ok) {
+        throw new Error(typeof data === 'string' && data ? data : `HTTP ${res.status}`);
+    }
+    return data;
+}
+
+// Tabs
+document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+    });
+});
+
+// Terminal de fichaje
+document.getElementById('checkin-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const emp = document.getElementById('term-emp').value.trim();
+    const bld = document.getElementById('term-bld').value.trim();
+    const type = document.getElementById('term-type').value;
+    const eventPayload = `${emp};${bld};${type}`;
+    const out = document.getElementById('term-result');
+    try {
+        const res = await request(`${API.tracking}/events?event=${encodeURIComponent(eventPayload)}`, { method: 'POST' });
+        out.textContent = typeof res === 'string' ? res : JSON.stringify(res, null, 2);
+        out.classList.remove('hidden');
+        notify(`Fichaje enviado: ${eventPayload}`);
+    } catch (err) {
+        notify(`Error al fichar: ${err.message}`, true);
+    }
+});
+
+// Empleados CRUD
+async function loadEmployees() {
+    const tbody = document.getElementById('employees-tbody');
+    const datalist = document.getElementById('employees-datalist');
+    try {
+        const list = await request(`${API.employees}/employees`);
+        tbody.innerHTML = '';
+        datalist.innerHTML = '';
+        list.forEach(emp => {
+            const opt = document.createElement('option');
+            opt.value = emp.id;
+            opt.label = emp.name;
+            datalist.appendChild(opt);
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><code>${emp.id}</code></td>
+                <td>${emp.name}</td>
+                <td>${emp.role ?? ''}</td>
+                <td><code>${emp.contract?.scheduleId ?? ''}</code></td>
+                <td class="actions">
+                    <button class="btn" data-edit="${emp.id}">Editar</button>
+                    <button class="btn danger" data-del="${emp.id}">Borrar</button>
+                </td>
+            `;
+            tr.querySelector('[data-edit]').addEventListener('click', () => fillEmployeeForm(emp));
+            tr.querySelector('[data-del]').addEventListener('click', () => deleteEmployee(emp.id));
+            tbody.appendChild(tr);
+        });
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5">No disponible (${err.message})</td></tr>`;
+    }
+}
+
+function fillEmployeeForm(emp) {
+    editingEmployeeId = emp.id;
+    document.getElementById('emp-form-title').textContent = `Editar ${emp.id}`;
+    document.getElementById('emp-id').value = emp.id;
+    document.getElementById('emp-id').disabled = true;
+    document.getElementById('emp-name').value = emp.name ?? '';
+    document.getElementById('emp-email').value = emp.contact?.email ?? '';
+    document.getElementById('emp-phone').value = emp.contact?.phone ?? '';
+    document.getElementById('emp-role').value = emp.role ?? 'EMPLOYEE';
+    document.getElementById('emp-ctr-id').value = emp.contract?.id ?? '';
+    document.getElementById('emp-sch-id').value = emp.contract?.scheduleId ?? '';
+    document.getElementById('emp-ctr-start').value = emp.contract?.startDate ?? '';
+}
+
+function resetEmployeeForm() {
+    editingEmployeeId = null;
+    document.getElementById('emp-form-title').textContent = 'Nuevo Empleado';
+    document.getElementById('emp-id').disabled = false;
+    document.getElementById('employee-form').reset();
+}
+
+async function deleteEmployee(id) {
+    try {
+        await request(`${API.employeesAdmin}/employees/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        notify(`Empleado ${id} eliminado`);
+        loadEmployees();
+    } catch (err) {
+        notify(`Error al eliminar: ${err.message}`, true);
+    }
+}
+
+document.getElementById('emp-reset').addEventListener('click', resetEmployeeForm);
+document.getElementById('reload-employees').addEventListener('click', loadEmployees);
+document.getElementById('employee-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('emp-id').value.trim();
+    const body = {
+        id,
+        name: document.getElementById('emp-name').value.trim(),
+        contact: {
+            email: document.getElementById('emp-email').value.trim(),
+            phone: document.getElementById('emp-phone').value.trim()
+        },
+        role: document.getElementById('emp-role').value,
+        contract: {
+            id: document.getElementById('emp-ctr-id').value.trim(),
+            scheduleId: document.getElementById('emp-sch-id').value.trim(),
+            startDate: document.getElementById('emp-ctr-start').value,
+            status: 'ACTIVE'
+        }
+    };
+    try {
+        if (editingEmployeeId) {
+            await request(`${API.employeesAdmin}/employees/${encodeURIComponent(editingEmployeeId)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            notify(`Empleado ${id} actualizado`);
+        } else {
+            await request(`${API.employeesAdmin}/employees`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            notify(`Empleado ${id} creado`);
+        }
+        resetEmployeeForm();
+        loadEmployees();
+    } catch (err) {
+        notify(`Error al guardar empleado: ${err.message}`, true);
+    }
+});
+
+// Edificios CRUD
+async function loadBuildings() {
+    const tbody = document.getElementById('buildings-tbody');
+    const datalist = document.getElementById('buildings-datalist');
+    try {
+        const list = await request(`${API.buildings}/buildings`);
+        tbody.innerHTML = '';
+        datalist.innerHTML = '';
+        list.forEach(bld => {
+            const opt = document.createElement('option');
+            opt.value = bld.id;
+            opt.label = bld.name;
+            datalist.appendChild(opt);
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><code>${bld.id}</code></td>
+                <td>${bld.name}</td>
+                <td>${bld.address ?? ''}</td>
+                <td>${bld.active ? 'Sí' : 'No'}</td>
+                <td class="actions">
+                    <button class="btn" data-edit="${bld.id}">Editar</button>
+                    <button class="btn danger" data-del="${bld.id}">Borrar</button>
+                </td>
+            `;
+            tr.querySelector('[data-edit]').addEventListener('click', () => fillBuildingForm(bld));
+            tr.querySelector('[data-del]').addEventListener('click', () => deleteBuilding(bld.id));
+            tbody.appendChild(tr);
+        });
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5">No disponible (${err.message})</td></tr>`;
+    }
+}
+
+function fillBuildingForm(bld) {
+    editingBuildingId = bld.id;
+    document.getElementById('bld-form-title').textContent = `Editar ${bld.id}`;
+    document.getElementById('bld-id').value = bld.id;
+    document.getElementById('bld-id').disabled = true;
+    document.getElementById('bld-name').value = bld.name ?? '';
+    document.getElementById('bld-address').value = bld.address ?? '';
+    document.getElementById('bld-org-id').value = bld.organization?.id ?? '';
+    document.getElementById('bld-org-name').value = bld.organization?.name ?? '';
+    document.getElementById('bld-org-tax').value = bld.organization?.taxId ?? '';
+    document.getElementById('bld-active').checked = Boolean(bld.active);
+}
+
+function resetBuildingForm() {
+    editingBuildingId = null;
+    document.getElementById('bld-form-title').textContent = 'Nuevo Edificio';
+    document.getElementById('bld-id').disabled = false;
+    document.getElementById('building-form').reset();
+    document.getElementById('bld-active').checked = true;
+}
+
+async function deleteBuilding(id) {
+    try {
+        await request(`${API.buildings}/buildings/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        notify(`Edificio ${id} eliminado`);
+        loadBuildings();
+    } catch (err) {
+        notify(`Error al eliminar edificio: ${err.message}`, true);
+    }
+}
+
+document.getElementById('bld-reset').addEventListener('click', resetBuildingForm);
+document.getElementById('reload-buildings').addEventListener('click', loadBuildings);
+document.getElementById('building-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('bld-id').value.trim();
+    const body = {
+        id,
+        name: document.getElementById('bld-name').value.trim(),
+        address: document.getElementById('bld-address').value.trim(),
+        organization: {
+            id: document.getElementById('bld-org-id').value.trim(),
+            name: document.getElementById('bld-org-name').value.trim(),
+            taxId: document.getElementById('bld-org-tax').value.trim()
+        },
+        active: document.getElementById('bld-active').checked
+    };
+    try {
+        if (editingBuildingId) {
+            await request(`${API.buildings}/buildings/${encodeURIComponent(editingBuildingId)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            notify(`Edificio ${id} actualizado`);
+        } else {
+            await request(`${API.buildings}/buildings`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            notify(`Edificio ${id} creado`);
+        }
+        resetBuildingForm();
+        loadBuildings();
+    } catch (err) {
+        notify(`Error al guardar edificio: ${err.message}`, true);
+    }
+});
+
+// Horarios
+async function loadSchedules() {
+    const tbody = document.getElementById('schedules-tbody');
+    try {
+        const list = await request(`${API.schedules}/schedules`);
+        tbody.innerHTML = '';
+        list.forEach(sch => {
+            const tr = document.createElement('tr');
+            const intervals = (sch.intervals ?? []).map(i => `${i.start}-${i.end}`).join(', ');
+            tr.innerHTML = `
+                <td><code>${sch.id}</code></td>
+                <td>${sch.description ?? ''}</td>
+                <td>${sch.type ?? ''}</td>
+                <td>${intervals}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="4">No disponible (${err.message})</td></tr>`;
+    }
+}
+document.getElementById('reload-schedules').addEventListener('click', loadSchedules);
+
+// Reportes & Eventos
+document.getElementById('btn-daily').addEventListener('click', async () => {
+    const emp = document.getElementById('rep-emp').value.trim();
+    const date = document.getElementById('rep-date').value;
+    const out = document.getElementById('report-output');
+    try {
+        const data = await request(`${API.reporting}/reports/daily?employeeId=${encodeURIComponent(emp)}&date=${encodeURIComponent(date)}`);
+        out.textContent = JSON.stringify(data, null, 2);
+        out.classList.remove('hidden');
+    } catch (err) {
+        notify(`Error en reporte diario: ${err.message}`, true);
+    }
+});
+
+document.getElementById('btn-monthly').addEventListener('click', async () => {
+    const emp = document.getElementById('rep-emp').value.trim();
+    const month = document.getElementById('rep-month').value.trim();
+    const out = document.getElementById('report-output');
+    try {
+        const data = await request(`${API.reporting}/reports/monthly?employeeId=${encodeURIComponent(emp)}&month=${encodeURIComponent(month)}`);
+        out.textContent = JSON.stringify(data, null, 2);
+        out.classList.remove('hidden');
+    } catch (err) {
+        notify(`Error en reporte mensual: ${err.message}`, true);
+    }
+});
+
+document.getElementById('reload-events').addEventListener('click', async () => {
+    const out = document.getElementById('events-output');
+    try {
+        const data = await request(`${API.storer}/events`);
+        out.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    } catch (err) {
+        notify(`Error al cargar eventos: ${err.message}`, true);
+    }
+});
+
+// Carga inicial
+loadEmployees();
+loadBuildings();
+loadSchedules();

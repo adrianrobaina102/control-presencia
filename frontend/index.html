@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Presencia — Panel Inicial</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">
+        <span class="dot"></span>
+        <h1>Control de Presencia</h1>
+    </div>
+    <nav class="tabs" id="nav-tabs">
+        <button class="tab active" data-tab="terminal">Terminal de Fichaje</button>
+        <button class="tab" data-tab="employees">Empleados</button>
+        <button class="tab" data-tab="buildings">Edificios</button>
+        <button class="tab" data-tab="schedules">Horarios</button>
+        <button class="tab" data-tab="reports">Reportes &amp; Eventos</button>
+    </nav>
+</header>
+
+<main class="container">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TERMINAL -->
+    <section id="tab-terminal" class="panel active">
+        <div class="card">
+            <h2>Terminal de Fichaje (<code>:7070</code>)</h2>
+            <p class="muted">Envía eventos de entrada/salida en formato <code>employeeId;buildingId;In|Out</code>.</p>
+            <form id="checkin-form" class="form-grid">
+                <label>
+                    Empleado (ID)
+                    <input id="term-emp" required placeholder="emp-01" list="employees-datalist">
+                    <datalist id="employees-datalist"></datalist>
+                </label>
+                <label>
+                    Edificio (ID)
+                    <input id="term-bld" required placeholder="bld-01" list="buildings-datalist">
+                    <datalist id="buildings-datalist"></datalist>
+                </label>
+                <label>
+                    Tipo de movimiento
+                    <select id="term-type">
+                        <option value="In">Entrada (In)</option>
+                        <option value="Out">Salida (Out)</option>
+                    </select>
+                </label>
+                <div class="actions">
+                    <button type="submit" class="btn primary">Registrar Fichaje</button>
+                </div>
+            </form>
+            <pre id="term-result" class="output hidden"></pre>
+        </div>
+    </section>
+
+    <!-- EMPLOYEES -->
+    <section id="tab-employees" class="panel">
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Empleados (<code>:7072</code> / <code>:7076</code>)</h2>
+                    <button id="reload-employees" class="btn">Recargar</button>
+                </div>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Rol</th>
+                        <th>Horario</th>
+                        <th>Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody id="employees-tbody"></tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2 id="emp-form-title">Nuevo Empleado</h2>
+                <form id="employee-form" class="form-stack">
+                    <label>ID <input id="emp-id" required placeholder="emp-04"></label>
+                    <label>Nombre <input id="emp-name" required placeholder="Lucía Pérez"></label>
+                    <label>Email <input id="emp-email" type="email" placeholder="lucia@empresa.com"></label>
+                    <label>Teléfono <input id="emp-phone" placeholder="+34 600 000 000"></label>
+                    <label>Rol
+                        <select id="emp-role">
+                            <option value="EMPLOYEE">EMPLOYEE</option>
+                            <option value="MANAGER">MANAGER</option>
+                            <option value="ADMIN">ADMIN</option>
+                        </select>
+                    </label>
+                    <label>ID Contrato <input id="emp-ctr-id" required placeholder="CTR-004"></label>
+                    <label>ID Horario <input id="emp-sch-id" required placeholder="SCH-OFFICE-CONTINUOUS"></label>
+                    <label>Fecha Inicio <input id="emp-ctr-start" type="date" required></label>
+                    <div class="actions">
+                        <button type="submit" class="btn primary">Guardar</button>
+                        <button type="button" id="emp-reset" class="btn">Limpiar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- BUILDINGS -->
+    <section id="tab-buildings" class="panel">
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Edificios (<code>:7073</code>)</h2>
+                    <button id="reload-buildings" class="btn">Recargar</button>
+                </div>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Dirección</th>
+                        <th>Activo</th>
+                        <th>Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody id="buildings-tbody"></tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2 id="bld-form-title">Nuevo Edificio</h2>
+                <form id="building-form" class="form-stack">
+                    <label>ID <input id="bld-id" required placeholder="bld-04"></label>
+                    <label>Nombre <input id="bld-name" required placeholder="Delegación Sur"></label>
+                    <label>Dirección <input id="bld-address" required placeholder="Av. de Tirajana 10"></label>
+                    <label>ID Organización <input id="bld-org-id" required placeholder="org-01"></label>
+                    <label>Nombre Organización <input id="bld-org-name" required placeholder="Servicios Globales Canarios S.L."></label>
+                    <label>CIF / Tax ID <input id="bld-org-tax" required placeholder="B-35123456"></label>
+                    <label class="checkbox-row">
+                        <input id="bld-active" type="checkbox" checked> Activo
+                    </label>
+                    <div class="actions">
+                        <button type="submit" class="btn primary">Guardar</button>
+                        <button type="button" id="bld-reset" class="btn">Limpiar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- SCHEDULES -->
+    <section id="tab-schedules" class="panel">
+        <div class="card">
+            <div class="card-header">
+                <h2>Horarios registrados (<code>:7074</code>)</h2>
+                <button id="reload-schedules" class="btn">Recargar</button>
+            </div>
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Descripción</th>
+                    <th>Tipo</th>
+                    <th>Tramos</th>
+                </tr>
+                </thead>
+                <tbody id="schedules-tbody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- REPORTS & EVENTS -->
+    <section id="tab-reports" class="panel">
+        <div class="grid-2">
+            <div class="card">
+                <h2>Reportes (<code>:7075</code>)</h2>
+                <form id="report-form" class="form-stack">
+                    <label>Empleado (ID) <input id="rep-emp" required placeholder="emp-01"></label>
+                    <label>Fecha (para diario) <input id="rep-date" type="date"></label>
+                    <label>Mes (YYYY-MM para mensual) <input id="rep-month" placeholder="2026-11"></label>
+                    <div class="actions">
+                        <button type="button" id="btn-daily" class="btn primary">Reporte Diario</button>
+                        <button type="button" id="btn-monthly" class="btn">Reporte Mensual</button>
+                    </div>
+                </form>
+                <pre id="report-output" class="output hidden"></pre>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Eventos en Storer (<code>:7071</code>)</h2>
+                    <button id="reload-events" class="btn">Recargar</button>
+                </div>
+                <pre id="events-output" class="output">Pulsa "Recargar" para consultar GET /events.</pre>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
