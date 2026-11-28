@@ -3,12 +3,10 @@ package software.ulpgc.controlpresencia;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import io.javalin.Javalin;
-import software.ulpgc.controlpresencia.architecture.usecases.GetBuildingUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.ListBuildingsUseCase;
 import software.ulpgc.controlpresencia.architecture.ports.BuildingReader;
-import software.ulpgc.controlpresencia.infrastructure.adapters.GetBuildingEndPoint;
-import software.ulpgc.controlpresencia.infrastructure.adapters.JsonBuildingReader;
-import software.ulpgc.controlpresencia.infrastructure.adapters.ListBuildingsEndPoint;
+import software.ulpgc.controlpresencia.architecture.ports.BuildingWriter;
+import software.ulpgc.controlpresencia.architecture.usecases.*;
+import software.ulpgc.controlpresencia.infrastructure.adapters.*;
 
 import java.io.File;
 
@@ -21,12 +19,19 @@ public class Main {
                 .create();
 
         BuildingReader reader = new JsonBuildingReader(file, gson);
+        BuildingWriter writer = new JsonFileBuildingWriter(file, gson);
         GetBuildingUseCase getBuildingUseCase = new GetBuildingUseCase(reader);
         ListBuildingsUseCase listBuildingsUseCase = new ListBuildingsUseCase(reader);
+        CreateBuildingUseCase createBuildingUseCase = new CreateBuildingUseCase(writer, reader);
+        UpdateBuildingUseCase updateBuildingUseCase = new UpdateBuildingUseCase(writer, reader);
+        DeleteBuildingUseCase deleteBuildingUseCase = new DeleteBuildingUseCase(writer, reader);
 
         Javalin app = Javalin.create();
         new GetBuildingEndPoint(getBuildingUseCase, gson).execute(app);
         new ListBuildingsEndPoint(listBuildingsUseCase, gson).execute(app);
+        new CreateBuildingEndPoint(gson, createBuildingUseCase).execute(app);
+        new UpdateBuildingEndPoint(gson, updateBuildingUseCase).execute(app);
+        new DeleteBuildingEndPoint(gson, deleteBuildingUseCase).execute(app);
         app.start(7073);
 
         System.out.println("Building-service activo en http://localhost:7073");
