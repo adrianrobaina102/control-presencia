@@ -1,0 +1,8 @@
+http://localhost:8500/v1/health/service/tracking_service_v1
+http://localhost:8500/v1/health/service/storer_v1
+http://localhost:8500/v1/health/service/employee_service_v1
+http://localhost:8500/v1/health/service/building_service_v1
+http://localhost:8500/v1/health/service/schedule_service_v1
+http://localhost:8500/v1/health/service/reporting_service_v1
+http://localhost:8500/v1/health/service/employee_admin_v1
+http://localhost:8500/v1/health/service/building_admin_v1
