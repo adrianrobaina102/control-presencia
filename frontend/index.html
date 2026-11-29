@@ -148,22 +148,51 @@
 
     <!-- SCHEDULES -->
     <section id="tab-schedules" class="panel">
-        <div class="card">
-            <div class="card-header">
-                <h2>Horarios registrados (<code>:7074</code>)</h2>
-                <button id="reload-schedules" class="btn">Recargar</button>
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Horarios (<code>:7074</code>)</h2>
+                    <button id="reload-schedules" class="btn">Recargar</button>
+                </div>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Tipo</th>
+                        <th>Tramos</th>
+                        <th>Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody id="schedules-tbody"></tbody>
+                </table>
             </div>
-            <table>
-                <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Descripción</th>
-                    <th>Tipo</th>
-                    <th>Tramos</th>
-                </tr>
-                </thead>
-                <tbody id="schedules-tbody"></tbody>
-            </table>
+
+            <div class="card">
+                <h2 id="sch-form-title">Nuevo Horario</h2>
+                <form id="schedule-form" class="form-stack">
+                    <label>ID <input id="sch-id" required placeholder="SCH-NEW"></label>
+                    <label>Nombre <input id="sch-name" required placeholder="Jornada Continua"></label>
+                    <label>Tipo
+                        <select id="sch-type">
+                            <option value="CONTINUOUS">CONTINUOUS</option>
+                            <option value="SPLIT">SPLIT</option>
+                            <option value="ROTATING">ROTATING</option>
+                        </select>
+                    </label>
+                    <label>Minutos cortesía <input id="sch-courtesy" type="number" value="10" min="0"></label>
+                    <label>Margen salida (min) <input id="sch-exit-margin" type="number" value="5" min="0"></label>
+                    <label>Hora inicio <input id="sch-start" type="time" value="08:00" required></label>
+                    <label>Hora fin <input id="sch-end" type="time" value="16:00" required></label>
+                    <label>Días (separados por coma)
+                        <input id="sch-days" value="MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY" required>
+                    </label>
+                    <div class="actions">
+                        <button type="submit" class="btn primary">Guardar</button>
+                        <button type="button" id="sch-reset" class="btn">Limpiar</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </section>
 

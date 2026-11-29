@@ -11,6 +11,7 @@ const API = {
 
 let editingEmployeeId = null;
 let editingBuildingId = null;
+let editingScheduleId = null;
 
 function notify(message, isError = false) {
     const toast = document.getElementById('toast');
@@ -270,7 +271,7 @@ document.getElementById('building-form').addEventListener('submit', async (e) =>
     }
 });
 
-// Horarios
+// Horarios CRUD
 async function loadSchedules() {
     const tbody = document.getElementById('schedules-tbody');
     try {
@@ -281,17 +282,96 @@ async function loadSchedules() {
             const intervals = (sch.intervals ?? []).map(i => `${i.start}-${i.end}`).join(', ');
             tr.innerHTML = `
                 <td><code>${sch.id}</code></td>
-                <td>${sch.description ?? ''}</td>
+                <td>${sch.name ?? sch.description ?? ''}</td>
                 <td>${sch.type ?? ''}</td>
                 <td>${intervals}</td>
+                <td class="actions">
+                    <button class="btn" data-edit="${sch.id}">Editar</button>
+                    <button class="btn danger" data-del="${sch.id}">Borrar</button>
+                </td>
             `;
+            tr.querySelector('[data-edit]').addEventListener('click', () => fillScheduleForm(sch));
+            tr.querySelector('[data-del]').addEventListener('click', () => deleteSchedule(sch.id));
             tbody.appendChild(tr);
         });
     } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="4">No disponible (${err.message})</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5">No disponible (${err.message})</td></tr>`;
     }
 }
+
+function fillScheduleForm(sch) {
+    editingScheduleId = sch.id;
+    document.getElementById('sch-form-title').textContent = `Editar ${sch.id}`;
+    document.getElementById('sch-id').value = sch.id;
+    document.getElementById('sch-id').disabled = true;
+    document.getElementById('sch-name').value = sch.name ?? '';
+    document.getElementById('sch-type').value = sch.type ?? 'CONTINUOUS';
+    document.getElementById('sch-courtesy').value = sch.courtesyMinutes ?? 10;
+    document.getElementById('sch-exit-margin').value = sch.exitMarginMinutes ?? 5;
+    const firstInterval = (sch.intervals ?? [])[0];
+    document.getElementById('sch-start').value = (firstInterval?.start ?? '08:00').slice(0, 5);
+    document.getElementById('sch-end').value = (firstInterval?.end ?? '16:00').slice(0, 5);
+    document.getElementById('sch-days').value = (sch.days ?? []).join(',');
+}
+
+function resetScheduleForm() {
+    editingScheduleId = null;
+    document.getElementById('sch-form-title').textContent = 'Nuevo Horario';
+    document.getElementById('sch-id').disabled = false;
+    document.getElementById('schedule-form').reset();
+}
+
+async function deleteSchedule(id) {
+    try {
+        await request(`${API.schedules}/schedules/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        notify(`Horario ${id} eliminado`);
+        loadSchedules();
+    } catch (err) {
+        notify(`Error al eliminar horario: ${err.message}`, true);
+    }
+}
+
+document.getElementById('sch-reset').addEventListener('click', resetScheduleForm);
 document.getElementById('reload-schedules').addEventListener('click', loadSchedules);
+document.getElementById('schedule-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('sch-id').value.trim();
+    const start = document.getElementById('sch-start').value;
+    const end = document.getElementById('sch-end').value;
+    const body = {
+        id,
+        name: document.getElementById('sch-name').value.trim(),
+        courtesyMinutes: Number(document.getElementById('sch-courtesy').value || 0),
+        exitMarginMinutes: Number(document.getElementById('sch-exit-margin').value || 0),
+        intervals: [{
+            start: start.length === 5 ? `${start}:00` : start,
+            end: end.length === 5 ? `${end}:00` : end
+        }],
+        type: document.getElementById('sch-type').value,
+        days: document.getElementById('sch-days').value.split(',').map(d => d.trim()).filter(Boolean)
+    };
+    try {
+        if (editingScheduleId) {
+            await request(`${API.schedules}/schedules/${encodeURIComponent(editingScheduleId)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            notify(`Horario ${id} actualizado`);
+        } else {
+            await request(`${API.schedules}/schedules`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            notify(`Horario ${id} creado`);
+        }
+        resetScheduleForm();
+        loadSchedules();
+    } catch (err) {
+        notify(`Error al guardar horario: ${err.message}`, true);
+    }
+});
 
 // Reportes & Eventos
 document.getElementById('btn-daily').addEventListener('click', async () => {
