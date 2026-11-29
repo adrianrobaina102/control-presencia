@@ -1,21 +1,22 @@
 package software.ulpgc.controlpresencia;
 
-import io.javalin.Javalin;
 import software.ulpgc.controlpresencia.architecture.ports.EventReader;
 import software.ulpgc.controlpresencia.architecture.ports.EventReceiver;
 import software.ulpgc.controlpresencia.architecture.ports.EventWriter;
 import software.ulpgc.controlpresencia.architecture.usecases.GetEventsUseCase;
 import software.ulpgc.controlpresencia.architecture.usecases.StoreEventUseCase;
-import software.ulpgc.controlpresencia.infrastructure.adapters.ActiveMQBrokerConnection;
-import software.ulpgc.controlpresencia.infrastructure.adapters.ActiveMQEventReceiver;
-import software.ulpgc.controlpresencia.infrastructure.adapters.FileEventReader;
-import software.ulpgc.controlpresencia.infrastructure.adapters.FileEventWriter;
+import software.ulpgc.controlpresencia.infrastructure.adapters.*;
 import software.ulpgc.controlpresencia.infrastructure.adapters.endpoints.GetEventsEndPoint;
 
 import java.io.File;
 
 public class Main {
     public static void main(String[] args) throws Exception {
+        String id = args.length > 0 ? args[0] : "st1";
+        String host = args.length > 1 ? args[1] : "localhost";
+        int port = args.length > 2 ? Integer.parseInt(args[2]) : 7071;
+        String consul = args.length > 3 ? args[3] : "http://localhost:8500";
+
         ActiveMQBrokerConnection connection = new ActiveMQBrokerConnection();
         EventReceiver receiver = new ActiveMQEventReceiver(connection.getSession(), "fichajes.queue");
         File storeDir = new File("store");
@@ -25,10 +26,16 @@ public class Main {
         StoreEventUseCase storeUseCase = new StoreEventUseCase(writer);
         GetEventsUseCase getEventsUseCase = new GetEventsUseCase(reader);
 
-        Javalin app = Javalin.create(cfg -> cfg.bundledPlugins.enableCors(cors -> cors.addRule(it -> it.anyHost()))).start(7071);
+        new WebService("storer_v1", id, host, port, consul, app -> {
+            app.get("/", context -> new GetEventsEndPoint(getEventsUseCase, context).execute());
+            app.get("/events", context -> new GetEventsEndPoint(getEventsUseCase, context).execute());
+        }).start();
 
-        app.get("/", context -> new GetEventsEndPoint(getEventsUseCase, context).execute());
-        app.get("/events", context -> new GetEventsEndPoint(getEventsUseCase, context).execute());
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            try {
+                connection.close();
+            } catch (Exception ignored) {}
+        }));
 
         System.out.println("Storer encendido. Escuchando nuevos fichajes de la cola...");
         String message;
@@ -36,14 +43,6 @@ public class Main {
             System.out.println("Message received from queue: " + message);
             storeUseCase.execute(message);
         }
-        System.out.println("Cola vacia. Servidor HTTP activo en puerto 7071.");
-        System.out.println("-> Ver fichajes guardados: http://localhost:7071/");
-
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            try {
-                connection.close();
-                app.stop();
-            } catch (Exception ignored) {}
-        }));
+        System.out.println("Cola vacia. Servidor HTTP activo en puerto " + port + ".");
     }
 }

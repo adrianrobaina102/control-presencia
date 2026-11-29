@@ -8,41 +8,33 @@ import software.ulpgc.controlpresencia.architecture.ports.BuildingWriter;
 import software.ulpgc.controlpresencia.architecture.usecases.CreateBuildingUseCase;
 import software.ulpgc.controlpresencia.architecture.usecases.DeleteBuildingUseCase;
 import software.ulpgc.controlpresencia.architecture.usecases.UpdateBuildingUseCase;
-import software.ulpgc.controlpresencia.infrastructure.adapters.CreateBuildingEndPoint;
-import software.ulpgc.controlpresencia.infrastructure.adapters.DeleteBuildingEndPoint;
-import software.ulpgc.controlpresencia.infrastructure.adapters.JsonBuildingReader;
-import software.ulpgc.controlpresencia.infrastructure.adapters.JsonFileBuildingWriter;
-import software.ulpgc.controlpresencia.infrastructure.adapters.UpdateBuildingEndPoint;
+import software.ulpgc.controlpresencia.infrastructure.adapters.*;
 
 import java.io.File;
 
 public class Main {
     public static void main(String[] args) {
+        String id = args.length > 0 ? args[0] : "ba1";
+        String host = args.length > 1 ? args[1] : "localhost";
+        int port = args.length > 2 ? Integer.parseInt(args[2]) : 7077;
+        String consul = args.length > 3 ? args[3] : "http://localhost:8500";
+
         File file = resolveBuildingsFile();
-
-        Gson gson = new GsonBuilder()
-                .setPrettyPrinting()
-                .create();
-
+        Gson gson = new GsonBuilder().setPrettyPrinting().create();
         BuildingReader reader = new JsonBuildingReader(file, gson);
         BuildingWriter writer = new JsonFileBuildingWriter(file, gson);
-        CreateBuildingUseCase createBuildingUseCase = new CreateBuildingUseCase(writer, reader);
-        UpdateBuildingUseCase updateBuildingUseCase = new UpdateBuildingUseCase(writer, reader);
-        DeleteBuildingUseCase deleteBuildingUseCase = new DeleteBuildingUseCase(writer, reader);
 
-        Javalin app = Javalin.create(cfg -> cfg.bundledPlugins.enableCors(cors -> cors.addRule(it -> it.anyHost())));
-        new CreateBuildingEndPoint(gson, createBuildingUseCase).execute(app);
-        new UpdateBuildingEndPoint(gson, updateBuildingUseCase).execute(app);
-        new DeleteBuildingEndPoint(gson, deleteBuildingUseCase).execute(app);
-        app.start(7077);
+        var create = new CreateBuildingUseCase(writer, reader);
+        var update = new UpdateBuildingUseCase(writer, reader);
+        var delete = new DeleteBuildingUseCase(writer, reader);
 
-        System.out.println("Building-admin activo en http://localhost:7077");
-        System.out.println("-> Crear edificio:      POST   http://localhost:7077/buildings");
-        System.out.println("-> Actualizar edificio: PUT    http://localhost:7077/buildings/{id}");
-        System.out.println("-> Eliminar edificio:   DELETE http://localhost:7077/buildings/{id}");
-
-        Runtime.getRuntime().addShutdownHook(new Thread(app::stop));
+        new WebService("building_admin_v1", id, host, port, consul, app -> {
+            new CreateBuildingEndPoint(gson, create).execute(app);
+            new UpdateBuildingEndPoint(gson, update).execute(app);
+            new DeleteBuildingEndPoint(gson, delete).execute(app);
+        }).start();
     }
+
 
     private static File resolveBuildingsFile() {
         File file = new File("backend/building-service/buildings.json");

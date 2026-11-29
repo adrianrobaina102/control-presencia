@@ -12,6 +12,11 @@ import java.time.LocalTime;
 
 public class Main {
     public static void main(String[] args) {
+        String id = args.length > 0 ? args[0] : "ss1";
+        String host = args.length > 1 ? args[1] : "localhost";
+        int port = args.length > 2 ? Integer.parseInt(args[2]) : 7074;
+        String consul = args.length > 3 ? args[3] : "http://localhost:8500";
+
         File file = resolveSchedulesFile();
 
         Gson gson = new GsonBuilder()
@@ -22,25 +27,19 @@ public class Main {
 
         ScheduleReader reader = new JsonScheduleReader(file, gson);
         ScheduleWriter writer = new JsonFileScheduleWriter(file, gson);
-        GetScheduleUseCase getScheduleUseCase = new GetScheduleUseCase(reader);
-        ListSchedulesUseCase listSchedulesUseCase = new ListSchedulesUseCase(reader);
-        CreateScheduleUseCase createScheduleUseCase = new CreateScheduleUseCase(writer, reader);
-        UpdateScheduleUseCase updateScheduleUseCase = new UpdateScheduleUseCase(writer, reader);
-        DeleteScheduleUseCase deleteScheduleUseCase = new DeleteScheduleUseCase(writer, reader);
+        var getScheduleUseCase = new GetScheduleUseCase(reader);
+        var listSchedulesUseCase = new ListSchedulesUseCase(reader);
+        var createScheduleUseCase = new CreateScheduleUseCase(writer, reader);
+        var updateScheduleUseCase = new UpdateScheduleUseCase(writer, reader);
+        var deleteScheduleUseCase = new DeleteScheduleUseCase(writer, reader);
 
-        Javalin app = Javalin.create(cfg -> cfg.bundledPlugins.enableCors(cors -> cors.addRule(it -> it.anyHost())));
-        new GetScheduleEndPoint(getScheduleUseCase, gson).execute(app);
-        new ListSchedulesEndPoint(listSchedulesUseCase, gson).execute(app);
-        new CreateScheduleEndPoint(gson, createScheduleUseCase).execute(app);
-        new UpdateScheduleEndPoint(gson, updateScheduleUseCase).execute(app);
-        new DeleteScheduleEndPoint(gson, deleteScheduleUseCase).execute(app);
-        app.start(7074);
-
-        System.out.println("Schedule-service activo en http://localhost:7074");
-        System.out.println("-> Listar horarios: http://localhost:7074/schedules");
-        System.out.println("-> Consultar horario: http://localhost:7074/schedules?id=SCH-OFFICE-CONTINUOUS");
-
-        Runtime.getRuntime().addShutdownHook(new Thread(app::stop));
+        new WebService("schedule_service_v1", id, host, port, consul, app -> {
+            new GetScheduleEndPoint(getScheduleUseCase, gson).execute(app);
+            new ListSchedulesEndPoint(listSchedulesUseCase, gson).execute(app);
+            new CreateScheduleEndPoint(gson, createScheduleUseCase).execute(app);
+            new UpdateScheduleEndPoint(gson, updateScheduleUseCase).execute(app);
+            new DeleteScheduleEndPoint(gson, deleteScheduleUseCase).execute(app);
+        }).start();
     }
 
     private static File resolveSchedulesFile() {

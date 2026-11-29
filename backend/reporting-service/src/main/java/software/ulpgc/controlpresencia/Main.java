@@ -1,11 +1,6 @@
 package software.ulpgc.controlpresencia;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonPrimitive;
-import com.google.gson.JsonSerializer;
-import io.javalin.Javalin;
+import com.google.gson.*;
 import software.ulpgc.controlpresencia.architecture.ports.out.EmployeeReader;
 import software.ulpgc.controlpresencia.architecture.ports.out.EventReader;
 import software.ulpgc.controlpresencia.architecture.ports.out.ScheduleReader;
@@ -13,6 +8,7 @@ import software.ulpgc.controlpresencia.architecture.usecases.GenerateDailyReport
 import software.ulpgc.controlpresencia.architecture.usecases.GenerateMonthlyReportUseCase;
 import software.ulpgc.controlpresencia.infrastructure.adapters.in.GetDailyReportEndPoint;
 import software.ulpgc.controlpresencia.infrastructure.adapters.in.GetMonthlyReportEndPoint;
+import software.ulpgc.controlpresencia.infrastructure.adapters.in.WebService;
 import software.ulpgc.controlpresencia.infrastructure.adapters.out.HttpEmployeeReader;
 import software.ulpgc.controlpresencia.infrastructure.adapters.out.HttpEventReader;
 import software.ulpgc.controlpresencia.infrastructure.adapters.out.HttpScheduleReader;
@@ -23,26 +19,26 @@ import java.time.LocalTime;
 
 public class Main {
     public static void main(String[] args) {
+        String id = args.length > 0 ? args[0] : "rs1";
+        String host = args.length > 1 ? args[1] : "localhost";
+        int port = args.length > 2 ? Integer.parseInt(args[2]) : 7075;
+        String consul = args.length > 3 ? args[3] : "http://localhost:8500";
+        String gatewayUrl = args.length > 4 ? args[4] : "http://localhost:8080/api/v1";
+
         HttpClient httpClient = HttpClient.newHttpClient();
         Gson gson = createGson();
 
-        EmployeeReader employeeReader = new HttpEmployeeReader(httpClient, "http://localhost:7072", gson);
-        ScheduleReader scheduleReader = new HttpScheduleReader(httpClient, "http://localhost:7074", gson);
-        EventReader eventReader = new HttpEventReader(httpClient, "http://localhost:7071");
+        EmployeeReader employeeReader = new HttpEmployeeReader(httpClient, gatewayUrl + "/employee_service", gson);
+        ScheduleReader scheduleReader = new HttpScheduleReader(httpClient, gatewayUrl + "/schedule_service", gson);
+        EventReader eventReader = new HttpEventReader(httpClient, gatewayUrl + "/storer");
 
-        GenerateDailyReportUseCase dailyUseCase = new GenerateDailyReportUseCase(employeeReader, eventReader, scheduleReader);
-        GenerateMonthlyReportUseCase monthlyUseCase = new GenerateMonthlyReportUseCase(dailyUseCase);
+        var dailyUseCase = new GenerateDailyReportUseCase(employeeReader, eventReader, scheduleReader);
+        var monthlyUseCase = new GenerateMonthlyReportUseCase(dailyUseCase);
 
-        Javalin app = Javalin.create(cfg -> cfg.bundledPlugins.enableCors(cors -> cors.addRule(it -> it.anyHost())));
-        new GetDailyReportEndPoint(gson, dailyUseCase).register(app);
-        new GetMonthlyReportEndPoint(gson, monthlyUseCase).register(app);
-        app.start(7075);
-
-        System.out.println("Reporting-service activo en http://localhost:7075");
-        System.out.println("-> Reporte diario:  http://localhost:7075/reports/daily?employeeId=emp-01&date=2026-11-02");
-        System.out.println("-> Reporte mensual: http://localhost:7075/reports/monthly?employeeId=emp-01&month=2026-11");
-
-        Runtime.getRuntime().addShutdownHook(new Thread(app::stop));
+        new WebService("reporting_service_v1", id, host, port, consul, app -> {
+            new GetDailyReportEndPoint(gson, dailyUseCase).register(app);
+            new GetMonthlyReportEndPoint(gson, monthlyUseCase).register(app);
+        }).start();
     }
 
     private static Gson createGson() {

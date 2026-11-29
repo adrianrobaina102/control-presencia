@@ -18,6 +18,7 @@
         <module>backend/building-admin</module>
         <module>backend/schedule-service</module>
         <module>backend/reporting-service</module>
+        <module>backend/load-balancer</module>
     </modules>
 
     <properties>

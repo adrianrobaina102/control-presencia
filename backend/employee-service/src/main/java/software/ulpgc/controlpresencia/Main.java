@@ -1,10 +1,10 @@
 package software.ulpgc.controlpresencia;
 
 import com.google.gson.*;
-import io.javalin.Javalin;
 import software.ulpgc.controlpresencia.architecture.ports.EmployeeReader;
 import software.ulpgc.controlpresencia.architecture.usecases.GetEmployeeUseCase;
 import software.ulpgc.controlpresencia.architecture.usecases.ListEmployeesUseCase;
+import software.ulpgc.controlpresencia.infrastructure.adapters.WebService;
 import software.ulpgc.controlpresencia.infrastructure.adapters.GetEmployeeEndPoint;
 import software.ulpgc.controlpresencia.infrastructure.adapters.JsonEmployeeReader;
 import software.ulpgc.controlpresencia.infrastructure.adapters.ListEmployeesEndPoint;
@@ -14,6 +14,11 @@ import java.time.LocalDate;
 
 public class Main {
     public static void main(String[] args) {
+        String id = args.length > 0 ? args[0] : "es1";
+        String host = args.length > 1 ? args[1] : "localhost";
+        int port = args.length > 2 ? Integer.parseInt(args[2]) : 7072;
+        String consul = args.length > 3 ? args[3] : "http://localhost:8500";
+
         File file = resolveEmployeesFile();
 
         Gson gson = new GsonBuilder()
@@ -23,19 +28,13 @@ public class Main {
                 .create();
 
         EmployeeReader reader = new JsonEmployeeReader(file, gson);
-        GetEmployeeUseCase getEmployeeUseCase = new GetEmployeeUseCase(reader);
-        ListEmployeesUseCase listEmployeesUseCase = new ListEmployeesUseCase(reader);
+        var getEmployeeUseCase = new GetEmployeeUseCase(reader);
+        var listEmployeesUseCase = new ListEmployeesUseCase(reader);
 
-        Javalin app = Javalin.create(cfg -> cfg.bundledPlugins.enableCors(cors -> cors.addRule(it -> it.anyHost())));
-        new GetEmployeeEndPoint(getEmployeeUseCase, gson).execute(app);
-        new ListEmployeesEndPoint(listEmployeesUseCase, gson).execute(app);
-        app.start(7072);
-
-        System.out.println("Employee-service activo en http://localhost:7072");
-        System.out.println("-> Listar empleados: http://localhost:7072/employees");
-        System.out.println("-> Consultar empleado: http://localhost:7072/employees?id=emp-01");
-
-        Runtime.getRuntime().addShutdownHook(new Thread(app::stop));
+        new WebService("employee_service_v1", id, host, port, consul, app -> {
+            new GetEmployeeEndPoint(getEmployeeUseCase, gson).execute(app);
+            new ListEmployeesEndPoint(listEmployeesUseCase, gson).execute(app);
+        }).start();
     }
 
     private static File resolveEmployeesFile() {

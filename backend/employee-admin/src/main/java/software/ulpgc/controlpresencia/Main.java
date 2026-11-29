@@ -7,17 +7,18 @@ import software.ulpgc.controlpresencia.architecture.ports.EmployeeWriter;
 import software.ulpgc.controlpresencia.architecture.usecases.CreateEmployeeUseCase;
 import software.ulpgc.controlpresencia.architecture.usecases.DeleteEmployeeUseCase;
 import software.ulpgc.controlpresencia.architecture.usecases.UpdateEmployeeUseCase;
-import software.ulpgc.controlpresencia.infrastructure.adapters.CreateEmployeeEndPoint;
-import software.ulpgc.controlpresencia.infrastructure.adapters.DeleteEmployeeEndPoint;
-import software.ulpgc.controlpresencia.infrastructure.adapters.JsonEmployeeReader;
-import software.ulpgc.controlpresencia.infrastructure.adapters.JsonFileEmployeeWriter;
-import software.ulpgc.controlpresencia.infrastructure.adapters.UpdateEmployeeEndPoint;
+import software.ulpgc.controlpresencia.infrastructure.adapters.*;
 
 import java.io.File;
 import java.time.LocalDate;
 
 public class Main {
     public static void main(String[] args) {
+        String id = args.length > 0 ? args[0] : "ea1";
+        String host = args.length > 1 ? args[1] : "localhost";
+        int port = args.length > 2 ? Integer.parseInt(args[2]) : 7076;
+        String consul = args.length > 3 ? args[3] : "http://localhost:8500";
+
         File file = resolveEmployeesFile();
 
         Gson gson = new GsonBuilder()
@@ -28,22 +29,15 @@ public class Main {
 
         EmployeeReader reader = new JsonEmployeeReader(file, gson);
         EmployeeWriter writer = new JsonFileEmployeeWriter(file, gson);
-        CreateEmployeeUseCase createEmployeeUseCase = new CreateEmployeeUseCase(writer, reader);
-        UpdateEmployeeUseCase updateEmployeeUseCase = new UpdateEmployeeUseCase(writer, reader);
-        DeleteEmployeeUseCase deleteEmployeeUseCase = new DeleteEmployeeUseCase(writer, reader);
+        var createEmployeeUseCase = new CreateEmployeeUseCase(writer, reader);
+        var updateEmployeeUseCase = new UpdateEmployeeUseCase(writer, reader);
+        var deleteEmployeeUseCase = new DeleteEmployeeUseCase(writer, reader);
 
-        Javalin app = Javalin.create(cfg -> cfg.bundledPlugins.enableCors(cors -> cors.addRule(it -> it.anyHost())));
-        new CreateEmployeeEndPoint(gson, createEmployeeUseCase).execute(app);
-        new UpdateEmployeeEndPoint(gson, updateEmployeeUseCase).execute(app);
-        new DeleteEmployeeEndPoint(gson, deleteEmployeeUseCase).execute(app);
-        app.start(7076);
-
-        System.out.println("Employee-admin activo en http://localhost:7076");
-        System.out.println("-> Crear empleado:      POST   http://localhost:7076/employees");
-        System.out.println("-> Actualizar empleado: PUT    http://localhost:7076/employees/{id}");
-        System.out.println("-> Eliminar empleado:   DELETE http://localhost:7076/employees/{id}");
-
-        Runtime.getRuntime().addShutdownHook(new Thread(app::stop));
+        new WebService("employee_admin_v1", id, host, port, consul, app -> {
+            new CreateEmployeeEndPoint(gson, createEmployeeUseCase).execute(app);
+            new UpdateEmployeeEndPoint(gson, updateEmployeeUseCase).execute(app);
+            new DeleteEmployeeEndPoint(gson, deleteEmployeeUseCase).execute(app);
+        }).start();
     }
 
     private static File resolveEmployeesFile() {

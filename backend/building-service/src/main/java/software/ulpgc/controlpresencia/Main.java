@@ -9,31 +9,28 @@ import software.ulpgc.controlpresencia.architecture.usecases.ListBuildingsUseCas
 import software.ulpgc.controlpresencia.infrastructure.adapters.GetBuildingEndPoint;
 import software.ulpgc.controlpresencia.infrastructure.adapters.JsonBuildingReader;
 import software.ulpgc.controlpresencia.infrastructure.adapters.ListBuildingsEndPoint;
+import software.ulpgc.controlpresencia.infrastructure.adapters.WebService;
 
 import java.io.File;
 
 public class Main {
     public static void main(String[] args) {
-        File file = resolveBuildingsFile();
+        String id = args.length > 0 ? args[0] : "bs1";
+        String host = args.length > 1 ? args[1] : "localhost";
+        int port = args.length > 2 ? Integer.parseInt(args[2]) : 7073;
+        String consul = args.length > 3 ? args[3] : "http://localhost:8500";
 
-        Gson gson = new GsonBuilder()
-                .setPrettyPrinting()
-                .create();
+        File file = resolveBuildingsFile();
+        Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
         BuildingReader reader = new JsonBuildingReader(file, gson);
         GetBuildingUseCase getBuildingUseCase = new GetBuildingUseCase(reader);
         ListBuildingsUseCase listBuildingsUseCase = new ListBuildingsUseCase(reader);
 
-        Javalin app = Javalin.create(cfg -> cfg.bundledPlugins.enableCors(cors -> cors.addRule(it -> it.anyHost())));
-        new GetBuildingEndPoint(getBuildingUseCase, gson).execute(app);
-        new ListBuildingsEndPoint(listBuildingsUseCase, gson).execute(app);
-        app.start(7073);
-
-        System.out.println("Building-service activo en http://localhost:7073");
-        System.out.println("-> Listar edificios: http://localhost:7073/buildings");
-        System.out.println("-> Consultar edificio: http://localhost:7073/buildings?id=bld-01");
-
-        Runtime.getRuntime().addShutdownHook(new Thread(app::stop));
+        new WebService("building_service_v1", id, host, port, consul, app -> {
+            new GetBuildingEndPoint(getBuildingUseCase, gson).execute(app);
+            new ListBuildingsEndPoint(listBuildingsUseCase, gson).execute(app);
+        }).start();
     }
 
     private static File resolveBuildingsFile() {
