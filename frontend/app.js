@@ -1,12 +1,12 @@
 const API = {
-    tracking: 'http://localhost:7070',
-    storer: 'http://localhost:7071',
-    employees: 'http://localhost:7072',
-    employeesAdmin: 'http://localhost:7076',
-    buildings: 'http://localhost:7073',
-    buildingsAdmin: 'http://localhost:7077',
-    schedules: 'http://localhost:7074',
-    reporting: 'http://localhost:7075'
+    tracking: 'http://localhost:8080/api/v1/tracking_service',
+    storer: 'http://localhost:8080/api/v1/storer',
+    employees: 'http://localhost:8080/api/v1/employee_service',
+    employeesAdmin: 'http://localhost:8080/api/v1/employee_admin',
+    buildings: 'http://localhost:8080/api/v1/building_service',
+    buildingsAdmin: 'http://localhost:8080/api/v1/building_admin',
+    schedules: 'http://localhost:8080/api/v1/schedule_service',
+    reporting: 'http://localhost:8080/api/v1/reporting_service'
 };
 
 let editingEmployeeId = null;
