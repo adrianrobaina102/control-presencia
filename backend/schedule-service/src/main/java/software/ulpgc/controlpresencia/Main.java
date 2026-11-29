@@ -2,12 +2,10 @@ package software.ulpgc.controlpresencia;
 
 import com.google.gson.*;
 import io.javalin.Javalin;
-import software.ulpgc.controlpresencia.architecture.usecases.GetScheduleUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.ListSchedulesUseCase;
 import software.ulpgc.controlpresencia.architecture.ports.ScheduleReader;
-import software.ulpgc.controlpresencia.infrastructure.adapters.GetScheduleEndPoint;
-import software.ulpgc.controlpresencia.infrastructure.adapters.JsonScheduleReader;
-import software.ulpgc.controlpresencia.infrastructure.adapters.ListSchedulesEndPoint;
+import software.ulpgc.controlpresencia.architecture.ports.ScheduleWriter;
+import software.ulpgc.controlpresencia.architecture.usecases.*;
+import software.ulpgc.controlpresencia.infrastructure.adapters.*;
 
 import java.io.File;
 import java.time.LocalTime;
@@ -23,12 +21,19 @@ public class Main {
                 .create();
 
         ScheduleReader reader = new JsonScheduleReader(file, gson);
+        ScheduleWriter writer = new JsonFileScheduleWriter(file, gson);
         GetScheduleUseCase getScheduleUseCase = new GetScheduleUseCase(reader);
         ListSchedulesUseCase listSchedulesUseCase = new ListSchedulesUseCase(reader);
+        CreateScheduleUseCase createScheduleUseCase = new CreateScheduleUseCase(writer, reader);
+        UpdateScheduleUseCase updateScheduleUseCase = new UpdateScheduleUseCase(writer, reader);
+        DeleteScheduleUseCase deleteScheduleUseCase = new DeleteScheduleUseCase(writer, reader);
 
         Javalin app = Javalin.create(cfg -> cfg.bundledPlugins.enableCors(cors -> cors.addRule(it -> it.anyHost())));
         new GetScheduleEndPoint(getScheduleUseCase, gson).execute(app);
         new ListSchedulesEndPoint(listSchedulesUseCase, gson).execute(app);
+        new CreateScheduleEndPoint(gson, createScheduleUseCase).execute(app);
+        new UpdateScheduleEndPoint(gson, updateScheduleUseCase).execute(app);
+        new DeleteScheduleEndPoint(gson, deleteScheduleUseCase).execute(app);
         app.start(7074);
 
         System.out.println("Schedule-service activo en http://localhost:7074");
