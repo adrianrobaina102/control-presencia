@@ -1,0 +1,29 @@
+$ErrorActionPreference = "Stop"
+
+$mvn = "C:\Program Files\JetBrains\IntelliJ IDEA 2026.2.3\plugins\maven-plugin\lib\maven3\bin\mvn.cmd"
+if (-not (Test-Path $mvn)) {
+    $mvn = "mvn"
+}
+
+Write-Host "Compilando modulos..." -ForegroundColor Cyan
+& $mvn -q compile
+
+$services = @(
+    "backend/tracking-service",
+    "backend/storer",
+    "backend/employee-service",
+    "backend/building-service",
+    "backend/schedule-service",
+    "backend/reporting-service",
+    "backend/employee-admin",
+    "backend/building-admin",
+    "backend/auth-service"
+)
+
+foreach ($svc in $services) {
+    Write-Host "Arrancando $svc..." -ForegroundColor Green
+    $cmd = "`$env:JAVA_HOME='C:\Users\adri0\.jdks\openjdk-27'; & '$mvn' -pl $svc exec:java '-Dexec.mainClass=software.ulpgc.controlpresencia.Main'"
+    Start-Process powershell -WindowStyle Minimized -ArgumentList "-NoExit", "-Command", $cmd
+}
+
+Write-Host "Todos los servicios lanzados. Revisa http://localhost:8500 (Consul)." -ForegroundColor Yellow
