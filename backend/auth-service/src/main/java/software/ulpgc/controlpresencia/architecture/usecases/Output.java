@@ -13,6 +13,10 @@ public record Output<T> (int status, T result, String error) {
         return new Output<>(400, null, error);
     }
 
+    public static <T> Output<T> unauthorized(String error) {
+        return new Output<>(401, null, error);
+    }
+
     public static <T> Output<T> notFound(String error) {
         return new Output<>(404, null, error);
     }
