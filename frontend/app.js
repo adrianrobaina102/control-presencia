@@ -1,4 +1,5 @@
 const API = {
+    auth: 'http://localhost:8080/api/v1/auth_service',
     tracking: 'http://localhost:8080/api/v1/tracking_service',
     storer: 'http://localhost:8080/api/v1/storer',
     employees: 'http://localhost:8080/api/v1/employee_service',
@@ -12,6 +13,7 @@ const API = {
 let editingEmployeeId = null;
 let editingBuildingId = null;
 let editingScheduleId = null;
+let isRegisterMode = false;
 
 function notify(message, isError = false) {
     const toast = document.getElementById('toast');
@@ -31,14 +33,106 @@ async function request(url, options = {}) {
     return data;
 }
 
+// Auth & Session
+function getSession() {
+    try {
+        return JSON.parse(sessionStorage.getItem('cp_session'));
+    } catch (_) {
+        return null;
+    }
+}
+
+function setSession(user) {
+    sessionStorage.setItem('cp_session', JSON.stringify(user));
+    applySession();
+}
+
+function clearSession() {
+    sessionStorage.removeItem('cp_session');
+    applySession();
+}
+
+function activateTab(tabName) {
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tabName}`));
+}
+
+function applySession() {
+    const session = getSession();
+    const authView = document.getElementById('auth-view');
+    const appView = document.getElementById('app-view');
+    const navTabs = document.getElementById('nav-tabs');
+    const userBar = document.getElementById('user-bar');
+
+    if (!session) {
+        authView.classList.remove('hidden');
+        appView.classList.add('hidden');
+        navTabs.classList.add('hidden');
+        userBar.classList.add('hidden');
+        return;
+    }
+
+    authView.classList.add('hidden');
+    appView.classList.remove('hidden');
+    navTabs.classList.remove('hidden');
+    userBar.classList.remove('hidden');
+    document.getElementById('user-badge').textContent = `${session.id} (${session.role})`;
+
+    if (session.role === 'EMPLOYEE') {
+        document.getElementById('term-emp').value = session.id;
+    }
+
+    let firstVisibleTab = null;
+    document.querySelectorAll('.tab').forEach(btn => {
+        const allowed = (btn.dataset.roles || '').split(',');
+        const visible = allowed.includes(session.role);
+        btn.classList.toggle('hidden', !visible);
+        if (visible && !firstVisibleTab) firstVisibleTab = btn.dataset.tab;
+    });
+
+    activateTab(firstVisibleTab || 'terminal');
+    loadEmployees();
+    loadBuildings();
+    if (session.role === 'ADMIN') loadSchedules();
+}
+
+document.getElementById('auth-toggle').addEventListener('click', () => {
+    isRegisterMode = !isRegisterMode;
+    document.getElementById('auth-title').textContent = isRegisterMode ? 'Activar cuenta' : 'Iniciar sesión';
+    document.getElementById('auth-subtitle').textContent = isRegisterMode
+        ? 'Introduce tu ID de empleado dado de alta y elige una contraseña.'
+        : 'Accede con tu ID de empleado y contraseña.';
+    document.getElementById('auth-submit').textContent = isRegisterMode ? 'Registrar' : 'Entrar';
+    document.getElementById('auth-toggle').textContent = isRegisterMode ? 'Volver a Login' : 'Activar cuenta';
+});
+
+document.getElementById('auth-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('auth-id').value.trim();
+    const password = document.getElementById('auth-password').value;
+    const endpoint = isRegisterMode ? '/register' : '/login';
+    try {
+        const user = await request(`${API.auth}${endpoint}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, password })
+        });
+        document.getElementById('auth-form').reset();
+        setSession(user);
+        notify(isRegisterMode ? `Cuenta ${user.id} activada` : `Bienvenido, ${user.id}`);
+    } catch (err) {
+        notify(`Error de acceso: ${err.message}`, true);
+    }
+});
+
+document.getElementById('logout-btn').addEventListener('click', () => {
+    clearSession();
+    notify('Sesión cerrada');
+});
+
 // Tabs
 document.querySelectorAll('.tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
-    });
+    btn.addEventListener('click', () => activateTab(btn.dataset.tab));
 });
 
 // Terminal de fichaje
@@ -373,15 +467,43 @@ document.getElementById('schedule-form').addEventListener('submit', async (e) =>
     }
 });
 
-// Reportes & Eventos
+// Reportes visuales & Eventos en tabla
+function renderReport(summaryCards, rows) {
+    const summaryEl = document.getElementById('report-summary');
+    const wrapEl = document.getElementById('report-table-wrap');
+    const tbody = document.getElementById('report-tbody');
+
+    summaryEl.innerHTML = summaryCards.map(c => `
+        <div class="kpi-card">
+            <div class="kpi-label">${c.label}</div>
+            <div class="kpi-value">${c.value}</div>
+        </div>
+    `).join('');
+    summaryEl.classList.remove('hidden');
+
+    tbody.innerHTML = rows.map(r => `
+        <tr>
+            <td><code>${r.date}</code></td>
+            <td>${r.actualMinutes}</td>
+            <td>${r.expectedMinutes}</td>
+            <td>${r.balanceMinutes}</td>
+            <td>${(r.incidents ?? []).join(', ') || '—'}</td>
+        </tr>
+    `).join('');
+    wrapEl.classList.remove('hidden');
+}
+
 document.getElementById('btn-daily').addEventListener('click', async () => {
     const emp = document.getElementById('rep-emp').value.trim();
     const date = document.getElementById('rep-date').value;
-    const out = document.getElementById('report-output');
     try {
         const data = await request(`${API.reporting}/reports/daily?employeeId=${encodeURIComponent(emp)}&date=${encodeURIComponent(date)}`);
-        out.textContent = JSON.stringify(data, null, 2);
-        out.classList.remove('hidden');
+        renderReport([
+            { label: 'Empleado', value: data.employeeId },
+            { label: 'Min. reales', value: data.actualMinutes },
+            { label: 'Min. esperados', value: data.expectedMinutes },
+            { label: 'Balance (min)', value: data.balanceMinutes }
+        ], [data]);
     } catch (err) {
         notify(`Error en reporte diario: ${err.message}`, true);
     }
@@ -390,27 +512,44 @@ document.getElementById('btn-daily').addEventListener('click', async () => {
 document.getElementById('btn-monthly').addEventListener('click', async () => {
     const emp = document.getElementById('rep-emp').value.trim();
     const month = document.getElementById('rep-month').value.trim();
-    const out = document.getElementById('report-output');
     try {
         const data = await request(`${API.reporting}/reports/monthly?employeeId=${encodeURIComponent(emp)}&month=${encodeURIComponent(month)}`);
-        out.textContent = JSON.stringify(data, null, 2);
-        out.classList.remove('hidden');
+        renderReport([
+            { label: 'Horas esperadas', value: `${data.totalExpectedHours}h` },
+            { label: 'Horas reales', value: `${data.totalActualHours}h` },
+            { label: 'Retraso total', value: `${data.totalDelayMinutes} min` },
+            { label: 'Días ausentes', value: data.daysAbsent }
+        ], data.reportList ?? []);
     } catch (err) {
         notify(`Error en reporte mensual: ${err.message}`, true);
     }
 });
 
 document.getElementById('reload-events').addEventListener('click', async () => {
-    const out = document.getElementById('events-output');
+    const tbody = document.getElementById('events-tbody');
     try {
-        const data = await request(`${API.storer}/events`);
-        out.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+        const raw = await request(`${API.storer}/events`);
+        const lines = (typeof raw === 'string' ? raw : '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (!lines.length) {
+            tbody.innerHTML = '<tr><td colspan="4" class="muted">No hay eventos registrados.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = lines.reverse().map(line => {
+            const [ts = '', emp = '', bld = '', type = ''] = line.split(';');
+            const badgeClass = type.toLowerCase() === 'in' ? 'in' : 'out';
+            const formattedTs = ts.replace('T', ' ').split('.')[0];
+            return `
+                <tr>
+                    <td><code>${formattedTs}</code></td>
+                    <td><code>${emp}</code></td>
+                    <td>${bld}</td>
+                    <td><span class="badge ${badgeClass}">${type}</span></td>
+                </tr>
+            `;
+        }).join('');
     } catch (err) {
         notify(`Error al cargar eventos: ${err.message}`, true);
     }
 });
 
-// Carga inicial
-loadEmployees();
-loadBuildings();
-loadSchedules();
+applySession();

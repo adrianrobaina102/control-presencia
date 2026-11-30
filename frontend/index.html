@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Control de Presencia — Panel Inicial</title>
+    <title>Control de Presencia</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -12,216 +12,272 @@
         <span class="dot"></span>
         <h1>Control de Presencia</h1>
     </div>
-    <nav class="tabs" id="nav-tabs">
-        <button class="tab active" data-tab="terminal">Terminal de Fichaje</button>
-        <button class="tab" data-tab="employees">Empleados</button>
-        <button class="tab" data-tab="buildings">Edificios</button>
-        <button class="tab" data-tab="schedules">Horarios</button>
-        <button class="tab" data-tab="reports">Reportes &amp; Eventos</button>
+    <nav class="tabs hidden" id="nav-tabs">
+        <button class="tab active" data-tab="terminal" data-roles="EMPLOYEE,MANAGER,ADMIN">Terminal de Fichaje</button>
+        <button class="tab" data-tab="employees" data-roles="ADMIN">Empleados</button>
+        <button class="tab" data-tab="buildings" data-roles="ADMIN">Edificios</button>
+        <button class="tab" data-tab="schedules" data-roles="ADMIN">Horarios</button>
+        <button class="tab" data-tab="reports" data-roles="MANAGER,ADMIN">Reportes &amp; Eventos</button>
     </nav>
+    <div id="user-bar" class="user-bar hidden">
+        <span id="user-badge" class="badge"></span>
+        <button id="logout-btn" class="btn">Cerrar sesión</button>
+    </div>
 </header>
 
 <main class="container">
     <div id="toast" class="toast hidden"></div>
 
-    <!-- TERMINAL -->
-    <section id="tab-terminal" class="panel active">
-        <div class="card">
-            <h2>Terminal de Fichaje (<code>:7070</code>)</h2>
-            <p class="muted">Envía eventos de entrada/salida en formato <code>employeeId;buildingId;In|Out</code>.</p>
-            <form id="checkin-form" class="form-grid">
+    <!-- LOGIN / REGISTER -->
+    <section id="auth-view" class="auth-wrapper">
+        <div class="card auth-card">
+            <h2 id="auth-title">Iniciar sesión</h2>
+            <p class="muted" id="auth-subtitle">Accede con tu ID de empleado y contraseña.</p>
+            <form id="auth-form" class="form-stack">
                 <label>
-                    Empleado (ID)
-                    <input id="term-emp" required placeholder="emp-01" list="employees-datalist">
-                    <datalist id="employees-datalist"></datalist>
+                    ID de usuario / empleado
+                    <input id="auth-id" required placeholder="admin o emp-01">
                 </label>
                 <label>
-                    Edificio (ID)
-                    <input id="term-bld" required placeholder="bld-01" list="buildings-datalist">
-                    <datalist id="buildings-datalist"></datalist>
-                </label>
-                <label>
-                    Tipo de movimiento
-                    <select id="term-type">
-                        <option value="In">Entrada (In)</option>
-                        <option value="Out">Salida (Out)</option>
-                    </select>
+                    Contraseña
+                    <input id="auth-password" type="password" required placeholder="••••">
                 </label>
                 <div class="actions">
-                    <button type="submit" class="btn primary">Registrar Fichaje</button>
+                    <button type="submit" id="auth-submit" class="btn primary">Entrar</button>
+                    <button type="button" id="auth-toggle" class="btn">Activar cuenta</button>
                 </div>
             </form>
-            <pre id="term-result" class="output hidden"></pre>
         </div>
     </section>
 
-    <!-- EMPLOYEES -->
-    <section id="tab-employees" class="panel">
-        <div class="grid-2">
+    <div id="app-view" class="hidden">
+        <!-- TERMINAL -->
+        <section id="tab-terminal" class="panel active">
             <div class="card">
-                <div class="card-header">
-                    <h2>Empleados (<code>:7072</code> / <code>:7076</code>)</h2>
-                    <button id="reload-employees" class="btn">Recargar</button>
-                </div>
-                <table>
-                    <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Nombre</th>
-                        <th>Rol</th>
-                        <th>Horario</th>
-                        <th>Acciones</th>
-                    </tr>
-                    </thead>
-                    <tbody id="employees-tbody"></tbody>
-                </table>
-            </div>
-
-            <div class="card">
-                <h2 id="emp-form-title">Nuevo Empleado</h2>
-                <form id="employee-form" class="form-stack">
-                    <label>ID <input id="emp-id" required placeholder="emp-04"></label>
-                    <label>Nombre <input id="emp-name" required placeholder="Lucía Pérez"></label>
-                    <label>Email <input id="emp-email" type="email" placeholder="lucia@empresa.com"></label>
-                    <label>Teléfono <input id="emp-phone" placeholder="+34 600 000 000"></label>
-                    <label>Rol
-                        <select id="emp-role">
-                            <option value="EMPLOYEE">EMPLOYEE</option>
-                            <option value="MANAGER">MANAGER</option>
-                            <option value="ADMIN">ADMIN</option>
+                <h2>Terminal de Fichaje (<code>:7070</code>)</h2>
+                <p class="muted">Envía eventos de entrada/salida en formato <code>employeeId;buildingId;In|Out</code>.</p>
+                <form id="checkin-form" class="form-grid">
+                    <label>
+                        Empleado (ID)
+                        <input id="term-emp" required placeholder="emp-01" list="employees-datalist">
+                        <datalist id="employees-datalist"></datalist>
+                    </label>
+                    <label>
+                        Edificio (ID)
+                        <input id="term-bld" required placeholder="bld-01" list="buildings-datalist">
+                        <datalist id="buildings-datalist"></datalist>
+                    </label>
+                    <label>
+                        Tipo de movimiento
+                        <select id="term-type">
+                            <option value="In">Entrada (In)</option>
+                            <option value="Out">Salida (Out)</option>
                         </select>
                     </label>
-                    <label>ID Contrato <input id="emp-ctr-id" required placeholder="CTR-004"></label>
-                    <label>ID Horario <input id="emp-sch-id" required placeholder="SCH-OFFICE-CONTINUOUS"></label>
-                    <label>Fecha Inicio <input id="emp-ctr-start" type="date" required></label>
                     <div class="actions">
-                        <button type="submit" class="btn primary">Guardar</button>
-                        <button type="button" id="emp-reset" class="btn">Limpiar</button>
+                        <button type="submit" class="btn primary">Registrar Fichaje</button>
                     </div>
                 </form>
+                <pre id="term-result" class="output hidden"></pre>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- BUILDINGS -->
-    <section id="tab-buildings" class="panel">
-        <div class="grid-2">
-            <div class="card">
-                <div class="card-header">
-                    <h2>Edificios (<code>:7073</code> / <code>:7077</code>)</h2>
-                    <button id="reload-buildings" class="btn">Recargar</button>
+        <!-- EMPLOYEES -->
+        <section id="tab-employees" class="panel">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Empleados (<code>:7072</code> / <code>:7076</code>)</h2>
+                        <button id="reload-employees" class="btn">Recargar</button>
+                    </div>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Rol</th>
+                            <th>Horario</th>
+                            <th>Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody id="employees-tbody"></tbody>
+                    </table>
                 </div>
-                <table>
-                    <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Nombre</th>
-                        <th>Dirección</th>
-                        <th>Activo</th>
-                        <th>Acciones</th>
-                    </tr>
-                    </thead>
-                    <tbody id="buildings-tbody"></tbody>
-                </table>
-            </div>
 
-            <div class="card">
-                <h2 id="bld-form-title">Nuevo Edificio</h2>
-                <form id="building-form" class="form-stack">
-                    <label>ID <input id="bld-id" required placeholder="bld-04"></label>
-                    <label>Nombre <input id="bld-name" required placeholder="Delegación Sur"></label>
-                    <label>Dirección <input id="bld-address" required placeholder="Av. de Tirajana 10"></label>
-                    <label>ID Organización <input id="bld-org-id" required placeholder="org-01"></label>
-                    <label>Nombre Organización <input id="bld-org-name" required placeholder="Servicios Globales Canarios S.L."></label>
-                    <label>CIF / Tax ID <input id="bld-org-tax" required placeholder="B-35123456"></label>
-                    <label class="checkbox-row">
-                        <input id="bld-active" type="checkbox" checked> Activo
-                    </label>
-                    <div class="actions">
-                        <button type="submit" class="btn primary">Guardar</button>
-                        <button type="button" id="bld-reset" class="btn">Limpiar</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </section>
-
-    <!-- SCHEDULES -->
-    <section id="tab-schedules" class="panel">
-        <div class="grid-2">
-            <div class="card">
-                <div class="card-header">
-                    <h2>Horarios (<code>:7074</code>)</h2>
-                    <button id="reload-schedules" class="btn">Recargar</button>
+                <div class="card">
+                    <h2 id="emp-form-title">Nuevo Empleado</h2>
+                    <form id="employee-form" class="form-stack">
+                        <label>ID <input id="emp-id" required placeholder="emp-04"></label>
+                        <label>Nombre <input id="emp-name" required placeholder="Lucía Pérez"></label>
+                        <label>Email <input id="emp-email" type="email" placeholder="lucia@empresa.com"></label>
+                        <label>Teléfono <input id="emp-phone" placeholder="+34 600 000 000"></label>
+                        <label>Rol
+                            <select id="emp-role">
+                                <option value="EMPLOYEE">EMPLOYEE</option>
+                                <option value="MANAGER">MANAGER</option>
+                                <option value="ADMIN">ADMIN</option>
+                            </select>
+                        </label>
+                        <label>ID Contrato <input id="emp-ctr-id" required placeholder="CTR-004"></label>
+                        <label>ID Horario <input id="emp-sch-id" required placeholder="SCH-OFFICE-CONTINUOUS"></label>
+                        <label>Fecha Inicio <input id="emp-ctr-start" type="date" required></label>
+                        <div class="actions">
+                            <button type="submit" class="btn primary">Guardar</button>
+                            <button type="button" id="emp-reset" class="btn">Limpiar</button>
+                        </div>
+                    </form>
                 </div>
-                <table>
-                    <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Nombre</th>
-                        <th>Tipo</th>
-                        <th>Tramos</th>
-                        <th>Acciones</th>
-                    </tr>
-                    </thead>
-                    <tbody id="schedules-tbody"></tbody>
-                </table>
             </div>
+        </section>
 
-            <div class="card">
-                <h2 id="sch-form-title">Nuevo Horario</h2>
-                <form id="schedule-form" class="form-stack">
-                    <label>ID <input id="sch-id" required placeholder="SCH-NEW"></label>
-                    <label>Nombre <input id="sch-name" required placeholder="Jornada Continua"></label>
-                    <label>Tipo
-                        <select id="sch-type">
-                            <option value="CONTINUOUS">CONTINUOUS</option>
-                            <option value="SPLIT">SPLIT</option>
-                            <option value="ROTATING">ROTATING</option>
-                        </select>
-                    </label>
-                    <label>Minutos cortesía <input id="sch-courtesy" type="number" value="10" min="0"></label>
-                    <label>Margen salida (min) <input id="sch-exit-margin" type="number" value="5" min="0"></label>
-                    <label>Hora inicio <input id="sch-start" type="time" value="08:00" required></label>
-                    <label>Hora fin <input id="sch-end" type="time" value="16:00" required></label>
-                    <label>Días (separados por coma)
-                        <input id="sch-days" value="MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY" required>
-                    </label>
-                    <div class="actions">
-                        <button type="submit" class="btn primary">Guardar</button>
-                        <button type="button" id="sch-reset" class="btn">Limpiar</button>
+        <!-- BUILDINGS -->
+        <section id="tab-buildings" class="panel">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Edificios (<code>:7073</code> / <code>:7077</code>)</h2>
+                        <button id="reload-buildings" class="btn">Recargar</button>
                     </div>
-                </form>
-            </div>
-        </div>
-    </section>
-
-    <!-- REPORTS & EVENTS -->
-    <section id="tab-reports" class="panel">
-        <div class="grid-2">
-            <div class="card">
-                <h2>Reportes (<code>:7075</code>)</h2>
-                <form id="report-form" class="form-stack">
-                    <label>Empleado (ID) <input id="rep-emp" required placeholder="emp-01"></label>
-                    <label>Fecha (para diario) <input id="rep-date" type="date"></label>
-                    <label>Mes (YYYY-MM para mensual) <input id="rep-month" placeholder="2026-11"></label>
-                    <div class="actions">
-                        <button type="button" id="btn-daily" class="btn primary">Reporte Diario</button>
-                        <button type="button" id="btn-monthly" class="btn">Reporte Mensual</button>
-                    </div>
-                </form>
-                <pre id="report-output" class="output hidden"></pre>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <h2>Eventos en Storer (<code>:7071</code>)</h2>
-                    <button id="reload-events" class="btn">Recargar</button>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Dirección</th>
+                            <th>Activo</th>
+                            <th>Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody id="buildings-tbody"></tbody>
+                    </table>
                 </div>
-                <pre id="events-output" class="output">Pulsa "Recargar" para consultar GET /events.</pre>
+
+                <div class="card">
+                    <h2 id="bld-form-title">Nuevo Edificio</h2>
+                    <form id="building-form" class="form-stack">
+                        <label>ID <input id="bld-id" required placeholder="bld-04"></label>
+                        <label>Nombre <input id="bld-name" required placeholder="Delegación Sur"></label>
+                        <label>Dirección <input id="bld-address" required placeholder="Av. de Tirajana 10"></label>
+                        <label>ID Organización <input id="bld-org-id" required placeholder="org-01"></label>
+                        <label>Nombre Organización <input id="bld-org-name" required placeholder="Servicios Globales Canarios S.L."></label>
+                        <label>CIF / Tax ID <input id="bld-org-tax" required placeholder="B-35123456"></label>
+                        <label class="checkbox-row">
+                            <input id="bld-active" type="checkbox" checked> Activo
+                        </label>
+                        <div class="actions">
+                            <button type="submit" class="btn primary">Guardar</button>
+                            <button type="button" id="bld-reset" class="btn">Limpiar</button>
+                        </div>
+                    </form>
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
+
+        <!-- SCHEDULES -->
+        <section id="tab-schedules" class="panel">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Horarios (<code>:7074</code>)</h2>
+                        <button id="reload-schedules" class="btn">Recargar</button>
+                    </div>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Tipo</th>
+                            <th>Tramos</th>
+                            <th>Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody id="schedules-tbody"></tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h2 id="sch-form-title">Nuevo Horario</h2>
+                    <form id="schedule-form" class="form-stack">
+                        <label>ID <input id="sch-id" required placeholder="SCH-NEW"></label>
+                        <label>Nombre <input id="sch-name" required placeholder="Jornada Continua"></label>
+                        <label>Tipo
+                            <select id="sch-type">
+                                <option value="CONTINUOUS">CONTINUOUS</option>
+                                <option value="SPLIT">SPLIT</option>
+                                <option value="ROTATING">ROTATING</option>
+                            </select>
+                        </label>
+                        <label>Minutos cortesía <input id="sch-courtesy" type="number" value="10" min="0"></label>
+                        <label>Margen salida (min) <input id="sch-exit-margin" type="number" value="5" min="0"></label>
+                        <label>Hora inicio <input id="sch-start" type="time" value="08:00" required></label>
+                        <label>Hora fin <input id="sch-end" type="time" value="16:00" required></label>
+                        <label>Días (separados por coma)
+                            <input id="sch-days" value="MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY" required>
+                        </label>
+                        <div class="actions">
+                            <button type="submit" class="btn primary">Guardar</button>
+                            <button type="button" id="sch-reset" class="btn">Limpiar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- REPORTS & EVENTS -->
+        <section id="tab-reports" class="panel">
+            <div class="grid-2">
+                <div class="card">
+                    <h2>Reportes (<code>:7075</code>)</h2>
+                    <form id="report-form" class="form-grid">
+                        <label>Empleado (ID) <input id="rep-emp" required placeholder="emp-01" list="employees-datalist"></label>
+                        <label>Fecha (diario) <input id="rep-date" type="date"></label>
+                        <label>Mes (mensual) <input id="rep-month" placeholder="2026-11"></label>
+                        <div class="actions">
+                            <button type="button" id="btn-daily" class="btn primary">Reporte Diario</button>
+                            <button type="button" id="btn-monthly" class="btn">Reporte Mensual</button>
+                        </div>
+                    </form>
+                    <div id="report-summary" class="kpi-grid hidden"></div>
+                    <div id="report-table-wrap" class="table-scroll hidden">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Real (min)</th>
+                                <th>Esperado (min)</th>
+                                <th>Balance</th>
+                                <th>Incidencias</th>
+                            </tr>
+                            </thead>
+                            <tbody id="report-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Eventos en Storer (<code>:7071</code>)</h2>
+                        <button id="reload-events" class="btn">Recargar</button>
+                    </div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Fecha / Hora</th>
+                                <th>Empleado</th>
+                                <th>Edificio</th>
+                                <th>Tipo</th>
+                            </tr>
+                            </thead>
+                            <tbody id="events-tbody">
+                            <tr><td colspan="4" class="muted">Pulsa "Recargar" para consultar los fichajes.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
 </main>
 
 <script src="app.js"></script>
