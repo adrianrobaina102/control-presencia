@@ -19,6 +19,7 @@
         <module>backend/schedule-service</module>
         <module>backend/reporting-service</module>
         <module>backend/load-balancer</module>
+        <module>backend/auth-service</module>
     </modules>
 
     <properties>
