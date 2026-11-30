@@ -1,4 +1,7 @@
 package software.ulpgc.controlpresencia.infrastructure.adapters;
 
-public class EndPoint {
+import io.javalin.Javalin;
+
+public interface EndPoint {
+    void execute(Javalin app);
 }
