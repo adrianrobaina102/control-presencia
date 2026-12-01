@@ -20,7 +20,7 @@
         <button class="tab" data-tab="reports" data-roles="MANAGER,ADMIN">Reportes &amp; Eventos</button>
     </nav>
     <div id="user-bar" class="user-bar">
-        <a href="terminal.html" class="btn" style="text-decoration: none;">Terminal Remoto →</a>
+        <a href="terminal.html" id="remote-link" class="btn" style="text-decoration: none;">Terminal Remoto →</a>
         <span id="user-badge" class="badge hidden"></span>
         <button id="logout-btn" class="btn hidden">Cerrar sesión</button>
     </div>
@@ -56,22 +56,6 @@
         <section id="tab-terminal" class="panel active">
             <div class="grid-2">
                 <div class="card">
-                    <h2>Fichaje Presencial Rápido (<code>:7070</code>)</h2>
-                    <p class="muted">Registro en un clic para tu usuario actual en sede física.</p>
-                    <div class="form-stack">
-                        <label>
-                            Edificio / Sede
-                            <input id="quick-bld" value="bld-01" list="buildings-datalist">
-                        </label>
-                        <div class="actions">
-                            <button type="button" id="quick-in" class="btn primary">Entrada (In)</button>
-                            <button type="button" id="quick-out" class="btn danger">Salida (Out)</button>
-                        </div>
-                    </div>
-                    <pre id="quick-result" class="output hidden"></pre>
-                </div>
-
-                <div class="card">
                     <h2>Fichaje Remoto (<code>:7070</code>)</h2>
                     <p class="muted">Registro remoto o manual indicando empleado, ubicación y movimiento.</p>
                     <form id="checkin-form" class="form-stack">
@@ -97,6 +81,20 @@
                         </div>
                     </form>
                     <pre id="term-result" class="output hidden"></pre>
+                </div>
+
+                <div class="card hidden" id="admin-swing-card">
+                    <h2>Torno Físico Swing (<code>:7070</code>)</h2>
+                    <p class="muted">Abre una ventana de lector físico configurada para un edificio concreto.</p>
+                    <form id="swing-open-form" class="form-stack">
+                        <label>
+                            Edificio asignado
+                            <select id="swing-bld" required></select>
+                        </label>
+                        <div class="actions">
+                            <button type="submit" class="btn primary">Abrir Torno Físico</button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </section>

@@ -64,6 +64,7 @@ function applySession() {
     const navTabs = document.getElementById('nav-tabs');
     const userBadge = document.getElementById('user-badge');
     const logoutBtn = document.getElementById('logout-btn');
+    const remoteLink = document.getElementById('remote-link');
 
     if (!session) {
         authView.classList.remove('hidden');
@@ -71,6 +72,7 @@ function applySession() {
         navTabs.classList.add('hidden');
         userBadge.classList.add('hidden');
         logoutBtn.classList.add('hidden');
+        remoteLink.classList.remove('hidden');
         return;
     }
 
@@ -79,10 +81,15 @@ function applySession() {
     navTabs.classList.remove('hidden');
     userBadge.classList.remove('hidden');
     logoutBtn.classList.remove('hidden');
+    remoteLink.classList.add('hidden');
     userBadge.textContent = `${session.id} (${session.role})`;
 
     if (session.role === 'EMPLOYEE') {
         document.getElementById('term-emp').value = session.id;
+    }
+    const swingCard = document.getElementById('admin-swing-card');
+    if (swingCard) {
+        swingCard.classList.toggle('hidden', session.role !== 'ADMIN');
     }
 
     let firstVisibleTab = null;
@@ -138,7 +145,7 @@ document.querySelectorAll('.tab').forEach(btn => {
     btn.addEventListener('click', () => activateTab(btn.dataset.tab));
 });
 
-// Fichaje presencial rápido y fichaje remoto
+// Fichaje remoto y torno físico Swing
 async function sendTrackingEvent(emp, bld, type, outputEl) {
     const eventPayload = `${emp};${bld};${type}`;
     try {
@@ -151,26 +158,23 @@ async function sendTrackingEvent(emp, bld, type, outputEl) {
     }
 }
 
-document.getElementById('quick-in').addEventListener('click', () => {
-    const session = getSession();
-    const emp = session?.id || document.getElementById('term-emp').value.trim();
-    const bld = document.getElementById('quick-bld').value.trim() || 'bld-01';
-    sendTrackingEvent(emp, bld, 'In', document.getElementById('quick-result'));
-});
-
-document.getElementById('quick-out').addEventListener('click', () => {
-    const session = getSession();
-    const emp = session?.id || document.getElementById('term-emp').value.trim();
-    const bld = document.getElementById('quick-bld').value.trim() || 'bld-01';
-    sendTrackingEvent(emp, bld, 'Out', document.getElementById('quick-result'));
-});
-
 document.getElementById('checkin-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const emp = document.getElementById('term-emp').value.trim();
     const bld = document.getElementById('term-bld').value.trim();
     const type = document.getElementById('term-type').value;
     sendTrackingEvent(emp, bld, type, document.getElementById('term-result'));
+});
+
+document.getElementById('swing-open-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const bld = document.getElementById('swing-bld').value.trim() || 'bld-01';
+    try {
+        await request(`${API.tracking}/swing?buildingId=${encodeURIComponent(bld)}`, { method: 'POST' });
+        notify(`Torno físico abierto para ${bld}`);
+    } catch (err) {
+        notify(`Error al abrir torno: ${err.message}`, true);
+    }
 });
 
 // Empleados CRUD
@@ -285,15 +289,24 @@ document.getElementById('employee-form').addEventListener('submit', async (e) =>
 async function loadBuildings() {
     const tbody = document.getElementById('buildings-tbody');
     const datalist = document.getElementById('buildings-datalist');
+    const swingSelect = document.getElementById('swing-bld');
     try {
         const list = await request(`${API.buildings}/buildings`);
         tbody.innerHTML = '';
         datalist.innerHTML = '';
+        if (swingSelect) swingSelect.innerHTML = '';
         list.forEach(bld => {
             const opt = document.createElement('option');
             opt.value = bld.id;
             opt.label = bld.name;
             datalist.appendChild(opt);
+
+            if (swingSelect) {
+                const selOpt = document.createElement('option');
+                selOpt.value = bld.id;
+                selOpt.textContent = `${bld.id} — ${bld.name}`;
+                swingSelect.appendChild(selOpt);
+            }
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
