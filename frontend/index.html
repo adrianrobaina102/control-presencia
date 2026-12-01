@@ -13,15 +13,16 @@
         <h1>Control de Presencia</h1>
     </div>
     <nav class="tabs hidden" id="nav-tabs">
-        <button class="tab active" data-tab="terminal" data-roles="EMPLOYEE,MANAGER,ADMIN">Terminal de Fichaje</button>
+        <button class="tab active" data-tab="terminal" data-roles="EMPLOYEE,MANAGER,ADMIN">Fichaje</button>
         <button class="tab" data-tab="employees" data-roles="ADMIN">Empleados</button>
         <button class="tab" data-tab="buildings" data-roles="ADMIN">Edificios</button>
         <button class="tab" data-tab="schedules" data-roles="ADMIN">Horarios</button>
         <button class="tab" data-tab="reports" data-roles="MANAGER,ADMIN">Reportes &amp; Eventos</button>
     </nav>
-    <div id="user-bar" class="user-bar hidden">
-        <span id="user-badge" class="badge"></span>
-        <button id="logout-btn" class="btn">Cerrar sesión</button>
+    <div id="user-bar" class="user-bar">
+        <a href="terminal.html" class="btn" style="text-decoration: none;">Terminal Remoto →</a>
+        <span id="user-badge" class="badge hidden"></span>
+        <button id="logout-btn" class="btn hidden">Cerrar sesión</button>
     </div>
 </header>
 
@@ -51,34 +52,52 @@
     </section>
 
     <div id="app-view" class="hidden">
-        <!-- TERMINAL -->
+        <!-- TERMINAL / FICHAJE -->
         <section id="tab-terminal" class="panel active">
-            <div class="card">
-                <h2>Terminal de Fichaje (<code>:7070</code>)</h2>
-                <p class="muted">Envía eventos de entrada/salida en formato <code>employeeId;buildingId;In|Out</code>.</p>
-                <form id="checkin-form" class="form-grid">
-                    <label>
-                        Empleado (ID)
-                        <input id="term-emp" required placeholder="emp-01" list="employees-datalist">
-                        <datalist id="employees-datalist"></datalist>
-                    </label>
-                    <label>
-                        Edificio (ID)
-                        <input id="term-bld" required placeholder="bld-01" list="buildings-datalist">
-                        <datalist id="buildings-datalist"></datalist>
-                    </label>
-                    <label>
-                        Tipo de movimiento
-                        <select id="term-type">
-                            <option value="In">Entrada (In)</option>
-                            <option value="Out">Salida (Out)</option>
-                        </select>
-                    </label>
-                    <div class="actions">
-                        <button type="submit" class="btn primary">Registrar Fichaje</button>
+            <div class="grid-2">
+                <div class="card">
+                    <h2>Fichaje Presencial Rápido (<code>:7070</code>)</h2>
+                    <p class="muted">Registro en un clic para tu usuario actual en sede física.</p>
+                    <div class="form-stack">
+                        <label>
+                            Edificio / Sede
+                            <input id="quick-bld" value="bld-01" list="buildings-datalist">
+                        </label>
+                        <div class="actions">
+                            <button type="button" id="quick-in" class="btn primary">Entrada (In)</button>
+                            <button type="button" id="quick-out" class="btn danger">Salida (Out)</button>
+                        </div>
                     </div>
-                </form>
-                <pre id="term-result" class="output hidden"></pre>
+                    <pre id="quick-result" class="output hidden"></pre>
+                </div>
+
+                <div class="card">
+                    <h2>Fichaje Remoto (<code>:7070</code>)</h2>
+                    <p class="muted">Registro remoto o manual indicando empleado, ubicación y movimiento.</p>
+                    <form id="checkin-form" class="form-stack">
+                        <label>
+                            Empleado (ID)
+                            <input id="term-emp" required placeholder="emp-01" list="employees-datalist">
+                            <datalist id="employees-datalist"></datalist>
+                        </label>
+                        <label>
+                            Ubicación / Edificio (ID)
+                            <input id="term-bld" required value="REMOTE" placeholder="REMOTE o bld-01" list="buildings-datalist">
+                            <datalist id="buildings-datalist"></datalist>
+                        </label>
+                        <label>
+                            Tipo de movimiento
+                            <select id="term-type">
+                                <option value="In">Entrada (In)</option>
+                                <option value="Out">Salida (Out)</option>
+                            </select>
+                        </label>
+                        <div class="actions">
+                            <button type="submit" class="btn primary">Registrar Fichaje Remoto</button>
+                        </div>
+                    </form>
+                    <pre id="term-result" class="output hidden"></pre>
+                </div>
             </div>
         </section>
 

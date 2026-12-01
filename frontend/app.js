@@ -62,21 +62,24 @@ function applySession() {
     const authView = document.getElementById('auth-view');
     const appView = document.getElementById('app-view');
     const navTabs = document.getElementById('nav-tabs');
-    const userBar = document.getElementById('user-bar');
+    const userBadge = document.getElementById('user-badge');
+    const logoutBtn = document.getElementById('logout-btn');
 
     if (!session) {
         authView.classList.remove('hidden');
         appView.classList.add('hidden');
         navTabs.classList.add('hidden');
-        userBar.classList.add('hidden');
+        userBadge.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
         return;
     }
 
     authView.classList.add('hidden');
     appView.classList.remove('hidden');
     navTabs.classList.remove('hidden');
-    userBar.classList.remove('hidden');
-    document.getElementById('user-badge').textContent = `${session.id} (${session.role})`;
+    userBadge.classList.remove('hidden');
+    logoutBtn.classList.remove('hidden');
+    userBadge.textContent = `${session.id} (${session.role})`;
 
     if (session.role === 'EMPLOYEE') {
         document.getElementById('term-emp').value = session.id;
@@ -135,22 +138,39 @@ document.querySelectorAll('.tab').forEach(btn => {
     btn.addEventListener('click', () => activateTab(btn.dataset.tab));
 });
 
-// Terminal de fichaje
-document.getElementById('checkin-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const emp = document.getElementById('term-emp').value.trim();
-    const bld = document.getElementById('term-bld').value.trim();
-    const type = document.getElementById('term-type').value;
+// Fichaje presencial rápido y fichaje remoto
+async function sendTrackingEvent(emp, bld, type, outputEl) {
     const eventPayload = `${emp};${bld};${type}`;
-    const out = document.getElementById('term-result');
     try {
         const res = await request(`${API.tracking}/events?event=${encodeURIComponent(eventPayload)}`, { method: 'POST' });
-        out.textContent = typeof res === 'string' ? res : JSON.stringify(res, null, 2);
-        out.classList.remove('hidden');
+        outputEl.textContent = typeof res === 'string' ? res : JSON.stringify(res, null, 2);
+        outputEl.classList.remove('hidden');
         notify(`Fichaje enviado: ${eventPayload}`);
     } catch (err) {
         notify(`Error al fichar: ${err.message}`, true);
     }
+}
+
+document.getElementById('quick-in').addEventListener('click', () => {
+    const session = getSession();
+    const emp = session?.id || document.getElementById('term-emp').value.trim();
+    const bld = document.getElementById('quick-bld').value.trim() || 'bld-01';
+    sendTrackingEvent(emp, bld, 'In', document.getElementById('quick-result'));
+});
+
+document.getElementById('quick-out').addEventListener('click', () => {
+    const session = getSession();
+    const emp = session?.id || document.getElementById('term-emp').value.trim();
+    const bld = document.getElementById('quick-bld').value.trim() || 'bld-01';
+    sendTrackingEvent(emp, bld, 'Out', document.getElementById('quick-result'));
+});
+
+document.getElementById('checkin-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const emp = document.getElementById('term-emp').value.trim();
+    const bld = document.getElementById('term-bld').value.trim();
+    const type = document.getElementById('term-type').value;
+    sendTrackingEvent(emp, bld, type, document.getElementById('term-result'));
 });
 
 // Empleados CRUD
