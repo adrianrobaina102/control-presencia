@@ -32,10 +32,13 @@
           <mxGeometry height="36" width="180" x="670" y="206" as="geometry" />
         </mxCell>
         <mxCell id="adapter-file-writer" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="FileEventWriter" vertex="1">
-          <mxGeometry height="52" width="220" x="380" y="470" as="geometry" />
+          <mxGeometry height="78" width="220" x="380" y="470" as="geometry" />
         </mxCell>
         <mxCell id="writer-attr-root" parent="adapter-file-writer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- root: File" vertex="1">
           <mxGeometry height="26" width="220" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="writer-attr-gson" parent="adapter-file-writer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- gson: Gson" vertex="1">
+          <mxGeometry height="26" width="220" y="52" as="geometry" />
         </mxCell>
         <mxCell id="adapter-file-reader" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="FileEventReader" vertex="1">
           <mxGeometry height="52" width="180" x="670" y="470" as="geometry" />
