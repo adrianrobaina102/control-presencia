@@ -568,7 +568,13 @@ document.getElementById('reload-events').addEventListener('click', async () => {
             return;
         }
         tbody.innerHTML = lines.reverse().map(line => {
-            const [ts = '', emp = '', bld = '', type = ''] = line.split(';');
+            let parts;
+            try {
+                parts = JSON.parse(line);
+            } catch (_) {
+                parts = line.split(';');
+            }
+            const [ts = '', emp = '', bld = '', type = ''] = Array.isArray(parts) ? parts : [];
             const badgeClass = type.toLowerCase() === 'in' ? 'in' : 'out';
             const formattedTs = ts.replace('T', ' ').split('.')[0];
             return `
