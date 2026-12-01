@@ -19,16 +19,26 @@ public class SwingDeviceReader implements DeviceReader {
     }
 
     public void execute(ActionListener listener) {
+        execute(listener, "bld-01", true);
+    }
+
+    public void execute(ActionListener listener, String fixedBuildingId) {
+        execute(listener, fixedBuildingId, false);
+    }
+
+    private void execute(ActionListener listener, String initialBuildingId, boolean editableBuilding) {
         SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("Lector de Presencia");
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setSize(340, 180);
+            JFrame frame = new JFrame("Torno Físico - " + initialBuildingId);
+            frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            frame.setSize(360, 200);
+
             JPanel panel = new JPanel(new GridLayout(4, 2, 10, 10));
             panel.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
             frame.setContentPane(panel);
 
             employeeField = new JTextField("emp-01");
-            buildingField = new JTextField("bld-01");
+            buildingField = new JTextField(initialBuildingId);
+            buildingField.setEditable(editableBuilding);
             statusLabel = new JLabel("Listo");
 
             JButton inButton = new JButton("Entrada (In)");

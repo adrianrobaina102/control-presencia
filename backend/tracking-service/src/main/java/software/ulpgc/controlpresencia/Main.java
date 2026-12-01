@@ -9,6 +9,7 @@ import software.ulpgc.controlpresencia.architecture.usecases.RegisterPresenceUse
 import software.ulpgc.controlpresencia.infrastructure.adapters.in.JsonConfigurationReader;
 import software.ulpgc.controlpresencia.infrastructure.adapters.in.SwingDeviceReader;
 import software.ulpgc.controlpresencia.infrastructure.adapters.in.WebService;
+import software.ulpgc.controlpresencia.infrastructure.adapters.in.endpoints.OpenSwingEndPoint;
 import software.ulpgc.controlpresencia.infrastructure.adapters.in.endpoints.RegisterPresenceEndPoint;
 import software.ulpgc.controlpresencia.infrastructure.adapters.out.ActiveMQBrokerConnection;
 import software.ulpgc.controlpresencia.infrastructure.adapters.out.ActiveMQEventPublisher;
@@ -35,10 +36,6 @@ public class Main {
         EventPublisher publisher = new ActiveMQEventPublisher(brokerConnection.getSession(), "fichajes.queue", new CsvTrackingEventSerializer());
         TrackingEventParser parser = new CsvTrackingEventParser();
 
-        SwingDeviceReader deviceReader = new SwingDeviceReader();
-        RegisterPresenceUseCase swingUseCase = new RegisterPresenceUseCase(publisher, deviceReader, parser);
-        deviceReader.execute(e -> swingUseCase.execute(null));
-
         new WebService("tracking_service_v1", id, host, port, consul, app -> {
             app.post("/events", context -> {
                 DeviceReader httpReader = () -> context.queryParam("event");
@@ -50,6 +47,7 @@ public class Main {
                 RegisterPresenceUseCase httpUseCase = new RegisterPresenceUseCase(publisher, httpReader, parser);
                 new RegisterPresenceEndPoint(httpUseCase, context).execute();
             });
+            app.post("/swing", context -> new OpenSwingEndPoint(publisher, parser, context).execute());
         }).start();
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
