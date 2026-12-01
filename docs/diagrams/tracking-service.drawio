@@ -98,10 +98,10 @@
           <mxGeometry height="26" width="210" y="26" as="geometry" />
         </mxCell>
         <mxCell id="rhvlle5SmDqEKVw0PCZB-58" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="SwingDeviceReader" vertex="1">
-          <mxGeometry height="52" width="200" x="940" y="920" as="geometry" />
+          <mxGeometry height="104" width="200" x="940" y="920" as="geometry" />
         </mxCell>
-        <mxCell id="rhvlle5SmDqEKVw0PCZB-59" parent="rhvlle5SmDqEKVw0PCZB-58" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- configurationFile: File&amp;nbsp;" vertex="1">
-          <mxGeometry height="26" width="200" y="26" as="geometry" />
+        <mxCell id="rhvlle5SmDqEKVw0PCZB-59" parent="rhvlle5SmDqEKVw0PCZB-58" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- employeeField: JTextField&lt;div&gt;- buildingField: JTextField&lt;/div&gt;&lt;div&gt;- lastType: String&lt;/div&gt;" vertex="1">
+          <mxGeometry height="78" width="200" y="26" as="geometry" />
         </mxCell>
         <mxCell id="rhvlle5SmDqEKVw0PCZB-62" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;TrackingEventSerializer&lt;/b&gt;" vertex="1">
           <mxGeometry height="62" width="240" x="840" y="460" as="geometry" />
@@ -269,6 +269,18 @@
         </mxCell>
         <mxCell id="rhvlle5SmDqEKVw0PCZB-134" edge="1" parent="1" source="rhvlle5SmDqEKVw0PCZB-122" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;fontFamily=Helvetica;fontSize=12;fontColor=default;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="rhvlle5SmDqEKVw0PCZB-76" value="">
           <mxGeometry relative="1" width="160" as="geometry" />
+        </mxCell>
+        <mxCell id="endpoint-open-swing" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="OpenSwingEndPoint" vertex="1">
+          <mxGeometry height="52" width="210" x="1350" y="1200" as="geometry" />
+        </mxCell>
+        <mxCell id="osw-a1" parent="endpoint-open-swing" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- context: Context" vertex="1">
+          <mxGeometry height="26" width="210" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-osw-ep" edge="1" parent="1" source="endpoint-open-swing" style="endArrow=block;dashed=1;endFill=0;endSize=12;html=1;rounded=0;" target="rhvlle5SmDqEKVw0PCZB-99" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-osw-swing" edge="1" parent="1" source="endpoint-open-swing" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;" target="rhvlle5SmDqEKVw0PCZB-58" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
