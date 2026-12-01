@@ -16,6 +16,7 @@ import software.ulpgc.controlpresencia.infrastructure.adapters.processing.CsvTra
 import software.ulpgc.controlpresencia.infrastructure.adapters.processing.CsvTrackingEventSerializer;
 
 import java.io.File;
+import java.util.Arrays;
 
 public class Main {
     public static void main(String[] args) throws Exception {
@@ -35,9 +36,11 @@ public class Main {
         EventPublisher publisher = new ActiveMQEventPublisher(brokerConnection.getSession(), "fichajes.queue", new CsvTrackingEventSerializer());
         TrackingEventParser parser = new CsvTrackingEventParser();
 
-        SwingDeviceReader deviceReader = new SwingDeviceReader();
-        RegisterPresenceUseCase swingUseCase = new RegisterPresenceUseCase(publisher, deviceReader, parser);
-        deviceReader.execute(e -> swingUseCase.execute(null));
+        if (Arrays.asList(args).contains("--swing")) {
+            SwingDeviceReader deviceReader = new SwingDeviceReader();
+            RegisterPresenceUseCase swingUseCase = new RegisterPresenceUseCase(publisher, deviceReader, parser);
+            deviceReader.execute(e -> swingUseCase.execute(null));
+        }
 
         new WebService("tracking_service_v1", id, host, port, consul, app -> {
             app.post("/events", context -> {
