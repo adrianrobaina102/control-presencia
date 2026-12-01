@@ -21,7 +21,7 @@ public class SwingDeviceReader implements DeviceReader {
     public void execute(ActionListener listener) {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("Lector de Presencia");
-            frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setSize(340, 180);
             JPanel panel = new JPanel(new GridLayout(4, 2, 10, 10));
             panel.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
