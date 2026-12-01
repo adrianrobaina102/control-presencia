@@ -3,42 +3,49 @@ package software.ulpgc.controlpresencia.architecture.usecases;
 import software.ulpgc.controlpresencia.architecture.model.Credentials;
 import software.ulpgc.controlpresencia.architecture.model.EmployeeSummary;
 import software.ulpgc.controlpresencia.architecture.model.User;
+import software.ulpgc.controlpresencia.architecture.ports.EmployeeReader;
 import software.ulpgc.controlpresencia.architecture.ports.PasswordHasher;
 import software.ulpgc.controlpresencia.architecture.ports.UserReader;
 
 import java.io.IOException;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
-public class LoginUseCase implements UseCase<Credentials, Output<EmployeeSummary>> {
-    private final PasswordHasher  passwordHasher;
-    private final UserReader  userReader;
-    public LoginUseCase(PasswordHasher passwordHasher, UserReader userReader) {
+public class LoginUseCase implements UseCase<Credentials, CompletableFuture<Output<EmployeeSummary>>> {
+    private final PasswordHasher passwordHasher;
+    private final UserReader userReader;
+    private final EmployeeReader employeeReader;
+
+    public LoginUseCase(PasswordHasher passwordHasher, UserReader userReader, EmployeeReader employeeReader) {
         this.passwordHasher = passwordHasher;
         this.userReader = userReader;
+        this.employeeReader = employeeReader;
     }
 
     @Override
-    public Output<EmployeeSummary> execute(Credentials input) {
+    public CompletableFuture<Output<EmployeeSummary>> execute(Credentials input) {
         if (input == null || input.id() == null || input.id().isBlank()
                 || input.password() == null || input.password().isBlank()) {
-            return Output.badRequest("Faltan credenciales");
+            return CompletableFuture.completedFuture(Output.badRequest("Faltan credenciales"));
         }
 
         try {
             Optional<User> userOpt = userReader.findById(input.id());
-
-            if (userOpt.isEmpty()) {
-                return Output.unauthorized("Credenciales inválidas");
+            if (userOpt.isEmpty() || !passwordHasher.matches(input.password(), userOpt.get().passwordHash())) {
+                return CompletableFuture.completedFuture(Output.unauthorized("Credenciales inválidas"));
             }
 
             User user = userOpt.get();
-
-            if (!passwordHasher.matches(input.password(), user.passwordHash())) {
-                return Output.unauthorized("Credenciales inválidas");
-            }
-
-            return Output.ok(new EmployeeSummary(user.id(), user.role()));
-
+            return employeeReader.findById(user.id()).thenApply(empOpt -> {
+                if (empOpt.isPresent()) {
+                    EmployeeSummary emp = empOpt.get();
+                    return Output.ok(new EmployeeSummary(emp.id(), emp.role()));
+                }
+                if ("ADMIN".equals(user.role())) {
+                    return Output.ok(new EmployeeSummary(user.id(), user.role()));
+                }
+                return Output.unauthorized("El empleado ya no está activo");
+            });
         } catch (IOException e) {
             throw new RuntimeException("Error al leer el usuario", e);
         }

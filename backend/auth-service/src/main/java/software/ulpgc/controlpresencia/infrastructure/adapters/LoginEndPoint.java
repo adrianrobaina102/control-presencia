@@ -27,8 +27,8 @@ public class LoginEndPoint implements EndPoint {
         Credentials credentials = parseCredentials(ctx);
         if (credentials == null) return;
 
-        Output<EmployeeSummary> output = loginUseCase.execute(credentials);
-        writeResponse(ctx, output);
+        ctx.future(() -> loginUseCase.execute(credentials)
+                .thenAccept(output -> writeResponse(ctx, output)));
     }
 
     private Credentials parseCredentials(Context ctx) {

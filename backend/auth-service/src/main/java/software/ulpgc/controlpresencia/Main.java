@@ -36,7 +36,7 @@ public class Main {
         EmployeeReader employeeReader = new HttpEmployeeReader(httpClient, gatewayUrl + "/employee_service", gson);
         PasswordHasher passwordHasher = new Sha256PasswordHasher();
 
-        LoginUseCase loginUseCase = new LoginUseCase(passwordHasher, userReader);
+        LoginUseCase loginUseCase = new LoginUseCase(passwordHasher, userReader, employeeReader);
         RegisterUserUseCase registerUserUseCase = new RegisterUserUseCase(employeeReader, userWriter, passwordHasher, userReader);
 
         new WebService("auth_service_v1", id, host, port, consul, app -> {
