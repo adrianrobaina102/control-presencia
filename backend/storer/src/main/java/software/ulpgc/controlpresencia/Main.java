@@ -1,5 +1,6 @@
 package software.ulpgc.controlpresencia;
 
+import com.google.gson.Gson;
 import software.ulpgc.controlpresencia.architecture.ports.EventReader;
 import software.ulpgc.controlpresencia.architecture.ports.EventReceiver;
 import software.ulpgc.controlpresencia.architecture.ports.EventWriter;
@@ -20,7 +21,8 @@ public class Main {
         ActiveMQBrokerConnection connection = new ActiveMQBrokerConnection();
         EventReceiver receiver = new ActiveMQEventReceiver(connection.getSession(), "fichajes.queue");
         File storeDir = new File("store");
-        EventWriter writer = new FileEventWriter(storeDir);
+        Gson gson = new Gson();
+        EventWriter writer = new FileEventWriter(storeDir, gson);
         EventReader reader = new FileEventReader(storeDir);
 
         StoreEventUseCase storeUseCase = new StoreEventUseCase(writer);

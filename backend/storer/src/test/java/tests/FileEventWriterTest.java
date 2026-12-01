@@ -1,11 +1,11 @@
 package tests;
 
+import com.google.gson.Gson;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import software.ulpgc.controlpresencia.architecture.ports.EventWriter;
 import software.ulpgc.controlpresencia.infrastructure.adapters.FileEventWriter;
 
-import javax.jms.JMSException;
 import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -15,40 +15,39 @@ public class FileEventWriterTest {
     @TempDir
     Path tempDir;
 
+    private final Gson gson = new Gson();
+
     @Test
-    public void should_create_log_file_in_directory_matching_event_date() throws JMSException {
-        EventWriter writer = new FileEventWriter(tempDir.toFile());
+    public void should_create_jsonl_file_in_directory_matching_event_date() {
+        EventWriter writer = new FileEventWriter(tempDir.toFile(), gson);
         writer.write(createSampleEventText());
 
-        Path expectedLogFile = tempDir.resolve("2026").resolve("10").resolve("20261013.log");
+        Path expectedFile = tempDir.resolve("2026").resolve("10").resolve("20261013.jsonl");
 
-        assertThat(expectedLogFile).exists().isRegularFile();
+        assertThat(expectedFile).exists().isRegularFile();
     }
 
     @Test
-    public void should_write_employee_and_place_data_in_log_file() throws JMSException {
-        EventWriter writer = new FileEventWriter(tempDir.toFile());
+    public void should_write_json_line_with_event_data() {
+        EventWriter writer = new FileEventWriter(tempDir.toFile(), gson);
         writer.write(createSampleEventText());
 
-        Path expectedLogFile = tempDir.resolve("2026").resolve("10").resolve("20261013.log");
+        Path expectedFile = tempDir.resolve("2026").resolve("10").resolve("20261013.jsonl");
 
-        assertThat(expectedLogFile).content()
-                .contains("emp-01")
-                .contains("Sede Central")
-                .contains("In");
+        assertThat(expectedFile).content()
+                .contains("[\"2026-10-13T08:30:00Z\",\"emp-01\",\"Sede Central\",\"In\"]");
     }
 
     @Test
-    public void should_append_multiple_events_to_the_same_log_file() throws JMSException {
-        EventWriter writer = new FileEventWriter(tempDir.toFile());
+    public void should_append_multiple_events_to_the_same_jsonl_file() {
+        EventWriter writer = new FileEventWriter(tempDir.toFile(), gson);
 
         writer.write(createSampleEventText());
         writer.write(createSampleEventText());
 
-        Path expectedLogFile = tempDir.resolve("2026").resolve("10").resolve("20261013.log");
+        Path expectedFile = tempDir.resolve("2026").resolve("10").resolve("20261013.jsonl");
 
-        assertThat(expectedLogFile).content()
-                .hasLineCount(2);
+        assertThat(expectedFile).content().hasLineCount(2);
     }
 
     private String createSampleEventText() {

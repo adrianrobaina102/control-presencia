@@ -1,5 +1,6 @@
 package software.ulpgc.controlpresencia.infrastructure.adapters;
 
+import com.google.gson.Gson;
 import software.ulpgc.controlpresencia.architecture.ports.EventWriter;
 
 import java.io.File;
@@ -15,9 +16,11 @@ import java.time.format.DateTimeFormatter;
 public class FileEventWriter implements EventWriter {
 
     private final File root;
+    private final Gson gson;
 
-    public FileEventWriter(File root) {
+    public FileEventWriter(File root, Gson gson) {
         this.root = root;
+        this.gson = gson;
     }
 
     @Override
@@ -31,7 +34,7 @@ public class FileEventWriter implements EventWriter {
     }
 
     private File getFileFor(String eventText) {
-        return new File(getMonthFolder(eventText), formatDate(eventText, "yyyyMMdd") + ".log");
+        return new File(getMonthFolder(eventText), formatDate(eventText, "yyyyMMdd") + ".jsonl");
     }
 
     private File getYearFolder(String eventText) {
@@ -51,7 +54,7 @@ public class FileEventWriter implements EventWriter {
     }
 
     private String formatRow(String eventText) {
-        return eventText + System.lineSeparator();
+        return gson.toJson(eventText.split(";")) + System.lineSeparator();
     }
 
     private String formatDate(String eventText, String pattern) {

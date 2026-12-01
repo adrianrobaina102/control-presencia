@@ -21,7 +21,7 @@ public class FileEventReader implements EventReader {
         try (Stream<java.nio.file.Path> stream = Files.walk(root.toPath())) {
             return stream
                     .filter(Files::isRegularFile)
-                    .filter(path -> path.toString().endsWith(".log"))
+                    .filter(path -> path.toString().endsWith(".jsonl"))
                     .flatMap(path -> {
                         try {
                             return Files.readAllLines(path).stream();
