@@ -1,5 +1,6 @@
 package tests;
 
+import com.google.gson.Gson;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,11 +33,12 @@ public class HttpEventReaderTest {
         String tsOut = LocalDateTime.of(TARGET_DATE, LocalTime.of(16, 0)).atZone(ZoneId.systemDefault()).toInstant().toString();
         String tsOtherDay = LocalDateTime.of(OTHER_DATE, LocalTime.of(9, 0)).atZone(ZoneId.systemDefault()).toInstant().toString();
 
+        Gson gson = new Gson();
         String body = String.join("\n",
-                tsIn + ";emp-01;Oficina;In",
-                tsOut + ";emp-01;Oficina;Out",
-                tsIn + ";emp-02;Sede Sur;In",
-                tsOtherDay + ";emp-01;Oficina;In"
+                gson.toJson(new String[]{tsIn, "emp-01", "Oficina", "In"}),
+                gson.toJson(new String[]{tsOut, "emp-01", "Oficina", "Out"}),
+                gson.toJson(new String[]{tsIn, "emp-02", "Sede Sur", "In"}),
+                gson.toJson(new String[]{tsOtherDay, "emp-01", "Oficina", "In"})
         );
 
         server = HttpServer.create(new InetSocketAddress(0), 0);
@@ -50,7 +52,7 @@ public class HttpEventReaderTest {
         });
         server.start();
         String baseUrl = "http://localhost:" + server.getAddress().getPort();
-        reader = new HttpEventReader(HttpClient.newHttpClient(), baseUrl);
+        reader = new HttpEventReader(HttpClient.newHttpClient(), baseUrl, gson);
     }
 
     @AfterEach

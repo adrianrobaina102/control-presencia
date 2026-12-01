@@ -30,7 +30,7 @@ public class Main {
 
         EmployeeReader employeeReader = new HttpEmployeeReader(httpClient, gatewayUrl + "/employee_service", gson);
         ScheduleReader scheduleReader = new HttpScheduleReader(httpClient, gatewayUrl + "/schedule_service", gson);
-        EventReader eventReader = new HttpEventReader(httpClient, gatewayUrl + "/storer");
+        EventReader eventReader = new HttpEventReader(httpClient, gatewayUrl + "/storer", gson);
 
         var dailyUseCase = new GenerateDailyReportUseCase(employeeReader, eventReader, scheduleReader);
         var monthlyUseCase = new GenerateMonthlyReportUseCase(dailyUseCase);

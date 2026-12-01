@@ -1,5 +1,6 @@
 package software.ulpgc.controlpresencia.infrastructure.adapters.out;
 
+import com.google.gson.Gson;
 import software.ulpgc.controlpresencia.architecture.model.TrackingInfo;
 import software.ulpgc.controlpresencia.architecture.model.TrackingType;
 import software.ulpgc.controlpresencia.architecture.ports.out.EventReader;
@@ -18,10 +19,12 @@ import java.util.concurrent.CompletableFuture;
 public class HttpEventReader implements EventReader {
     private final HttpClient client;
     private final String baseUrl;
+    private final Gson gson;
 
-    public HttpEventReader(HttpClient client, String baseUrl) {
+    public HttpEventReader(HttpClient client, String baseUrl, Gson gson) {
         this.client = client;
         this.baseUrl = baseUrl;
+        this.gson = gson;
     }
 
     @Override
@@ -57,7 +60,7 @@ public class HttpEventReader implements EventReader {
     }
 
     private String[] separateFields(String line) {
-        return line.split(";");
+        return gson.fromJson(line, String[].class);
     }
 
     private HttpRequest requestWith() {
