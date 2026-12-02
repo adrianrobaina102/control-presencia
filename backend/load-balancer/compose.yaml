@@ -23,3 +23,9 @@ services:
       - "127.0.0.1:8080:80"
     volumes:
       - "./webservice.conf:/etc/nginx/conf.d/default.conf:ro"
+
+  activemq:
+    image: apache/activemq-classic:5.18.3
+    ports:
+      - "61616:61616"
+      - "8161:8161"
