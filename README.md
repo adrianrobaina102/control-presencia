@@ -34,20 +34,28 @@ Gestiona la lectura de presencia desde terminales físicos o llamadas HTTP y pub
 *(Diagrama editable en [`docs/diagrams/tracking-service.drawio`](docs/diagrams/tracking-service.drawio))*
 
 ### B. Módulo `storer` (Data Lake y Persistencia Asíncrona)
-Consume eventos de ActiveMQ con confirmación segura `CLIENT_ACKNOWLEDGE`, particiona los fichajes cronológicamente en disco (`store/YYYY/MM/YYYYMMDD.log`) y sirve el visor web de auditoría.
+Consume eventos de ActiveMQ con confirmación segura `CLIENT_ACKNOWLEDGE`, particiona los fichajes cronológicamente en disco en formato **JSONL** (`store/YYYY/MM/YYYYMMDD.jsonl`) y expone la API de consulta (`GET /events`).
 *(Diagrama editable en [`docs/diagrams/storer.drawio`](docs/diagrams/storer.drawio))*
 
-### C. Módulo `employee-service` (Catálogo de Trabajadores y Contratos)
-Microservicio con API REST para la gestión y consulta de trabajadores, roles, contactos y contratos vinculados a los regímenes horarios.
-*(Diagrama editable en [`docs/diagrams/employee-service.drawio`](docs/diagrams/employee-service.drawio))*
+### C. Módulos `employee-service` y `employee-admin` (CQRS Empleados)
+Separación CQRS entre consulta (`employee-service`, `:7072`, `GET /employees`) y administración CRUD (`employee-admin`, `:7076`, `POST`/`PUT`/`DELETE`).
+*(Diagramas en [`docs/diagrams/employee-service.drawio`](docs/diagrams/employee-service.drawio) y [`docs/diagrams/employee-admin.drawio`](docs/diagrams/employee-admin.drawio))*
 
-### D. Módulo `building-service` (Catálogo de Sedes y Centros de Trabajo)
-Microservicio con API REST para la gestión de edificios, ubicaciones y organizaciones asociadas.
-*(Diagrama editable en [`docs/diagrams/building-service.drawio`](docs/diagrams/building-service.drawio))*
+### D. Módulos `building-service` y `building-admin` (CQRS Sedes)
+Separación CQRS entre consulta (`building-service`, `:7073`, `GET /buildings`) y administración CRUD (`building-admin`, `:7077`, `POST`/`PUT`/`DELETE`).
+*(Diagramas en [`docs/diagrams/building-service.drawio`](docs/diagrams/building-service.drawio) y [`docs/diagrams/building-admin.drawio`](docs/diagrams/building-admin.drawio))*
 
 ### E. Módulo `schedule-service` (Catálogo de Regímenes Horarios)
-Microservicio con API REST para la gestión y consulta de normativas de jornada, intervalos de trabajo (`TimeInterval`), tipos de turno (`ShiftType`) y tolerancias de cortesía.
+Microservicio con API REST CRUD completo (`GET`, `POST`, `PUT`, `DELETE` en `:7074`) para normativas de jornada, intervalos (`TimeInterval`), tipos de turno (`ShiftType`) y tolerancias.
 *(Diagrama editable en [`docs/diagrams/schedule-service.drawio`](docs/diagrams/schedule-service.drawio))*
+
+### F. Módulo `reporting-service` (Motor Analítico)
+Cruza eventos del Data Lake (`storer`), contratos (`employee-service`) y horarios (`schedule-service`) para emitir reportes diarios (`/reports/daily`) y mensuales (`/reports/monthly`) en `:7075`.
+*(Diagrama editable en [`docs/diagrams/reporting-service.drawio`](docs/diagrams/reporting-service.drawio))*
+
+### G. Módulo `auth-service` (Autenticación y Roles)
+Gestiona el acceso (`POST /login`) y activación de cuentas (`POST /register`) en `:7078` con contraseñas hasheadas en **SHA-256** (`users.json`), validando el estado activo y rol actualizado contra `employee-service`.
+*(Diagrama editable en [`docs/diagrams/auth-service.drawio`](docs/diagrams/auth-service.drawio))*
 
 ---
 
@@ -67,15 +75,30 @@ Microservicio con API REST para la gestión y consulta de normativas de jornada,
 
 ## 4. 🚀 Compilación y Ejecución
 
-### Requisitos previos
-Tener en ejecución un broker **Apache ActiveMQ** (vía Docker o local) escuchando en `tcp://localhost:61616`.
-
+### Paso 1: Levantar infraestructura Docker (Consul + Nginx + ActiveMQ)
 ```bash
-# Compilar todos los módulos del backend desde la raíz:
-mvn compile
+cd backend/load-balancer
+docker compose up -d --wait
+```
+- **Gateway Nginx:** `http://localhost:8080/api/v1/<servicio>`
+- **Consul UI:** `http://localhost:8500`
+- **ActiveMQ Console:** `http://localhost:8161` (JMS en `tcp://localhost:61616`)
 
-# Ejecutar la suite completa de pruebas unitarias automatizadas:
-mvn test
+### Paso 2: Arrancar todos los microservicios Java
+En Windows (desde la raíz del proyecto):
+```powershell
+.\start-all.ps1
+```
+O manualmente desde IntelliJ ejecutando `Main.java` de cada módulo (`7070`–`7078`).
+
+### Paso 3: Abrir los Frontends
+- **Panel de Gestión y Reportes:** abrir `frontend/index.html` en el navegador (usuario inicial: `admin` / `admin`).
+- **Terminal de Fichaje Remoto:** abrir `frontend/terminal.html`.
+- **Torno Físico (Swing):** el usuario `ADMIN` puede abrirlo desde la pestaña *Fichaje* (`POST /api/v1/tracking_service/swing?buildingId=...`).
+
+### Tests
+```bash
+mvn test -pl backend/employee-service,backend/employee-admin,backend/building-service,backend/building-admin,backend/schedule-service,backend/reporting-service,backend/auth-service
 ```
 
 ### Ejecución de los Servicios Distribuidos
