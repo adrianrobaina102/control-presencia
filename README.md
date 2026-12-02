@@ -1,4 +1,4 @@
-# ⏱️ Sistema Distribuido de Control de Presencia y Gestión Horaria
+# ⏱ Sistema Distribuido de Control de Presencia y Gestión Horaria
 
 [![Java](https://img.shields.io/badge/Java-JDK%2027-orange?logo=openjdk&logoColor=white)](https://openjdk.org/)
 [![Maven](https://img.shields.io/badge/Build-Maven%20Multimodule-C71A36?logo=apachemaven&logoColor=white)](https://maven.apache.org/)
@@ -9,11 +9,11 @@
 
 Proyecto de la asignatura **Ingeniería del Software 2 (ULPGC)**. Sistema distribuido de control de presencia, gestión de turnos laborales y auditoría horaria diseñado bajo **Arquitectura Hexagonal (Puertos y Adaptadores)**, Inversión de Dependencias pura (**Pure DI**) y mensajería asíncrona tolerante a fallos.
 
-> 📖 **Centro de Documentación Técnica:** Consulta [`docs/README.md`](docs/README.md) para el índice general, [`docs/architecture.md`](docs/architecture.md) para los flujos de red y [`docs/diagrams/`](docs/diagrams/README.md) para los diagramas de clases UML completos.
+> **Centro de Documentación Técnica:** Consulta [`docs/README.md`](docs/README.md) para el índice general, [`docs/architecture.md`](docs/architecture.md) para los flujos de red y [`docs/diagrams/`](docs/diagrams/README.md) para los diagramas de clases UML completos.
 
 ---
 
-## 1. 🎯 Objetivo y Modelo de Negocio
+## 1.  Objetivo y Modelo de Negocio
 
 El sistema gestiona de forma distribuida el registro puntual de asistencia (`In` / `Out`) de empleados, desacoplando completamente los dispositivos de captura de presencia del almacenamiento histórico y de los servicios de consulta.
 
@@ -25,7 +25,7 @@ El sistema modela y audita **3 regímenes laborales** bien diferenciados:
 
 ---
 
-## 2. 📐 Diagramas de Clases UML y Arquitectura Hexagonal
+## 2.  Diagramas de Clases UML y Arquitectura Hexagonal
 
 Cada microservicio aísla estrictamente su Core (`architecture`) de la infraestructura y frameworks (`infrastructure`). A continuación se detallan los diagramas de clases UML oficiales de los módulos implementados:
 
@@ -59,7 +59,7 @@ Gestiona el acceso (`POST /login`) y activación de cuentas (`POST /register`) e
 
 ---
 
-## 3. 🛠️ Dependencias y Entorno de Desarrollo
+## 3.  Dependencias y Entorno de Desarrollo
 
 - **JDK:** Oracle OpenJDK 27 (compatible con JDK 21+).
 - **Gestor de construcción:** Apache Maven multimodular (`pom.xml` padre en raíz y módulos bajo `backend/`).
@@ -73,7 +73,7 @@ Gestiona el acceso (`POST /login`) y activación de cuentas (`POST /register`) e
 
 ---
 
-## 4. 🚀 Compilación y Ejecución
+## 4.  Compilación y Ejecución
 
 ### Paso 1: Levantar infraestructura Docker (Consul + Nginx + ActiveMQ)
 ```bash
@@ -121,7 +121,7 @@ Cada microservicio corre de forma autónoma en su propio puerto y proceso:
 
 ---
 
-## 5. 📂 Estructura del Repositorio
+## 5.  Estructura del Repositorio
 
 ```text
 ├── docs/                                               # Centro de documentación técnica
@@ -155,7 +155,7 @@ Cada microservicio corre de forma autónoma en su propio puerto y proceso:
 
 ---
 
-## 6. 🌐 Contrato de Comunicación HTTP
+## 6.  Contrato de Comunicación HTTP
 
 | Microservicio | Método | Ruta | Descripción | Código |
 | :--- | :---: | :--- | :--- | :---: |
@@ -167,7 +167,7 @@ Cada microservicio corre de forma autónoma en su propio puerto y proceso:
 
 ---
 
-## 7. 🧪 Verificación y Pruebas Unitarias
+## 7.  Verificación y Pruebas Unitarias
 
 El proyecto cuenta con una batería completa de pruebas automatizadas con JUnit 5 y AssertJ en todos sus módulos:
 - **`tracking-service`:** `RegisterPresenceUseCaseTest`, `JsonConfigurationReaderTest`, `ActiveMQEventPublisherTest`.
@@ -176,7 +176,7 @@ El proyecto cuenta con una batería completa de pruebas automatizadas con JUnit 
 
 ---
 
-## 8. 🛡️ Principios de Diseño para la Defensa (IS2)
+## 8.  Principios de Diseño para la Defensa (IS2)
 
 1. **Pure DI:** Cero `new` dentro de clases de negocio o adaptadores. Todas las dependencias técnicas entran por constructor (`private final`) y se ensamblan únicamente en el Composition Root (`Main.java`).
 2. **Sin Concurrencia Manual:** No se usan `Thread`, `Runnable` ni `ExecutorService` para la gestión de colas; el consumo se gestiona secuencialmente mediante timeouts JMS.
