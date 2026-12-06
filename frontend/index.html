@@ -275,18 +275,29 @@
                         <h2>Eventos en Storer (<code>:7071</code>)</h2>
                         <button id="reload-events" class="btn">Recargar</button>
                     </div>
+                    <div class="cal-nav">
+                        <button type="button" id="cal-prev" class="btn">←</button>
+                        <strong id="cal-title"></strong>
+                        <button type="button" id="cal-next" class="btn">→</button>
+                    </div>
+                    <div class="cal-weekdays">
+                        <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+                    </div>
+                    <div id="cal-grid" class="cal-grid"></div>
+                    <div id="cal-day-summary" class="cal-summary hidden"></div>
                     <div class="table-scroll">
                         <table>
                             <thead>
                             <tr>
-                                <th>Fecha / Hora</th>
+                                <th>Hora</th>
                                 <th>Empleado</th>
                                 <th>Edificio</th>
                                 <th>Tipo</th>
+                                <th>Reporte</th>
                             </tr>
                             </thead>
                             <tbody id="events-tbody">
-                            <tr><td colspan="4" class="muted">Pulsa "Recargar" para consultar los fichajes.</td></tr>
+                            <tr><td colspan="5" class="muted">Selecciona un día del calendario para ver sus fichajes.</td></tr>
                             </tbody>
                         </table>
                     </div>

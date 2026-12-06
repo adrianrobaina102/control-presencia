@@ -14,6 +14,10 @@ let editingEmployeeId = null;
 let editingBuildingId = null;
 let editingScheduleId = null;
 let isRegisterMode = false;
+let cachedEvents = [];
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let selectedCalDate = null;
 
 function notify(message, isError = false) {
     const toast = document.getElementById('toast');
@@ -562,36 +566,126 @@ document.getElementById('btn-monthly').addEventListener('click', async () => {
     }
 });
 
-async function loadEvents() {
+function parseEventLine(line) {
+    let parts;
+    try {
+        parts = JSON.parse(line);
+    } catch (_) {
+        parts = line.split(';');
+    }
+    const [ts = '', emp = '', bld = '', type = ''] = Array.isArray(parts) ? parts : [];
+    const dateKey = ts.slice(0, 10);
+    const time = (ts.split('T')[1] || '').split('.')[0].replace('Z', '');
+    return { ts, dateKey, time, emp, bld, type };
+}
+
+function renderDayEvents(dateKey, lockSelection = false) {
+    if (lockSelection) selectedCalDate = dateKey;
+    const dayEvents = cachedEvents.filter(ev => ev.dateKey === dateKey);
+    const ins = dayEvents.filter(ev => ev.type.toLowerCase() === 'in').length;
+    const outs = dayEvents.filter(ev => ev.type.toLowerCase() === 'out').length;
+    const uniqueEmps = new Set(dayEvents.map(ev => ev.emp)).size;
+
+    const summaryEl = document.getElementById('cal-day-summary');
+    summaryEl.textContent = `${dateKey} · ${ins} entradas · ${outs} salidas · ${uniqueEmps} empleados`;
+    summaryEl.classList.remove('hidden');
+
+    if (!lockSelection) return;
+
+    document.querySelectorAll('.cal-day').forEach(c => c.classList.toggle('selected', c.dataset.date === dateKey));
     const tbody = document.getElementById('events-tbody');
+    if (!dayEvents.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="muted">Sin fichajes este día.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = dayEvents.slice().reverse().map((ev, idx) => {
+        const badgeClass = ev.type.toLowerCase() === 'in' ? 'in' : 'out';
+        return `
+            <tr>
+                <td><code>${ev.time}</code></td>
+                <td><code>${ev.emp}</code></td>
+                <td>${ev.bld}</td>
+                <td><span class="badge ${badgeClass}">${ev.type}</span></td>
+                <td><button type="button" class="btn" data-rep-idx="${idx}">Ver</button></td>
+            </tr>
+        `;
+    }).join('');
+
+    const reversed = dayEvents.slice().reverse();
+    tbody.querySelectorAll('[data-rep-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const ev = reversed[Number(btn.dataset.repIdx)];
+            document.getElementById('rep-emp').value = ev.emp;
+            document.getElementById('rep-date').value = ev.dateKey;
+            document.getElementById('btn-daily').click();
+        });
+    });
+}
+
+function renderCalendar() {
+    const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    document.getElementById('cal-title').textContent = `${monthNames[calMonth]} ${calYear}`;
+
+    const grid = document.getElementById('cal-grid');
+    grid.innerHTML = '';
+
+    const firstDay = (new Date(calYear, calMonth, 1).getDay() + 6) % 7;
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'cal-day empty';
+        grid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+        const mm = String(calMonth + 1).padStart(2, '0');
+        const dd = String(d).padStart(2, '0');
+        const dateKey = `${calYear}-${mm}-${dd}`;
+        const dayEvents = cachedEvents.filter(ev => ev.dateKey === dateKey);
+        const ins = dayEvents.filter(ev => ev.type.toLowerCase() === 'in').length;
+        const outs = dayEvents.filter(ev => ev.type.toLowerCase() === 'out').length;
+
+        const cell = document.createElement('div');
+        cell.className = 'cal-day' + (selectedCalDate === dateKey ? ' selected' : '');
+        cell.dataset.date = dateKey;
+        cell.innerHTML = `<span>${d}</span>${dayEvents.length ? `<span class="cal-dots">${ins}↑ ${outs}↓</span>` : ''}`;
+        cell.addEventListener('mouseenter', () => renderDayEvents(dateKey, false));
+        cell.addEventListener('click', () => renderDayEvents(dateKey, true));
+        grid.appendChild(cell);
+    }
+}
+
+document.getElementById('cal-prev').addEventListener('click', () => {
+    calMonth--;
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    renderCalendar();
+});
+
+document.getElementById('cal-next').addEventListener('click', () => {
+    calMonth++;
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCalendar();
+});
+
+async function loadEvents() {
     try {
         const res = await fetch(`${API.storer}/events`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const raw = await res.text();
-        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        if (!lines.length) {
-            tbody.innerHTML = '<tr><td colspan="4" class="muted">No hay eventos registrados.</td></tr>';
-            return;
-        }
-        tbody.innerHTML = lines.reverse().map(line => {
-            let parts;
-            try {
-                parts = JSON.parse(line);
-            } catch (_) {
-                parts = line.split(';');
+        cachedEvents = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(parseEventLine);
+        if (cachedEvents.length && !selectedCalDate) {
+            const lastDate = cachedEvents[cachedEvents.length - 1].dateKey;
+            if (lastDate.length === 10) {
+                calYear = Number(lastDate.slice(0, 4));
+                calMonth = Number(lastDate.slice(5, 7)) - 1;
+                selectedCalDate = lastDate;
             }
-            const [ts = '', emp = '', bld = '', type = ''] = Array.isArray(parts) ? parts : [];
-            const badgeClass = type.toLowerCase() === 'in' ? 'in' : 'out';
-            const formattedTs = ts.replace('T', ' ').split('.')[0];
-            return `
-                <tr>
-                    <td><code>${formattedTs}</code></td>
-                    <td><code>${emp}</code></td>
-                    <td>${bld}</td>
-                    <td><span class="badge ${badgeClass}">${type}</span></td>
-                </tr>
-            `;
-        }).join('');
+        }
+        renderCalendar();
+        if (selectedCalDate) renderDayEvents(selectedCalDate, true);
     } catch (err) {
         notify(`Error al cargar eventos: ${err.message}`, true);
     }
