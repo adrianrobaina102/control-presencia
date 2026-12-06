@@ -30,6 +30,10 @@
                     <input id="rem-emp" required placeholder="emp-01">
                 </label>
                 <label>
+                    Contraseña
+                    <input id="rem-password" type="password" required placeholder="••••">
+                </label>
+                <label>
                     Ubicación / Sede
                     <input id="rem-bld" required value="REMOTE" placeholder="REMOTE o bld-01">
                 </label>
@@ -50,6 +54,7 @@
 </main>
 
 <script>
+const AUTH_API = 'http://localhost:8080/api/v1/auth_service';
 const TRACKING_API = 'http://localhost:8080/api/v1/tracking_service';
 
 function notify(message, isError = false) {
@@ -62,17 +67,29 @@ function notify(message, isError = false) {
 document.getElementById('remote-checkin-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const emp = document.getElementById('rem-emp').value.trim();
+    const password = document.getElementById('rem-password').value;
     const bld = document.getElementById('rem-bld').value.trim();
     const type = document.getElementById('rem-type').value;
     const payload = `${emp};${bld};${type}`;
     const out = document.getElementById('rem-result');
 
     try {
+        const authRes = await fetch(`${AUTH_API}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: emp, password })
+        });
+        if (!authRes.ok) {
+            const errText = await authRes.text();
+            throw new Error(errText || 'Credenciales inválidas');
+        }
+
         const res = await fetch(`${TRACKING_API}/events?event=${encodeURIComponent(payload)}`, { method: 'POST' });
         const text = await res.text();
         if (!res.ok) throw new Error(text || `HTTP ${res.status}`);
         out.textContent = text;
         out.classList.remove('hidden');
+        document.getElementById('rem-password').value = '';
         notify(`Fichaje remoto enviado: ${payload}`);
     } catch (err) {
         notify(`Error al fichar: ${err.message}`, true);

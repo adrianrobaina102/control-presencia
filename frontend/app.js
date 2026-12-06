@@ -84,8 +84,14 @@ function applySession() {
     remoteLink.classList.add('hidden');
     userBadge.textContent = `${session.id} (${session.role})`;
 
-    if (session.role === 'EMPLOYEE') {
-        document.getElementById('term-emp').value = session.id;
+    const termEmp = document.getElementById('term-emp');
+    if (termEmp) {
+        if (session.role === 'ADMIN') {
+            termEmp.disabled = false;
+        } else {
+            termEmp.value = session.id;
+            termEmp.disabled = true;
+        }
     }
     const swingCard = document.getElementById('admin-swing-card');
     if (swingCard) {
