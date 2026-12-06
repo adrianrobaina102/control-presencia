@@ -55,6 +55,7 @@ function clearSession() {
 function activateTab(tabName) {
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tabName}`));
+    if (tabName === 'reports') loadEvents();
 }
 
 function applySession() {
@@ -64,7 +65,6 @@ function applySession() {
     const navTabs = document.getElementById('nav-tabs');
     const userBadge = document.getElementById('user-badge');
     const logoutBtn = document.getElementById('logout-btn');
-    const remoteLink = document.getElementById('remote-link');
 
     if (!session) {
         authView.classList.remove('hidden');
@@ -72,7 +72,6 @@ function applySession() {
         navTabs.classList.add('hidden');
         userBadge.classList.add('hidden');
         logoutBtn.classList.add('hidden');
-        remoteLink.classList.remove('hidden');
         return;
     }
 
@@ -81,7 +80,6 @@ function applySession() {
     navTabs.classList.remove('hidden');
     userBadge.classList.remove('hidden');
     logoutBtn.classList.remove('hidden');
-    remoteLink.classList.add('hidden');
     userBadge.textContent = `${session.id} (${session.role})`;
 
     const termEmp = document.getElementById('term-emp');
@@ -564,11 +562,13 @@ document.getElementById('btn-monthly').addEventListener('click', async () => {
     }
 });
 
-document.getElementById('reload-events').addEventListener('click', async () => {
+async function loadEvents() {
     const tbody = document.getElementById('events-tbody');
     try {
-        const raw = await request(`${API.storer}/events`);
-        const lines = (typeof raw === 'string' ? raw : '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const res = await fetch(`${API.storer}/events`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const raw = await res.text();
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         if (!lines.length) {
             tbody.innerHTML = '<tr><td colspan="4" class="muted">No hay eventos registrados.</td></tr>';
             return;
@@ -595,6 +595,8 @@ document.getElementById('reload-events').addEventListener('click', async () => {
     } catch (err) {
         notify(`Error al cargar eventos: ${err.message}`, true);
     }
-});
+}
+
+document.getElementById('reload-events').addEventListener('click', loadEvents);
 
 applySession();
