@@ -1,5 +1,8 @@
 $ErrorActionPreference = "Stop"
 
+$root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+Set-Location $root
+
 $mvn = "C:\Program Files\JetBrains\IntelliJ IDEA 2026.2.3\plugins\maven-plugin\lib\maven3\bin\mvn.cmd"
 if (-not (Test-Path $mvn)) {
     $mvn = "mvn"
@@ -22,7 +25,7 @@ $services = @(
 
 foreach ($svc in $services) {
     Write-Host "Arrancando $svc..." -ForegroundColor Green
-    $cmd = "`$env:JAVA_HOME='C:\Users\adri0\.jdks\openjdk-27'; & '$mvn' -pl $svc exec:java '-Dexec.mainClass=software.ulpgc.controlpresencia.Main'"
+    $cmd = "Set-Location '$root'; `$env:JAVA_HOME='C:\Users\adri0\.jdks\openjdk-27'; & '$mvn' -pl $svc exec:java '-Dexec.mainClass=software.ulpgc.controlpresencia.Main'"
     Start-Process powershell -WindowStyle Minimized -ArgumentList "-NoExit", "-Command", $cmd
 }
 

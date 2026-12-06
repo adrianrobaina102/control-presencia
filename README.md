@@ -85,9 +85,9 @@ docker compose up -d --wait
 - **ActiveMQ Console:** `http://localhost:8161` (JMS en `tcp://localhost:61616`)
 
 ### Paso 2: Arrancar todos los microservicios Java
-En Windows (desde la raíz del proyecto):
+En Windows (desde `backend/load-balancer`):
 ```powershell
-.\start-all.ps1
+.\start.ps1
 ```
 O manualmente desde IntelliJ ejecutando `Main.java` de cada módulo (`7070`–`7078`).
 
