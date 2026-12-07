@@ -12,5 +12,6 @@ java -jar ../reporting-service/target/reporting-service-1.0-SNAPSHOT.jar rs1 loc
 java -jar ../employee-admin/target/employee-admin-1.0-SNAPSHOT.jar ea1 localhost 7076 http://localhost:8500 &
 java -jar ../building-admin/target/building-admin-1.0-SNAPSHOT.jar ba1 localhost 7077 http://localhost:8500 &
 java -jar ../auth-service/target/auth-service-1.0-SNAPSHOT.jar as1 localhost 7078 http://localhost:8500 &
+java -jar ../schedule-admin/target/schedule-admin-1.0-SNAPSHOT.jar sa1 localhost 7079 http://localhost:8500 &
 
 wait

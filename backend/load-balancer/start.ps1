@@ -20,7 +20,8 @@ $services = @(
     "backend/reporting-service",
     "backend/employee-admin",
     "backend/building-admin",
-    "backend/auth-service"
+    "backend/auth-service",
+    "backend/schedule-admin"
 )
 
 foreach ($svc in $services) {
