@@ -6,7 +6,10 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
-public interface UserReader {
+public interface UserReader extends AutoCloseable {
     Optional<User> findById(String id) throws IOException;
     List<User> findAll() throws IOException;
+
+    @Override
+    default void close() throws Exception {}
 }

@@ -4,6 +4,9 @@ import software.ulpgc.controlpresencia.architecture.model.Schedule;
 
 import java.util.List;
 
-public interface ScheduleWriter {
+public interface ScheduleWriter extends AutoCloseable {
     void write(List<Schedule> schedules);
+
+    @Override
+    default void close() throws Exception {}
 }
