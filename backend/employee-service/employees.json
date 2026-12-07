@@ -11,7 +11,6 @@
       "id": "CTR-2026-001",
       "scheduleId": "SCH-OFFICE-CONTINUOUS",
       "startDate": "2026-01-15",
-      "endDate": null,
       "status": "ACTIVE"
     }
   },
@@ -27,7 +26,6 @@
       "id": "CTR-2026-002",
       "scheduleId": "SCH-STORE-SPLIT",
       "startDate": "2026-02-01",
-      "endDate": null,
       "status": "ACTIVE"
     }
   },
@@ -43,7 +41,21 @@
       "id": "CTR-2026-003",
       "scheduleId": "SCH-HOSPITAL-SHIFT",
       "startDate": "2026-03-01",
-      "endDate": null,
+      "status": "ACTIVE"
+    }
+  },
+  {
+    "id": "emp-test2",
+    "name": "Test User",
+    "contact": {
+      "email": "prueba@gmail.com",
+      "phone": "+34 1234567891"
+    },
+    "role": "EMPLOYEE",
+    "contract": {
+      "id": "CTR-TEST",
+      "scheduleId": "SCH-OFFICE-CONTINUOUS",
+      "startDate": "2205-04-09",
       "status": "ACTIVE"
     }
   }

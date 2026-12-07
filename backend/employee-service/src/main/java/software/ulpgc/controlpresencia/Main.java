@@ -4,22 +4,26 @@ import com.google.gson.*;
 import software.ulpgc.controlpresencia.architecture.ports.EmployeeReader;
 import software.ulpgc.controlpresencia.architecture.usecases.GetEmployeeUseCase;
 import software.ulpgc.controlpresencia.architecture.usecases.ListEmployeesUseCase;
-import software.ulpgc.controlpresencia.infrastructure.adapters.WebService;
 import software.ulpgc.controlpresencia.infrastructure.adapters.GetEmployeeEndPoint;
-import software.ulpgc.controlpresencia.infrastructure.adapters.JsonEmployeeReader;
 import software.ulpgc.controlpresencia.infrastructure.adapters.ListEmployeesEndPoint;
+import software.ulpgc.controlpresencia.infrastructure.adapters.SqlEmployeeReader;
+import software.ulpgc.controlpresencia.infrastructure.adapters.WebService;
+import software.ulpgc.controlpresencia.infrastructure.dialect.SqliteDialect;
 
 import java.io.File;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
 import java.time.LocalDate;
 
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws SQLException {
         String id = args.length > 0 ? args[0] : "es1";
         String host = args.length > 1 ? args[1] : "localhost";
         int port = args.length > 2 ? Integer.parseInt(args[2]) : 7072;
         String consul = args.length > 3 ? args[3] : "http://localhost:8500";
 
-        File file = resolveEmployeesFile();
+        Connection connection = DriverManager.getConnection("jdbc:sqlite:" + resolveEmployeesDb().getAbsolutePath());
 
         Gson gson = new GsonBuilder()
                 .registerTypeAdapter(LocalDate.class, (JsonSerializer<LocalDate>) (date, type, ctx) -> new JsonPrimitive(date.toString()))
@@ -27,7 +31,7 @@ public class Main {
                 .setPrettyPrinting()
                 .create();
 
-        EmployeeReader reader = new JsonEmployeeReader(file, gson);
+        EmployeeReader reader = new SqlEmployeeReader(connection, new SqliteDialect());
         var getEmployeeUseCase = new GetEmployeeUseCase(reader);
         var listEmployeesUseCase = new ListEmployeesUseCase(reader);
 
@@ -37,13 +41,13 @@ public class Main {
         }).start();
     }
 
-    private static File resolveEmployeesFile() {
-        File file = new File("backend/employee-service/employees.json");
-        if (file.exists()) return file;
+    private static File resolveEmployeesDb() {
+        File dir = new File("backend/employee-service");
+        if (dir.exists()) return new File(dir, "employees.db");
 
-        file = new File("employee-service/employees.json");
-        if (file.exists()) return file;
+        dir = new File("employee-service");
+        if (dir.exists()) return new File(dir, "employees.db");
 
-        return new File("employees.json");
+        return new File("employees.db");
     }
 }
