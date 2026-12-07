@@ -2,28 +2,31 @@ package software.ulpgc.controlpresencia;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import io.javalin.Javalin;
 import software.ulpgc.controlpresencia.architecture.ports.BuildingReader;
 import software.ulpgc.controlpresencia.architecture.usecases.GetBuildingUseCase;
 import software.ulpgc.controlpresencia.architecture.usecases.ListBuildingsUseCase;
+import software.ulpgc.controlpresencia.infrastructure.SqliteDialect;
 import software.ulpgc.controlpresencia.infrastructure.adapters.GetBuildingEndPoint;
-import software.ulpgc.controlpresencia.infrastructure.adapters.JsonBuildingReader;
 import software.ulpgc.controlpresencia.infrastructure.adapters.ListBuildingsEndPoint;
+import software.ulpgc.controlpresencia.infrastructure.adapters.SqliteBuildingReader;
 import software.ulpgc.controlpresencia.infrastructure.adapters.WebService;
 
 import java.io.File;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
 
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws SQLException {
         String id = args.length > 0 ? args[0] : "bs1";
         String host = args.length > 1 ? args[1] : "localhost";
         int port = args.length > 2 ? Integer.parseInt(args[2]) : 7073;
         String consul = args.length > 3 ? args[3] : "http://localhost:8500";
 
-        File file = resolveBuildingsFile();
+        Connection connection = DriverManager.getConnection("jdbc:sqlite:" + resolveBuildingsDb().getAbsolutePath());
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
-        BuildingReader reader = new JsonBuildingReader(file, gson);
+        BuildingReader reader = new SqliteBuildingReader(connection, new SqliteDialect());
         GetBuildingUseCase getBuildingUseCase = new GetBuildingUseCase(reader);
         ListBuildingsUseCase listBuildingsUseCase = new ListBuildingsUseCase(reader);
 
@@ -33,13 +36,13 @@ public class Main {
         }).start();
     }
 
-    private static File resolveBuildingsFile() {
-        File file = new File("backend/building-service/buildings.json");
-        if (file.exists()) return file;
+    private static File resolveBuildingsDb() {
+        File dir = new File("backend/building-service");
+        if (dir.exists()) return new File(dir, "buildings.db");
 
-        file = new File("building-service/buildings.json");
-        if (file.exists()) return file;
+        dir = new File("building-service");
+        if (dir.exists()) return new File(dir, "buildings.db");
 
-        return new File("buildings.json");
+        return new File("buildings.db");
     }
 }
