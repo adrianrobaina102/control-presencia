@@ -1,0 +1,134 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="schedule-admin-uml" name="Página-1">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1169" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="model-schedule" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=1;marginBottom=0;rounded=0;shadow=0;strokeWidth=1;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;Schedule&lt;/b&gt;" vertex="1">
+          <mxGeometry height="140" width="220" x="450" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="sched-attr" parent="model-schedule" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ id: String&lt;div&gt;+ name: String&lt;/div&gt;&lt;div&gt;+ courtesyMinutes: int&lt;/div&gt;&lt;div&gt;+ exitMarginMinutes: int&lt;/div&gt;" vertex="1">
+          <mxGeometry height="104" width="220" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="model-interval" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=1;marginBottom=0;rounded=0;shadow=0;strokeWidth=1;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;TimeInterval&lt;/b&gt;" vertex="1">
+          <mxGeometry height="88" width="160" x="210" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="int-attr" parent="model-interval" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ start: LocalTime&lt;div&gt;+ end: LocalTime&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="160" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="model-shift" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=1;marginBottom=0;rounded=0;shadow=0;strokeWidth=1;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;ShiftType&lt;/b&gt;" vertex="1">
+          <mxGeometry height="114" width="140" x="740" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="shift-val" parent="model-shift" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="CONTINUOUS&lt;div&gt;SPLIT&lt;/div&gt;&lt;div&gt;ROTATING&lt;/div&gt;" vertex="1">
+          <mxGeometry height="78" width="140" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="interface-usecase" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=1;marginBottom=0;rounded=0;shadow=0;strokeWidth=1;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;UseCase&amp;lt;I, O&amp;gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="88" width="180" x="60" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-m1" parent="interface-usecase" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(input: I): O" vertex="1">
+          <mxGeometry height="26" width="180" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-m2" parent="interface-usecase" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(): O" vertex="1">
+          <mxGeometry height="26" width="180" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="interface-output" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=1;marginBottom=0;rounded=0;shadow=0;strokeWidth=1;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;Output&amp;lt;T&amp;gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="114" width="180" x="60" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="out-a1" parent="interface-output" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ status: int" vertex="1">
+          <mxGeometry height="26" width="180" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="out-a2" parent="interface-output" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ result: T" vertex="1">
+          <mxGeometry height="26" width="180" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="out-a3" parent="interface-output" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ error: String" vertex="1">
+          <mxGeometry height="26" width="180" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="usecase-create" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="CreateScheduleUseCase" vertex="1">
+          <mxGeometry height="36" width="210" x="310" y="386" as="geometry" />
+        </mxCell>
+        <mxCell id="usecase-update" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="UpdateScheduleUseCase" vertex="1">
+          <mxGeometry height="36" width="210" x="560" y="386" as="geometry" />
+        </mxCell>
+        <mxCell id="usecase-delete" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="DeleteScheduleUseCase" vertex="1">
+          <mxGeometry height="36" width="210" x="810" y="386" as="geometry" />
+        </mxCell>
+        <mxCell id="port-reader" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=1;marginBottom=0;rounded=0;shadow=0;strokeWidth=1;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;ScheduleReader&lt;/b&gt;" vertex="1">
+          <mxGeometry height="88" width="240" x="340" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="pr-m1" parent="port-reader" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ get(id: String): Optional&amp;lt;Schedule&amp;gt;" vertex="1">
+          <mxGeometry height="26" width="240" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="pr-m2" parent="port-reader" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ getAll(): List&amp;lt;Schedule&amp;gt;" vertex="1">
+          <mxGeometry height="26" width="240" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="port-writer" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=1;marginBottom=0;rounded=0;shadow=0;strokeWidth=1;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;ScheduleWriter&lt;/b&gt;" vertex="1">
+          <mxGeometry height="62" width="240" x="660" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="pw-m1" parent="port-writer" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ write(schedules: List&amp;lt;Schedule&amp;gt;): void" vertex="1">
+          <mxGeometry height="26" width="240" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="adapter-reader" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="JsonScheduleReader" vertex="1">
+          <mxGeometry height="78" width="170" x="375" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="ar-a1" parent="adapter-reader" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- file: File" vertex="1">
+          <mxGeometry height="26" width="170" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="ar-a2" parent="adapter-reader" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- gson: Gson" vertex="1">
+          <mxGeometry height="26" width="170" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="adapter-writer" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="JsonFileScheduleWriter" vertex="1">
+          <mxGeometry height="78" width="190" x="685" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="aw-a1" parent="adapter-writer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- file: File" vertex="1">
+          <mxGeometry height="26" width="190" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="aw-a2" parent="adapter-writer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- gson: Gson" vertex="1">
+          <mxGeometry height="26" width="190" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="interface-endpoint" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=1;marginBottom=0;rounded=0;shadow=0;strokeWidth=1;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;EndPoint&lt;/b&gt;" vertex="1">
+          <mxGeometry height="62" width="150" x="60" y="818" as="geometry" />
+        </mxCell>
+        <mxCell id="ep-m1" parent="interface-endpoint" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(app: Javalin): void" vertex="1">
+          <mxGeometry height="26" width="150" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="endpoint-create" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="CreateScheduleEndPoint" vertex="1">
+          <mxGeometry height="52" width="190" x="310" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="epc-a" parent="endpoint-create" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- gson: Gson" vertex="1">
+          <mxGeometry height="26" width="190" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="endpoint-update" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="UpdateScheduleEndPoint" vertex="1">
+          <mxGeometry height="52" width="190" x="560" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="epu-a" parent="endpoint-update" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- gson: Gson" vertex="1">
+          <mxGeometry height="26" width="190" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="endpoint-delete" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="DeleteScheduleEndPoint" vertex="1">
+          <mxGeometry height="52" width="190" x="810" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="epd-a" parent="endpoint-delete" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- gson: Gson" vertex="1">
+          <mxGeometry height="26" width="190" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="model-schedule" style="endArrow=open;endFill=1;endSize=10;html=1;rounded=0;" target="model-interval" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="model-schedule" style="endArrow=open;endFill=1;endSize=10;html=1;rounded=0;" target="model-shift" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="usecase-create" style="endArrow=block;dashed=1;endFill=0;endSize=12;html=1;rounded=0;" target="interface-usecase" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="usecase-update" style="endArrow=block;dashed=1;endFill=0;endSize=12;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;" target="interface-usecase" value=""><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="665" y="340" /><mxPoint x="150" y="340" /></Array></mxGeometry></mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="usecase-delete" style="endArrow=block;dashed=1;endFill=0;endSize=12;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;" target="interface-usecase" value=""><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="915" y="325" /><mxPoint x="150" y="325" /></Array></mxGeometry></mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="usecase-create" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;" target="port-reader" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="usecase-create" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;" target="port-writer" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="usecase-update" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;" target="port-reader" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="usecase-update" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;" target="port-writer" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="usecase-delete" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;" target="port-reader" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="usecase-delete" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;" target="port-writer" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="adapter-reader" style="endArrow=block;dashed=1;endFill=0;endSize=12;html=1;rounded=0;" target="port-reader" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="adapter-writer" style="endArrow=block;dashed=1;endFill=0;endSize=12;html=1;rounded=0;" target="port-writer" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="endpoint-create" style="endArrow=block;dashed=1;endFill=0;endSize=12;html=1;rounded=0;" target="interface-endpoint" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="endpoint-update" style="endArrow=block;dashed=1;endFill=0;endSize=12;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;" target="interface-endpoint" value=""><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="655" y="920" /><mxPoint x="135" y="920" /></Array></mxGeometry></mxCell>
+        <mxCell id="e16" edge="1" parent="1" source="endpoint-delete" style="endArrow=block;dashed=1;endFill=0;endSize=12;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;" target="interface-endpoint" value=""><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="905" y="940" /><mxPoint x="135" y="940" /></Array></mxGeometry></mxCell>
+        <mxCell id="e17" edge="1" parent="1" source="endpoint-create" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;" target="usecase-create" value=""><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="325" y="770" /><mxPoint x="325" y="450" /></Array></mxGeometry></mxCell>
+        <mxCell id="e18" edge="1" parent="1" source="endpoint-update" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;" target="usecase-update" value=""><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="620" y="770" /><mxPoint x="620" y="450" /></Array></mxGeometry></mxCell>
+        <mxCell id="e19" edge="1" parent="1" source="endpoint-delete" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;" target="usecase-delete" value=""><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="940" y="770" /><mxPoint x="940" y="450" /></Array></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
