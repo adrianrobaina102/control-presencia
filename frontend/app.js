@@ -7,6 +7,7 @@ const API = {
     buildings: 'http://localhost:8080/api/v1/building_service',
     buildingsAdmin: 'http://localhost:8080/api/v1/building_admin',
     schedules: 'http://localhost:8080/api/v1/schedule_service',
+    schedulesAdmin: 'http://localhost:8080/api/v1/schedule_admin',
     reporting: 'http://localhost:8080/api/v1/reporting_service'
 };
 
@@ -458,7 +459,7 @@ function resetScheduleForm() {
 
 async function deleteSchedule(id) {
     try {
-        await request(`${API.schedules}/schedules/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        await request(`${API.schedulesAdmin}/schedules/${encodeURIComponent(id)}`, { method: 'DELETE' });
         notify(`Horario ${id} eliminado`);
         loadSchedules();
     } catch (err) {
@@ -487,14 +488,14 @@ document.getElementById('schedule-form').addEventListener('submit', async (e) =>
     };
     try {
         if (editingScheduleId) {
-            await request(`${API.schedules}/schedules/${encodeURIComponent(editingScheduleId)}`, {
+            await request(`${API.schedulesAdmin}/schedules/${encodeURIComponent(editingScheduleId)}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body)
             });
             notify(`Horario ${id} actualizado`);
         } else {
-            await request(`${API.schedules}/schedules`, {
+            await request(`${API.schedulesAdmin}/schedules`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body)
