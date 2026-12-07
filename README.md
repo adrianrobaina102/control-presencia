@@ -170,9 +170,9 @@ Cada microservicio corre de forma autónoma en su propio puerto y proceso:
 ## 7.  Verificación y Pruebas Unitarias
 
 El proyecto cuenta con una batería completa de pruebas automatizadas con JUnit 5 y AssertJ en todos sus módulos:
-- **`tracking-service`:** `RegisterPresenceUseCaseTest`, `JsonConfigurationReaderTest`, `ActiveMQEventPublisherTest`.
-- **`storer`:** `StoreEventUseCaseTest`, `GetEventsUseCaseTest`, `FileEventWriterTest`, `ActiveMQEventReceiverTest`.
-- **`employee-service`:** `GetEmployeeUseCaseTest`, `ListEmployeesUseCaseTest`, `JsonEmployeeReaderTest`.
+- **`tracking-service`:** `RegisterPresenceOperationTest`, `JsonConfigurationReaderTest`, `ActiveMQEventPublisherTest`.
+- **`storer`:** `StoreEventOperationTest`, `GetEventsOperationTest`, `FileEventWriterTest`, `ActiveMQEventReceiverTest`.
+- **`employee-service`:** `GetEmployeeOperationTest`, `ListEmployeesOperationTest`, `JsonEmployeeReaderTest`.
 
 ---
 

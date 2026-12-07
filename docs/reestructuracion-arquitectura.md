@@ -10,9 +10,9 @@ Este documento analiza el estado real del repositorio `control-presencia` y defi
 * **`architecture/model`**: Records de dominio puros e inmutables (`Employee`, `Building`, `Schedule`, etc.). **100% limpio**.
 * **`architecture/ports`**: Interfaces de salida (`EmployeeReader`, `BuildingReader`, `ScheduleReader`). **100% limpio**.
 * **`architecture/domain`**: 
-  * `UseCase<P, R>` devuelve directamente el modelo de dominio o `Optional<T>`:
+  * `Operation<P, R>` devuelve directamente el modelo de dominio o `Optional<T>`:
     ```java
-    public class GetEmployeeUseCase implements UseCase<String, Optional<Employee>>
+    public class GetEmployeeOperation implements Operation<String, Optional<Employee>>
     ```
   * El caso de uso no expresa la semántica de la operación en el contexto de un servicio distribuido o de negocio (código de estado, resultado vs error).
 * **`infrastructure/adapters`**:
@@ -41,7 +41,7 @@ software.ulpgc.controlpresencia/
 ├── architecture/                                  <-- Core de negocio (100% Java puro, sin librerías externas)
 │   ├── model/                                     <-- Objetos puros del negocio (records, enums, entidades y value objects)
 │   ├── domain/                                    <-- Clases que manejan los objetos del negocio (reglas puras, cálculos, políticas)
-│   ├── usecases/                                  <-- Acciones del sistema (UseCase<Input, Output<T>> e implementaciones)
+│   ├── operations/                                  <-- Acciones del sistema (Operation<Input, Output<T>> e implementaciones)
 │   └── ports/
 │       ├── in/                                    <-- Contratos de entrada
 │       ├── processing/                            <-- Contratos de transformación / serialización
@@ -90,7 +90,7 @@ public record Output<T>(int status, T result, String error) {
 
 ### Contrato del Caso de Uso:
 ```java
-public interface UseCase<I, O> {
+public interface Operation<I, O> {
     Output<O> execute(I input);
 }
 ```

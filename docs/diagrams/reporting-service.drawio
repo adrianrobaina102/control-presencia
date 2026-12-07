@@ -123,7 +123,7 @@
         <mxCell id="J2jz5a18MDsQnHRqPScm-20" parent="J2jz5a18MDsQnHRqPScm-19" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ get(id: String): CompletableFuture&amp;lt;Optional&amp;lt;ScheduleInfo&amp;gt;&amp;gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="24" width="300" y="26" as="geometry" />
         </mxCell>
-        <mxCell id="J2jz5a18MDsQnHRqPScm-21" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=none;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="UseCase&amp;lt;P, R&amp;gt;" vertex="1">
+        <mxCell id="J2jz5a18MDsQnHRqPScm-21" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=none;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="Operation&amp;lt;P, R&amp;gt;" vertex="1">
           <mxGeometry height="50" width="300" x="1380" y="692" as="geometry" />
         </mxCell>
         <mxCell id="J2jz5a18MDsQnHRqPScm-22" parent="J2jz5a18MDsQnHRqPScm-21" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(P param): R" vertex="1">
@@ -135,7 +135,7 @@
         <mxCell id="J2jz5a18MDsQnHRqPScm-24" parent="J2jz5a18MDsQnHRqPScm-23" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ register(app: Javalin): void" vertex="1">
           <mxGeometry height="24" width="300" y="26" as="geometry" />
         </mxCell>
-        <mxCell id="J2jz5a18MDsQnHRqPScm-25" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=none;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="GenerateDailyReportUseCase" vertex="1">
+        <mxCell id="J2jz5a18MDsQnHRqPScm-25" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=none;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="GenerateDailyReportOperation" vertex="1">
           <mxGeometry height="76" width="400" x="1780" y="620" as="geometry" />
         </mxCell>
         <mxCell id="domain-daily-calc" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=none;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="DailyReportCalculator" vertex="1">
@@ -164,7 +164,7 @@
             <mxPoint x="1680" y="715.664" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="J2jz5a18MDsQnHRqPScm-29" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=none;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="GenerateMonthlyReportUseCase" vertex="1">
+        <mxCell id="J2jz5a18MDsQnHRqPScm-29" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=none;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="GenerateMonthlyReportOperation" vertex="1">
           <mxGeometry height="76" width="400" x="1780" y="722" as="geometry" />
         </mxCell>
         <mxCell id="J2jz5a18MDsQnHRqPScm-30" parent="J2jz5a18MDsQnHRqPScm-29" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ record Param(employeeId: String, month: YearMonth)&lt;div&gt;+ execute(param: Param): CompletableFuture&amp;lt;Output&amp;lt;MonthlyReport&amp;gt;&amp;gt;&lt;/div&gt;" vertex="1">

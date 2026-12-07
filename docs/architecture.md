@@ -24,7 +24,7 @@ Muestra cómo una petición HTTP externa entra por Javalin, atraviesa el caso de
 [ Employee("emp-01"), Place("Oficina"), TrackingEvent(emp, place, type) ]
        │
        ▼ (Llamada al caso de uso puro)
-[ RegisterTrackingEventUseCase.execute(event) ]
+[ RegisterTrackingEventOperation.execute(event) ]
        │
        ▼ (Delega en el puerto de salida)
 [ EventStore.tracking-service(event) ] (Interfaz del Core)
@@ -60,7 +60,7 @@ Muestra el procesamiento de la cola de ActiveMQ hacia el sistema de archivos cro
        └─ Si hay mensaje (TextMessage) ────> Extrae String plano del evento
        │
        ▼
-[ StoreEventUseCase.execute(eventText) ] (Core de storer)
+[ StoreEventOperation.execute(eventText) ] (Core de storer)
        │
        ▼ (Delega en el puerto EventRepository)
 [ FileEventRepository.save(eventText) ]
@@ -91,7 +91,7 @@ Muestra cómo el usuario o supervisor consulta en su navegador todos los eventos
 [ GetEventsEndPoint.execute() ]
        │
        ▼ (Llamada limpia sin parámetros)
-[ GetEventsUseCase.execute() ] (Core / application.usecases)
+[ GetEventsOperation.execute() ] (Core / architecture.operations)
        │
        ▼ (Delega en el puerto EventReader)
 [ FileEventReader.read() ] (infrastructure.adapters)
@@ -122,7 +122,7 @@ backend/tracking-service/src/main/java/software/ulpgc/controlpresencia/
 ├── application/                         <-- EL CORE (Cero librerías externas ni frameworks web)
 │   ├── model/                           <-- Entidades inmutables: Employee, Contact, Place, TrackingEvent, TrackingType
 │   ├── ports/                           <-- Contratos de interfaz: EventStore
-│   └── usecases/                        <-- Casos de uso: UseCase<I, O>, RegisterTrackingEventUseCase
+│   └── operations/                        <-- Casos de uso: Operation<I, O>, RegisterTrackingEventOperation
 │
 ├── infrastructure/                      <-- INFRAESTRUCTURA (Conexiones reales y web)
 │   └── adapters/
@@ -142,7 +142,7 @@ backend/storer/src/main/java/software/ulpgc/controlpresencia/
 │
 ├── application/                         <-- EL CORE (Reglas de persistencia puras)
 │   ├── ports/                           <-- Contratos: EventReceiver, EventRepository, EventReader
-│   └── usecases/                        <-- Casos de uso: StoreEventUseCase, GetEventsUseCase
+│   └── operations/                        <-- Casos de uso: StoreEventOperation, GetEventsOperation
 │
 ├── infrastructure/                      <-- INFRAESTRUCTURA (Ficheros, ActiveMQ y Web)
 │   └── adapters/

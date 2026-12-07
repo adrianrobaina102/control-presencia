@@ -92,9 +92,9 @@ Este documento detalla el estado actual, el orden de ataque paso a paso y la gu�
 3. [x] **Objetos de Negocio (`architecture.model`):** `IncidentType`, `Incident`, `DailyReport`, `MonthlyReport` (con Builders).
 4. [ ] **Lógica de Dominio (`architecture.domain`):** Reglas puras y calculador de horas/incidencias que manejan los objetos de `model`.
 5. [ ] **Puertos de Salida (`architecture.ports`):** `EventReader`, `EmployeeReader`, `ScheduleReader` (y futuro puerto `DatamartRepository` / `ReportStore`).
-6. [ ] **Casos de Uso (`architecture.usecases`) con `Output`:**
-   * `GenerateDailyReportUseCase` $\rightarrow$ devuelve `Output<DailyReport>` (`200 OK` si procesa, `404 Not Found` si no existe el empleado/horario, `400 Bad Request` si la fecha no es válida).
-   * `GenerateMonthlyReportUseCase` $\rightarrow$ devuelve `Output<MonthlyReport>`.
+6. [ ] **Casos de Uso (`architecture.operations`) con `Output`:**
+   * `GenerateDailyReportOperation` $\rightarrow$ devuelve `Output<DailyReport>` (`200 OK` si procesa, `404 Not Found` si no existe el empleado/horario, `400 Bad Request` si la fecha no es válida).
+   * `GenerateMonthlyReportOperation` $\rightarrow$ devuelve `Output<MonthlyReport>`.
 7. [ ] **Adaptadores HTTP Asíncronos:** `HttpEventReader`, `HttpEmployeeReader`, `HttpScheduleReader` usando `HttpClient.sendAsync(...)`.
 8. [ ] **Adaptadores HTTP de Entrada (Endpoints):** `GetDailyReportEndPoint`, `GetMonthlyReportEndPoint` con validación defensiva de query params (`employeeId`, `date`, `month`).
 9. [ ] **Composition Root `Main.java`:** Pure DI en el puerto 7075.
@@ -126,7 +126,7 @@ Una vez cerrado `reporting-service`, aplicamos de forma incremental en los servi
 
 | Subtarea | Qué hacemos | Cómo afrontarlo |
 | :--- | :--- | :--- |
-| **7.1 Contrato Común `Output<T>`** | Crear `Output<T>` (`status`, `result`, `error`) y actualizar `UseCase<I, O>`. | Se crea en un paquete compartido o se replica limpiamente en cada servicio para independencia total. |
+| **7.1 Contrato Común `Output<T>`** | Crear `Output<T>` (`status`, `result`, `error`) y actualizar `Operation<I, O>`. | Se crea en un paquete compartido o se replica limpiamente en cada servicio para independencia total. |
 | **7.2 Desacoplar Endpoints de Javalin** | En vez de inyectar `Context` en el constructor del EndPoint, el EndPoint solo define `void register(Javalin app)` o procesa un `Request` agnóstico. | Modificar `GetEmployeeEndPoint`, `GetBuildingEndPoint`, `GetScheduleEndPoint`. |
 | **7.3 Validación Defensiva** | Validar rigurosamente que los IDs y parámetros no vengan vacíos ni con caracteres inválidos antes del caso de uso. | Si falla $\rightarrow$ retorna inmediatamente `400 Bad Request` con mensaje de error claro en JSON. |
 | **7.4 Validación de Compilación & Tests** | Ejecutar `mvn test` tras actualizar cada microservicio. | Garantizar que no haya regresiones paso a paso. |
@@ -138,5 +138,5 @@ Una vez cerrado `reporting-service`, aplicamos de forma incremental en los servi
 | Subtarea | Qué hacemos | Cómo afrontarlo |
 | :--- | :--- | :--- |
 | **8.1 Desacoplar Cuenta de Empleado** | Crear el modelo `UserAccount` / `Credential` (usuario, rol, hash/token) independiente de `Employee` (datos de fichaje/contrato). | Permite cambiar el sistema de autenticación sin alterar la lógica de presencia. |
-| **8.2 `AuthService` / `RegisterService`** | Casos de uso de login/registro (`LoginUseCase`, `RegisterUseCase`). | Se definen puertos de entrada y adaptadores HTTP correspondientes. |
+| **8.2 `AuthService` / `RegisterService`** | Casos de uso de login/registro (`LoginOperation`, `RegisterOperation`). | Se definen puertos de entrada y adaptadores HTTP correspondientes. |
 | **8.3 Puertos `Store` / `Repository`** | Ampliar los readers de solo lectura a interfaces `Repository` con métodos `save`, `findById`, `findAll`. | Permite crear y modificar empleados/sedes por API (`POST`, `PUT`, `DELETE`). |

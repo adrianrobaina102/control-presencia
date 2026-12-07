@@ -30,8 +30,8 @@ Microservicio consumidor encargado de drenar la cola de mensajería, persistir l
 
 ### Puntos Clave de Diseño:
 - **Segregación de Responsabilidades (CQRS):**
-  - **Canal de Ingesta (Escritura):** 100% asíncrono vía ActiveMQ (`ActiveMQEventReceiver` $\dashrightarrow$ `StoreEventUseCase` $\longrightarrow$ `FileEventWriter`).
-  - **Canal de Consulta (Lectura):** Vía web HTTP (`GetEventsEndPoint` $\longrightarrow$ `GetEventsUseCase` $\longrightarrow$ `FileEventReader`).
+  - **Canal de Ingesta (Escritura):** 100% asíncrono vía ActiveMQ (`ActiveMQEventReceiver` $\dashrightarrow$ `StoreEventOperation` $\longrightarrow$ `FileEventWriter`).
+  - **Canal de Consulta (Lectura):** Vía web HTTP (`GetEventsEndPoint` $\longrightarrow$ `GetEventsOperation` $\longrightarrow$ `FileEventReader`).
 - **Garantía Atómica:** El adaptador `ActiveMQEventReceiver` solo invoca `message.acknowledge()` una vez que `FileEventWriter` ha volcado físicamente el registro en disco.
 - **Sin Hilos Manuales:** Drenaje secuencial y limpio mediante el timeout nativo de JMS `receive(2000)`.
 
@@ -60,7 +60,7 @@ Microservicio de consulta de centros de trabajo, organizaciones y localizaciones
 ### Puntos Clave de Diseño:
 - **Modelo de Dominio Inmutable:** `Building` y `Organization` estructurados como `record` puros.
 - **Puerto de Dominio:** `BuildingReader` desacopla la fuente de datos mediante `get(id: String): Optional<Building>` y `getAll(): List<Building>`.
-- **Casos de Uso Aislados:** `GetBuildingUseCase` y `ListBuildingsUseCase` implementan `UseCase<I, O>`.
+- **Casos de Uso Aislados:** `GetBuildingOperation` y `ListBuildingsOperation` implementan `Operation<I, O>`.
 - **Adaptador de Infraestructura:** `JsonBuildingReader` lee de forma segura `buildings.json` gestionando streams y serialización Gson.
 - **Endpoints Web:** `GetBuildingEndPoint` (`GET /buildings?id={id}`) y `ListBuildingsEndPoint` (`GET /buildings`) con validación de parámetros y respuestas HTTP tipadas (200, 400, 404).
 
@@ -76,7 +76,7 @@ Microservicio de consulta de normativas de jornada laboral, tolerancias de corte
 - **Modelo de Dominio Rico e Inmutable:** `Schedule` y `TimeInterval` como `record`, con enumeraciones `ShiftType` (`CONTINUOUS`, `SPLIT`, `ROTATING`) y `DayOfWeek`. Métodos de consulta de lógica pura de dominio (`appliesOn`, `totalExpectedMinutes`, `durationMinutes`).
 - **Multiplicidad Exacta:** Un horario (`Schedule`) contiene uno o varios (`1..*`) intervalos (`TimeInterval`) para soportar jornadas partidas (mañana y tarde).
 - **Puerto de Dominio:** `ScheduleReader` desacopla el almacenamiento con `get(id: String): Optional<Schedule>` y `getAll(): List<Schedule>`.
-- **Casos de Uso Aislados:** `GetScheduleUseCase` y `ListSchedulesUseCase` implementando `UseCase<I, O>`.
+- **Casos de Uso Aislados:** `GetScheduleOperation` y `ListSchedulesOperation` implementando `Operation<I, O>`.
 - **Adaptador de Infraestructura:** `JsonScheduleReader` deserializa `schedules.json` con Gson de forma segura y tolerante a fallos.
 - **Endpoints Web:** `GetScheduleEndPoint` (`GET /schedules?id={id}`) y `ListSchedulesEndPoint` (`GET /schedules`) implementando `EndPoint`.
 
