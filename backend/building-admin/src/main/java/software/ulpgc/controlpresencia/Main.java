@@ -6,9 +6,9 @@ import software.ulpgc.controlpresencia.architecture.model.Building;
 import software.ulpgc.controlpresencia.architecture.model.Organization;
 import software.ulpgc.controlpresencia.architecture.ports.BuildingReader;
 import software.ulpgc.controlpresencia.architecture.ports.BuildingWriter;
-import software.ulpgc.controlpresencia.architecture.usecases.CreateBuildingUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.DeleteBuildingUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.UpdateBuildingUseCase;
+import software.ulpgc.controlpresencia.architecture.operations.CreateBuildingOperation;
+import software.ulpgc.controlpresencia.architecture.operations.DeleteBuildingOperation;
+import software.ulpgc.controlpresencia.architecture.operations.UpdateBuildingOperation;
 import software.ulpgc.controlpresencia.infrastructure.adapters.*;
 import software.ulpgc.controlpresencia.infrastructure.dialect.SqliteDialect;
 
@@ -26,16 +26,15 @@ public class Main {
         String consul = args.length > 3 ? args[3] : "http://localhost:8500";
 
         Connection connection = DriverManager.getConnection("jdbc:sqlite:" + resolveBuildingsDb().getAbsolutePath());
-        connection.setAutoCommit(false);
         SqliteDialect dialect = new SqliteDialect();
         BuildingWriter writer = new SqlBuildingWriter(connection, dialect, connection.createStatement());
         BuildingReader reader = new SqlBuildingReader(connection, dialect);
         seedIfEmpty(reader, writer);
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
-        var create = new CreateBuildingUseCase(writer, reader);
-        var update = new UpdateBuildingUseCase(writer, reader);
-        var delete = new DeleteBuildingUseCase(writer, reader);
+        var create = new CreateBuildingOperation(writer, reader);
+        var update = new UpdateBuildingOperation(writer, reader);
+        var delete = new DeleteBuildingOperation(writer, reader);
 
         new WebService("building_admin_v1", id, host, port, consul, app -> {
             new CreateBuildingEndPoint(gson, create).execute(app);

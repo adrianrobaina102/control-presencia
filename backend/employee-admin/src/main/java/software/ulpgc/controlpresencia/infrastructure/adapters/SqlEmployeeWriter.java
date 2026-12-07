@@ -17,9 +17,11 @@ public class SqlEmployeeWriter implements EmployeeWriter {
     public SqlEmployeeWriter(Connection connection, SqlEmployeeWriter.SqlDialect dialect) throws SQLException {
         this.connection = connection;
         this.dialect = dialect;
-        this.connection.setAutoCommit(false);
         this.statement = connection.createStatement();
+        this.statement.execute("PRAGMA busy_timeout=5000");
+        this.statement.execute("PRAGMA journal_mode=WAL");
         createTables();
+        this.connection.setAutoCommit(false);
         this.addEmployee = connection.prepareStatement(dialect.addEmployee());
         this.addContract = connection.prepareStatement(dialect.addContract());
     }

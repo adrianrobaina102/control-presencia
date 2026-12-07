@@ -4,22 +4,22 @@ import com.google.gson.Gson;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.controlpresencia.architecture.model.Schedule;
-import software.ulpgc.controlpresencia.architecture.usecases.ListSchedulesUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.Output;
+import software.ulpgc.controlpresencia.architecture.operations.ListSchedulesOperation;
+import software.ulpgc.controlpresencia.architecture.operations.Output;
 
 import java.util.List;
 
 public class ListSchedulesEndPoint implements EndPoint {
     private final Gson gson;
-    private final ListSchedulesUseCase useCase;
+    private final ListSchedulesOperation operation;
 
-    public ListSchedulesEndPoint(Gson gson, ListSchedulesUseCase useCase) {
+    public ListSchedulesEndPoint(Gson gson, ListSchedulesOperation operation) {
         this.gson = gson;
-        this.useCase = useCase;
+        this.operation = operation;
     }
 
-    public ListSchedulesEndPoint(ListSchedulesUseCase useCase, Gson gson) {
-        this(gson, useCase);
+    public ListSchedulesEndPoint(ListSchedulesOperation operation, Gson gson) {
+        this(gson, operation);
     }
 
     @Override
@@ -28,7 +28,7 @@ public class ListSchedulesEndPoint implements EndPoint {
     }
 
     private void handle(Context ctx) {
-        Output<List<Schedule>> output = this.useCase.execute();
+        Output<List<Schedule>> output = this.operation.execute();
         ctx.contentType("application/json").result(gson.toJson(output.result()));
     }
 }

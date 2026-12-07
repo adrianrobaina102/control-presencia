@@ -2,8 +2,8 @@ package software.ulpgc.controlpresencia;
 
 import com.google.gson.*;
 import software.ulpgc.controlpresencia.architecture.ports.EmployeeReader;
-import software.ulpgc.controlpresencia.architecture.usecases.GetEmployeeUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.ListEmployeesUseCase;
+import software.ulpgc.controlpresencia.architecture.operations.GetEmployeeOperation;
+import software.ulpgc.controlpresencia.architecture.operations.ListEmployeesOperation;
 import software.ulpgc.controlpresencia.infrastructure.adapters.GetEmployeeEndPoint;
 import software.ulpgc.controlpresencia.infrastructure.adapters.ListEmployeesEndPoint;
 import software.ulpgc.controlpresencia.infrastructure.adapters.SqlEmployeeReader;
@@ -32,12 +32,12 @@ public class Main {
                 .create();
 
         EmployeeReader reader = new SqlEmployeeReader(connection, new SqliteDialect());
-        var getEmployeeUseCase = new GetEmployeeUseCase(reader);
-        var listEmployeesUseCase = new ListEmployeesUseCase(reader);
+        var getEmployeeOperation = new GetEmployeeOperation(reader);
+        var listEmployeesOperation = new ListEmployeesOperation(reader);
 
         new WebService("employee_service_v1", id, host, port, consul, app -> {
-            new GetEmployeeEndPoint(getEmployeeUseCase, gson).execute(app);
-            new ListEmployeesEndPoint(listEmployeesUseCase, gson).execute(app);
+            new GetEmployeeEndPoint(getEmployeeOperation, gson).execute(app);
+            new ListEmployeesEndPoint(listEmployeesOperation, gson).execute(app);
         }).start();
     }
 

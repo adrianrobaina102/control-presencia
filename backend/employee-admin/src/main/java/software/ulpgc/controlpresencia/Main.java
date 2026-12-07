@@ -4,9 +4,9 @@ import com.google.gson.*;
 import software.ulpgc.controlpresencia.architecture.model.*;
 import software.ulpgc.controlpresencia.architecture.ports.EmployeeReader;
 import software.ulpgc.controlpresencia.architecture.ports.EmployeeWriter;
-import software.ulpgc.controlpresencia.architecture.usecases.CreateEmployeeUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.DeleteEmployeeUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.UpdateEmployeeUseCase;
+import software.ulpgc.controlpresencia.architecture.operations.CreateEmployeeOperation;
+import software.ulpgc.controlpresencia.architecture.operations.DeleteEmployeeOperation;
+import software.ulpgc.controlpresencia.architecture.operations.UpdateEmployeeOperation;
 import software.ulpgc.controlpresencia.infrastructure.adapters.*;
 import software.ulpgc.controlpresencia.infrastructure.adapters.dialect.SqliteDialect;
 
@@ -37,14 +37,14 @@ public class Main {
         EmployeeReader reader = new SqlEmployeeReader(connection, dialect);
         seedIfEmpty(reader, writer);
 
-        var createEmployeeUseCase = new CreateEmployeeUseCase(writer, reader);
-        var updateEmployeeUseCase = new UpdateEmployeeUseCase(writer, reader);
-        var deleteEmployeeUseCase = new DeleteEmployeeUseCase(writer, reader);
+        var createEmployeeOperation = new CreateEmployeeOperation(writer, reader);
+        var updateEmployeeOperation = new UpdateEmployeeOperation(writer, reader);
+        var deleteEmployeeOperation = new DeleteEmployeeOperation(writer, reader);
 
         new WebService("employee_admin_v1", id, host, port, consul, app -> {
-            new CreateEmployeeEndPoint(gson, createEmployeeUseCase).execute(app);
-            new UpdateEmployeeEndPoint(gson, updateEmployeeUseCase).execute(app);
-            new DeleteEmployeeEndPoint(gson, deleteEmployeeUseCase).execute(app);
+            new CreateEmployeeEndPoint(gson, createEmployeeOperation).execute(app);
+            new UpdateEmployeeEndPoint(gson, updateEmployeeOperation).execute(app);
+            new DeleteEmployeeEndPoint(gson, deleteEmployeeOperation).execute(app);
         }).start();
     }
 

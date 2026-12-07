@@ -3,7 +3,7 @@ package software.ulpgc.controlpresencia.infrastructure.adapters.in;
 import com.google.gson.Gson;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
-import software.ulpgc.controlpresencia.architecture.usecases.GenerateMonthlyReportUseCase;
+import software.ulpgc.controlpresencia.architecture.operations.GenerateMonthlyReportOperation;
 import software.ulpgc.controlpresencia.infrastructure.adapters.EndPoint;
 
 import java.time.YearMonth;
@@ -11,11 +11,11 @@ import java.time.format.DateTimeParseException;
 
 public class GetMonthlyReportEndPoint implements EndPoint {
     private final Gson gson;
-    private final GenerateMonthlyReportUseCase useCase;
+    private final GenerateMonthlyReportOperation operation;
 
-    public GetMonthlyReportEndPoint(Gson gson, GenerateMonthlyReportUseCase useCase) {
+    public GetMonthlyReportEndPoint(Gson gson, GenerateMonthlyReportOperation operation) {
         this.gson = gson;
-        this.useCase = useCase;
+        this.operation = operation;
     }
 
     @Override
@@ -37,7 +37,7 @@ public class GetMonthlyReportEndPoint implements EndPoint {
             return;
         }
 
-        ctx.future(() -> this.useCase.execute(new GenerateMonthlyReportUseCase.Param(employeeId, month))
+        ctx.future(() -> this.operation.execute(new GenerateMonthlyReportOperation.Param(employeeId, month))
                 .thenAccept(output -> {
                     ctx.status(output.status());
                     if (output.error() == null) {

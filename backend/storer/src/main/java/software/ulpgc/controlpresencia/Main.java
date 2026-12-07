@@ -4,8 +4,8 @@ import com.google.gson.Gson;
 import software.ulpgc.controlpresencia.architecture.ports.EventReader;
 import software.ulpgc.controlpresencia.architecture.ports.EventReceiver;
 import software.ulpgc.controlpresencia.architecture.ports.EventWriter;
-import software.ulpgc.controlpresencia.architecture.usecases.GetEventsUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.StoreEventUseCase;
+import software.ulpgc.controlpresencia.architecture.operations.GetEventsOperation;
+import software.ulpgc.controlpresencia.architecture.operations.StoreEventOperation;
 import software.ulpgc.controlpresencia.infrastructure.adapters.*;
 import software.ulpgc.controlpresencia.infrastructure.adapters.endpoints.GetEventsEndPoint;
 
@@ -25,12 +25,12 @@ public class Main {
         EventWriter writer = new FileEventWriter(storeDir, gson);
         EventReader reader = new FileEventReader(storeDir);
 
-        StoreEventUseCase storeUseCase = new StoreEventUseCase(writer);
-        GetEventsUseCase getEventsUseCase = new GetEventsUseCase(reader);
+        StoreEventOperation storeOperation = new StoreEventOperation(writer);
+        GetEventsOperation getEventsOperation = new GetEventsOperation(reader);
 
         new WebService("storer_v1", id, host, port, consul, app -> {
-            app.get("/", context -> new GetEventsEndPoint(getEventsUseCase, context).execute());
-            app.get("/events", context -> new GetEventsEndPoint(getEventsUseCase, context).execute());
+            app.get("/", context -> new GetEventsEndPoint(getEventsOperation, context).execute());
+            app.get("/events", context -> new GetEventsEndPoint(getEventsOperation, context).execute());
         }).start();
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
@@ -43,7 +43,7 @@ public class Main {
         String message;
         while ((message = receiver.receive()) != null) {
             System.out.println("Message received from queue: " + message);
-            storeUseCase.execute(message);
+            storeOperation.execute(message);
         }
         System.out.println("Cola vacia. Servidor HTTP activo en puerto " + port + ".");
     }

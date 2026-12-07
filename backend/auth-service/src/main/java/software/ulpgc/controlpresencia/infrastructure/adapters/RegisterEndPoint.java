@@ -6,15 +6,15 @@ import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.controlpresencia.architecture.model.Credentials;
 import software.ulpgc.controlpresencia.architecture.model.EmployeeSummary;
-import software.ulpgc.controlpresencia.architecture.usecases.Output;
-import software.ulpgc.controlpresencia.architecture.usecases.RegisterUserUseCase;
+import software.ulpgc.controlpresencia.architecture.operations.Output;
+import software.ulpgc.controlpresencia.architecture.operations.RegisterUserOperation;
 
 public class RegisterEndPoint implements EndPoint {
-    private final RegisterUserUseCase userUseCase;
+    private final RegisterUserOperation userOperation;
     private final Gson gson;
 
-    public RegisterEndPoint(RegisterUserUseCase userUseCase, Gson gson) {
-        this.userUseCase = userUseCase;
+    public RegisterEndPoint(RegisterUserOperation userOperation, Gson gson) {
+        this.userOperation = userOperation;
         this.gson = gson;
     }
 
@@ -27,7 +27,7 @@ public class RegisterEndPoint implements EndPoint {
         Credentials credentials = parseCredentials(ctx);
         if (credentials == null) return;
 
-        ctx.future(() -> userUseCase.execute(credentials)
+        ctx.future(() -> userOperation.execute(credentials)
                 .thenAccept(output -> writeResponse(ctx, output)));
     }
 

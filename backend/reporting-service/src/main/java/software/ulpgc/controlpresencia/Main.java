@@ -4,8 +4,8 @@ import com.google.gson.*;
 import software.ulpgc.controlpresencia.architecture.ports.out.EmployeeReader;
 import software.ulpgc.controlpresencia.architecture.ports.out.EventReader;
 import software.ulpgc.controlpresencia.architecture.ports.out.ScheduleReader;
-import software.ulpgc.controlpresencia.architecture.usecases.GenerateDailyReportUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.GenerateMonthlyReportUseCase;
+import software.ulpgc.controlpresencia.architecture.operations.GenerateDailyReportOperation;
+import software.ulpgc.controlpresencia.architecture.operations.GenerateMonthlyReportOperation;
 import software.ulpgc.controlpresencia.infrastructure.adapters.in.GetDailyReportEndPoint;
 import software.ulpgc.controlpresencia.infrastructure.adapters.in.GetMonthlyReportEndPoint;
 import software.ulpgc.controlpresencia.infrastructure.adapters.in.WebService;
@@ -32,12 +32,12 @@ public class Main {
         ScheduleReader scheduleReader = new HttpScheduleReader(httpClient, gatewayUrl + "/schedule_service", gson);
         EventReader eventReader = new HttpEventReader(httpClient, gatewayUrl + "/storer", gson);
 
-        var dailyUseCase = new GenerateDailyReportUseCase(employeeReader, eventReader, scheduleReader);
-        var monthlyUseCase = new GenerateMonthlyReportUseCase(dailyUseCase);
+        var dailyOperation = new GenerateDailyReportOperation(employeeReader, eventReader, scheduleReader);
+        var monthlyOperation = new GenerateMonthlyReportOperation(dailyOperation);
 
         new WebService("reporting_service_v1", id, host, port, consul, app -> {
-            new GetDailyReportEndPoint(gson, dailyUseCase).register(app);
-            new GetMonthlyReportEndPoint(gson, monthlyUseCase).register(app);
+            new GetDailyReportEndPoint(gson, dailyOperation).register(app);
+            new GetMonthlyReportEndPoint(gson, monthlyOperation).register(app);
         }).start();
     }
 

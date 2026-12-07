@@ -4,15 +4,15 @@ import com.google.gson.Gson;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.controlpresencia.architecture.model.Employee;
-import software.ulpgc.controlpresencia.architecture.usecases.GetEmployeeUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.Output;
+import software.ulpgc.controlpresencia.architecture.operations.GetEmployeeOperation;
+import software.ulpgc.controlpresencia.architecture.operations.Output;
 
 public class GetEmployeeEndPoint implements EndPoint {
-    private final GetEmployeeUseCase useCase;
+    private final GetEmployeeOperation operation;
     private final Gson gson;
 
-    public GetEmployeeEndPoint(GetEmployeeUseCase useCase, Gson gson) {
-        this.useCase = useCase;
+    public GetEmployeeEndPoint(GetEmployeeOperation operation, Gson gson) {
+        this.operation = operation;
         this.gson = gson;
     }
 
@@ -27,7 +27,7 @@ public class GetEmployeeEndPoint implements EndPoint {
             ctx.status(400).result("Missing id path parameter");
             return;
         }
-        Output<Employee> output = useCase.execute(id);
+        Output<Employee> output = operation.execute(id);
         if (output.isSuccess())
         {
             ctx.contentType("application/json").result(gson.toJson(output.result()));

@@ -6,15 +6,15 @@ import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.controlpresencia.architecture.model.Credentials;
 import software.ulpgc.controlpresencia.architecture.model.EmployeeSummary;
-import software.ulpgc.controlpresencia.architecture.usecases.LoginUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.Output;
+import software.ulpgc.controlpresencia.architecture.operations.LoginOperation;
+import software.ulpgc.controlpresencia.architecture.operations.Output;
 
 public class LoginEndPoint implements EndPoint {
-    private final LoginUseCase loginUseCase;
+    private final LoginOperation loginOperation;
     private final Gson gson;
 
-    public LoginEndPoint(LoginUseCase loginUseCase, Gson gson) {
-        this.loginUseCase = loginUseCase;
+    public LoginEndPoint(LoginOperation loginOperation, Gson gson) {
+        this.loginOperation = loginOperation;
         this.gson = gson;
     }
 
@@ -27,7 +27,7 @@ public class LoginEndPoint implements EndPoint {
         Credentials credentials = parseCredentials(ctx);
         if (credentials == null) return;
 
-        ctx.future(() -> loginUseCase.execute(credentials)
+        ctx.future(() -> loginOperation.execute(credentials)
                 .thenAccept(output -> writeResponse(ctx, output)));
     }
 

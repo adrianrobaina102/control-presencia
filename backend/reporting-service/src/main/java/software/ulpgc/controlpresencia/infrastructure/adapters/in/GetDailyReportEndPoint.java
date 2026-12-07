@@ -3,7 +3,7 @@ package software.ulpgc.controlpresencia.infrastructure.adapters.in;
 import com.google.gson.Gson;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
-import software.ulpgc.controlpresencia.architecture.usecases.GenerateDailyReportUseCase;
+import software.ulpgc.controlpresencia.architecture.operations.GenerateDailyReportOperation;
 import software.ulpgc.controlpresencia.infrastructure.adapters.EndPoint;
 
 import java.time.LocalDate;
@@ -11,11 +11,11 @@ import java.time.format.DateTimeParseException;
 
 public class GetDailyReportEndPoint implements EndPoint {
     private final Gson gson;
-    private final GenerateDailyReportUseCase useCase;
+    private final GenerateDailyReportOperation operation;
 
-    public GetDailyReportEndPoint(Gson gson, GenerateDailyReportUseCase useCase) {
+    public GetDailyReportEndPoint(Gson gson, GenerateDailyReportOperation operation) {
         this.gson = gson;
-        this.useCase = useCase;
+        this.operation = operation;
     }
 
     @Override
@@ -37,7 +37,7 @@ public class GetDailyReportEndPoint implements EndPoint {
             return;
         }
 
-        ctx.future(() -> this.useCase.execute(new GenerateDailyReportUseCase.Param(employeeId, date))
+        ctx.future(() -> this.operation.execute(new GenerateDailyReportOperation.Param(employeeId, date))
                 .thenAccept(output -> {
                     ctx.status(output.status());
                     if (output.error() == null) {

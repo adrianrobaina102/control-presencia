@@ -5,16 +5,16 @@ import com.google.gson.JsonSyntaxException;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.controlpresencia.architecture.model.Employee;
-import software.ulpgc.controlpresencia.architecture.usecases.CreateEmployeeUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.Output;
+import software.ulpgc.controlpresencia.architecture.operations.CreateEmployeeOperation;
+import software.ulpgc.controlpresencia.architecture.operations.Output;
 
 public class CreateEmployeeEndPoint implements EndPoint {
     private final Gson gson;
-    private final CreateEmployeeUseCase useCase;
+    private final CreateEmployeeOperation operation;
 
-    public CreateEmployeeEndPoint(Gson gson, CreateEmployeeUseCase useCase) {
+    public CreateEmployeeEndPoint(Gson gson, CreateEmployeeOperation operation) {
         this.gson = gson;
-        this.useCase = useCase;
+        this.operation = operation;
     }
 
     @Override
@@ -26,7 +26,7 @@ public class CreateEmployeeEndPoint implements EndPoint {
         Employee employee = parseEmployee(ctx);
         if (employee == null) return;
 
-        Output<Employee> output = useCase.execute(employee);
+        Output<Employee> output = operation.execute(employee);
         writeResponse(ctx, output);
     }
 

@@ -20,7 +20,7 @@ public class SqliteBuildingReader implements BuildingReader
         this.connection = connection;
         this.dialect = dialect;
         this.statement = connection.createStatement();
-        this.connection.setAutoCommit(false);
+        this.statement.execute("PRAGMA busy_timeout=5000");
         this.loadByIdStatement = connection.prepareStatement(dialect.getById());
     }
 

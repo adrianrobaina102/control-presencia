@@ -2,8 +2,8 @@ package software.ulpgc.controlpresencia;
 
 import com.google.gson.*;
 import software.ulpgc.controlpresencia.architecture.ports.ScheduleReader;
-import software.ulpgc.controlpresencia.architecture.usecases.GetScheduleUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.ListSchedulesUseCase;
+import software.ulpgc.controlpresencia.architecture.operations.GetScheduleOperation;
+import software.ulpgc.controlpresencia.architecture.operations.ListSchedulesOperation;
 import software.ulpgc.controlpresencia.infrastructure.adapters.GetScheduleEndPoint;
 import software.ulpgc.controlpresencia.infrastructure.adapters.ListSchedulesEndPoint;
 import software.ulpgc.controlpresencia.infrastructure.adapters.SqlScheduleReader;
@@ -32,12 +32,12 @@ public class Main {
                 .create();
 
         ScheduleReader reader = new SqlScheduleReader(connection, new SqliteDialect());
-        var getScheduleUseCase = new GetScheduleUseCase(reader);
-        var listSchedulesUseCase = new ListSchedulesUseCase(reader);
+        var getScheduleOperation = new GetScheduleOperation(reader);
+        var listSchedulesOperation = new ListSchedulesOperation(reader);
 
         new WebService("schedule_service_v1", id, host, port, consul, app -> {
-            new GetScheduleEndPoint(getScheduleUseCase, gson).execute(app);
-            new ListSchedulesEndPoint(listSchedulesUseCase, gson).execute(app);
+            new GetScheduleEndPoint(getScheduleOperation, gson).execute(app);
+            new ListSchedulesEndPoint(listSchedulesOperation, gson).execute(app);
         }).start();
     }
 

@@ -4,14 +4,14 @@ import com.google.gson.Gson;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.controlpresencia.architecture.model.Building;
-import software.ulpgc.controlpresencia.architecture.usecases.GetBuildingUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.Output;
+import software.ulpgc.controlpresencia.architecture.operations.GetBuildingOperation;
+import software.ulpgc.controlpresencia.architecture.operations.Output;
 
 public class GetBuildingEndPoint implements EndPoint{
-    private final GetBuildingUseCase useCase;
+    private final GetBuildingOperation operation;
     private final Gson gson;
-    public GetBuildingEndPoint(GetBuildingUseCase useCase, Gson gson) {
-        this.useCase = useCase;
+    public GetBuildingEndPoint(GetBuildingOperation operation, Gson gson) {
+        this.operation = operation;
         this.gson = gson;
     }
 
@@ -27,7 +27,7 @@ public class GetBuildingEndPoint implements EndPoint{
             return;
         }
 
-        Output<Building> output = useCase.execute(id);
+        Output<Building> output = operation.execute(id);
         if (output.isSuccess()) {
             ctx.status(output.status()).contentType("application/json").result(gson.toJson(output.result()));
         } else {

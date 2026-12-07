@@ -5,18 +5,18 @@ import com.google.gson.JsonSyntaxException;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.controlpresencia.architecture.model.Building;
-import software.ulpgc.controlpresencia.architecture.usecases.Output;
-import software.ulpgc.controlpresencia.architecture.usecases.UpdateBuildingUseCase;
+import software.ulpgc.controlpresencia.architecture.operations.Output;
+import software.ulpgc.controlpresencia.architecture.operations.UpdateBuildingOperation;
 
 import java.util.Objects;
 
 public class UpdateBuildingEndPoint implements EndPoint {
     private final Gson gson;
-    private final UpdateBuildingUseCase useCase;
+    private final UpdateBuildingOperation operation;
 
-    public UpdateBuildingEndPoint(Gson gson, UpdateBuildingUseCase useCase) {
+    public UpdateBuildingEndPoint(Gson gson, UpdateBuildingOperation operation) {
         this.gson = gson;
-        this.useCase = useCase;
+        this.operation = operation;
     }
 
     @Override
@@ -33,7 +33,7 @@ public class UpdateBuildingEndPoint implements EndPoint {
             return;
         }
 
-        Output<Building> output = useCase.execute(building);
+        Output<Building> output = operation.execute(building);
         writeResponse(ctx, output);
     }
 

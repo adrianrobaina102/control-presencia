@@ -4,7 +4,7 @@ import io.javalin.http.Context;
 import software.ulpgc.controlpresencia.architecture.ports.in.CardAuthenticator;
 import software.ulpgc.controlpresencia.architecture.ports.out.EventPublisher;
 import software.ulpgc.controlpresencia.architecture.ports.processing.TrackingEventParser;
-import software.ulpgc.controlpresencia.architecture.usecases.RegisterPresenceUseCase;
+import software.ulpgc.controlpresencia.architecture.operations.RegisterPresenceOperation;
 import software.ulpgc.controlpresencia.infrastructure.adapters.in.SwingDeviceReader;
 
 public class OpenSwingEndPoint implements EndPoint {
@@ -28,8 +28,8 @@ public class OpenSwingEndPoint implements EndPoint {
             return;
         }
         SwingDeviceReader reader = new SwingDeviceReader(authenticator);
-        RegisterPresenceUseCase useCase = new RegisterPresenceUseCase(publisher, reader, parser);
-        reader.execute(_ -> useCase.execute(null), buildingId);
+        RegisterPresenceOperation operation = new RegisterPresenceOperation(publisher, reader, parser);
+        reader.execute(_ -> operation.execute(null), buildingId);
         context.status(200).result("Swing terminal opened for " + buildingId);
     }
 }

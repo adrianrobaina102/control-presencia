@@ -4,16 +4,16 @@ import com.google.gson.Gson;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.controlpresencia.architecture.model.Building;
-import software.ulpgc.controlpresencia.architecture.usecases.DeleteBuildingUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.Output;
+import software.ulpgc.controlpresencia.architecture.operations.DeleteBuildingOperation;
+import software.ulpgc.controlpresencia.architecture.operations.Output;
 
 public class DeleteBuildingEndPoint implements EndPoint {
     private final Gson gson;
-    private final DeleteBuildingUseCase useCase;
+    private final DeleteBuildingOperation operation;
 
-    public DeleteBuildingEndPoint(Gson gson, DeleteBuildingUseCase useCase) {
+    public DeleteBuildingEndPoint(Gson gson, DeleteBuildingOperation operation) {
         this.gson = gson;
-        this.useCase = useCase;
+        this.operation = operation;
     }
 
     @Override
@@ -22,7 +22,7 @@ public class DeleteBuildingEndPoint implements EndPoint {
     }
 
     private void handle(Context ctx) {
-        Output<Building> output = useCase.execute(ctx.pathParam("id"));
+        Output<Building> output = operation.execute(ctx.pathParam("id"));
         if (output.isSuccess()) {
             ctx.status(output.status()).contentType("application/json").result(gson.toJson(output.result()));
         } else {

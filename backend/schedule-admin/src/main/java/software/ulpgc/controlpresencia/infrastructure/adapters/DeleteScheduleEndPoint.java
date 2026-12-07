@@ -4,16 +4,16 @@ import com.google.gson.Gson;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.controlpresencia.architecture.model.Schedule;
-import software.ulpgc.controlpresencia.architecture.usecases.DeleteScheduleUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.Output;
+import software.ulpgc.controlpresencia.architecture.operations.DeleteScheduleOperation;
+import software.ulpgc.controlpresencia.architecture.operations.Output;
 
 public class DeleteScheduleEndPoint implements EndPoint {
     private final Gson gson;
-    private final DeleteScheduleUseCase useCase;
+    private final DeleteScheduleOperation operation;
 
-    public DeleteScheduleEndPoint(Gson gson, DeleteScheduleUseCase useCase) {
+    public DeleteScheduleEndPoint(Gson gson, DeleteScheduleOperation operation) {
         this.gson = gson;
-        this.useCase = useCase;
+        this.operation = operation;
     }
 
     @Override
@@ -22,7 +22,7 @@ public class DeleteScheduleEndPoint implements EndPoint {
     }
 
     private void handle(Context ctx) {
-        Output<Schedule> output = useCase.execute(ctx.pathParam("id"));
+        Output<Schedule> output = operation.execute(ctx.pathParam("id"));
         if (output.isSuccess()) {
             ctx.status(output.status()).contentType("application/json").result(gson.toJson(output.result()));
         } else {

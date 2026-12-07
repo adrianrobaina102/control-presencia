@@ -5,16 +5,16 @@ import com.google.gson.JsonSyntaxException;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.controlpresencia.architecture.model.Schedule;
-import software.ulpgc.controlpresencia.architecture.usecases.CreateScheduleUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.Output;
+import software.ulpgc.controlpresencia.architecture.operations.CreateScheduleOperation;
+import software.ulpgc.controlpresencia.architecture.operations.Output;
 
 public class CreateScheduleEndPoint implements EndPoint {
     private final Gson gson;
-    private final CreateScheduleUseCase useCase;
+    private final CreateScheduleOperation operation;
 
-    public CreateScheduleEndPoint(Gson gson, CreateScheduleUseCase useCase) {
+    public CreateScheduleEndPoint(Gson gson, CreateScheduleOperation operation) {
         this.gson = gson;
-        this.useCase = useCase;
+        this.operation = operation;
     }
 
     @Override
@@ -26,7 +26,7 @@ public class CreateScheduleEndPoint implements EndPoint {
         Schedule schedule = parseSchedule(ctx);
         if (schedule == null) return;
 
-        Output<Schedule> output = useCase.execute(schedule);
+        Output<Schedule> output = operation.execute(schedule);
         writeResponse(ctx, output);
     }
 

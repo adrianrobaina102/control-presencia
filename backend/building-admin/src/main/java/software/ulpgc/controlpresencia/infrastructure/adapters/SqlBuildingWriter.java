@@ -19,7 +19,15 @@ public class SqlBuildingWriter implements BuildingWriter {
         this.connection = connection;
         this.dialect = dialect;
         this.statement = statement;
-        this.statement.execute(dialect.createTableBuildings());
+        this.statement.execute("PRAGMA busy_timeout=5000");
+        if (this.connection.getAutoCommit()) {
+            this.statement.execute("PRAGMA journal_mode=WAL");
+            this.statement.execute(dialect.createTableBuildings());
+            this.connection.setAutoCommit(false);
+        } else {
+            this.statement.execute(dialect.createTableBuildings());
+            this.connection.commit();
+        }
         this.addBuildingStatement = this.connection.prepareStatement(dialect.addBuilding());
     }
 

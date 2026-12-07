@@ -7,9 +7,9 @@ import software.ulpgc.controlpresencia.architecture.model.ShiftType;
 import software.ulpgc.controlpresencia.architecture.model.TimeInterval;
 import software.ulpgc.controlpresencia.architecture.ports.ScheduleReader;
 import software.ulpgc.controlpresencia.architecture.ports.ScheduleWriter;
-import software.ulpgc.controlpresencia.architecture.usecases.CreateScheduleUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.DeleteScheduleUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.UpdateScheduleUseCase;
+import software.ulpgc.controlpresencia.architecture.operations.CreateScheduleOperation;
+import software.ulpgc.controlpresencia.architecture.operations.DeleteScheduleOperation;
+import software.ulpgc.controlpresencia.architecture.operations.UpdateScheduleOperation;
 import software.ulpgc.controlpresencia.infrastructure.adapters.CreateScheduleEndPoint;
 import software.ulpgc.controlpresencia.infrastructure.adapters.DeleteScheduleEndPoint;
 import software.ulpgc.controlpresencia.infrastructure.adapters.SqlScheduleReader;
@@ -45,14 +45,14 @@ public class Main {
         ScheduleReader reader = new SqlScheduleReader(connection, dialect);
         seedIfEmpty(reader, writer);
 
-        var createScheduleUseCase = new CreateScheduleUseCase(writer, reader);
-        var updateScheduleUseCase = new UpdateScheduleUseCase(writer, reader);
-        var deleteScheduleUseCase = new DeleteScheduleUseCase(writer, reader);
+        var createScheduleOperation = new CreateScheduleOperation(writer, reader);
+        var updateScheduleOperation = new UpdateScheduleOperation(writer, reader);
+        var deleteScheduleOperation = new DeleteScheduleOperation(writer, reader);
 
         new WebService("schedule_admin_v1", id, host, port, consul, app -> {
-            new CreateScheduleEndPoint(gson, createScheduleUseCase).execute(app);
-            new UpdateScheduleEndPoint(gson, updateScheduleUseCase).execute(app);
-            new DeleteScheduleEndPoint(gson, deleteScheduleUseCase).execute(app);
+            new CreateScheduleEndPoint(gson, createScheduleOperation).execute(app);
+            new UpdateScheduleEndPoint(gson, updateScheduleOperation).execute(app);
+            new DeleteScheduleEndPoint(gson, deleteScheduleOperation).execute(app);
         }).start();
     }
 

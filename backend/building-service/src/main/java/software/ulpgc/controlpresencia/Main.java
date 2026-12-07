@@ -3,8 +3,8 @@ package software.ulpgc.controlpresencia;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import software.ulpgc.controlpresencia.architecture.ports.BuildingReader;
-import software.ulpgc.controlpresencia.architecture.usecases.GetBuildingUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.ListBuildingsUseCase;
+import software.ulpgc.controlpresencia.architecture.operations.GetBuildingOperation;
+import software.ulpgc.controlpresencia.architecture.operations.ListBuildingsOperation;
 import software.ulpgc.controlpresencia.infrastructure.SqliteDialect;
 import software.ulpgc.controlpresencia.infrastructure.adapters.GetBuildingEndPoint;
 import software.ulpgc.controlpresencia.infrastructure.adapters.ListBuildingsEndPoint;
@@ -27,12 +27,12 @@ public class Main {
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
         BuildingReader reader = new SqliteBuildingReader(connection, new SqliteDialect());
-        GetBuildingUseCase getBuildingUseCase = new GetBuildingUseCase(reader);
-        ListBuildingsUseCase listBuildingsUseCase = new ListBuildingsUseCase(reader);
+        GetBuildingOperation getBuildingOperation = new GetBuildingOperation(reader);
+        ListBuildingsOperation listBuildingsOperation = new ListBuildingsOperation(reader);
 
         new WebService("building_service_v1", id, host, port, consul, app -> {
-            new GetBuildingEndPoint(getBuildingUseCase, gson).execute(app);
-            new ListBuildingsEndPoint(listBuildingsUseCase, gson).execute(app);
+            new GetBuildingEndPoint(getBuildingOperation, gson).execute(app);
+            new ListBuildingsEndPoint(listBuildingsOperation, gson).execute(app);
         }).start();
     }
 

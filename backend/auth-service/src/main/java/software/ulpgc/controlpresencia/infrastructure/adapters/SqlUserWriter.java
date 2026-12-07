@@ -15,9 +15,11 @@ public class SqlUserWriter implements UserWriter {
     public SqlUserWriter(Connection connection, SqlDialect dialect) throws SQLException {
         this.connection = connection;
         this.dialect = dialect;
-        this.connection.setAutoCommit(false);
         this.statement = connection.createStatement();
+        this.statement.execute("PRAGMA busy_timeout=5000");
+        this.statement.execute("PRAGMA journal_mode=WAL");
         this.statement.execute(dialect.createTableUsers());
+        this.connection.setAutoCommit(false);
         this.addUser = connection.prepareStatement(dialect.addUser());
     }
 

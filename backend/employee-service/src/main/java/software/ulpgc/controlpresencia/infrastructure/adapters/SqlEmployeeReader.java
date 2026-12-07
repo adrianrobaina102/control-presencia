@@ -18,8 +18,8 @@ public class SqlEmployeeReader implements EmployeeReader {
     public SqlEmployeeReader(Connection connection, SqlDialect dialect) throws SQLException {
         this.connection = connection;
         this.dialect = dialect;
-        this.connection.setAutoCommit(false);
         this.statement = connection.createStatement();
+        this.statement.execute("PRAGMA busy_timeout=5000");
         this.loadByIdStatement = connection.prepareStatement(dialect.getById());
     }
 

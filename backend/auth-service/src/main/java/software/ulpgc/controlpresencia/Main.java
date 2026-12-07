@@ -7,8 +7,8 @@ import software.ulpgc.controlpresencia.architecture.ports.EmployeeReader;
 import software.ulpgc.controlpresencia.architecture.ports.PasswordHasher;
 import software.ulpgc.controlpresencia.architecture.ports.UserReader;
 import software.ulpgc.controlpresencia.architecture.ports.UserWriter;
-import software.ulpgc.controlpresencia.architecture.usecases.LoginUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.RegisterUserUseCase;
+import software.ulpgc.controlpresencia.architecture.operations.LoginOperation;
+import software.ulpgc.controlpresencia.architecture.operations.RegisterUserOperation;
 import software.ulpgc.controlpresencia.infrastructure.adapters.HttpEmployeeReader;
 import software.ulpgc.controlpresencia.infrastructure.adapters.LoginEndPoint;
 import software.ulpgc.controlpresencia.infrastructure.adapters.RegisterEndPoint;
@@ -46,12 +46,12 @@ public class Main {
         EmployeeReader employeeReader = new HttpEmployeeReader(httpClient, gatewayUrl + "/employee_service", gson);
         PasswordHasher passwordHasher = new Sha256PasswordHasher();
 
-        LoginUseCase loginUseCase = new LoginUseCase(passwordHasher, userReader, employeeReader);
-        RegisterUserUseCase registerUserUseCase = new RegisterUserUseCase(employeeReader, userWriter, passwordHasher, userReader);
+        LoginOperation loginOperation = new LoginOperation(passwordHasher, userReader, employeeReader);
+        RegisterUserOperation registerUserOperation = new RegisterUserOperation(employeeReader, userWriter, passwordHasher, userReader);
 
         new WebService("auth_service_v1", id, host, port, consul, app -> {
-            new LoginEndPoint(loginUseCase, gson).execute(app);
-            new RegisterEndPoint(registerUserUseCase, gson).execute(app);
+            new LoginEndPoint(loginOperation, gson).execute(app);
+            new RegisterEndPoint(registerUserOperation, gson).execute(app);
         }).start();
     }
 

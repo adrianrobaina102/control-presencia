@@ -4,15 +4,15 @@ import com.google.gson.Gson;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.controlpresencia.architecture.model.Schedule;
-import software.ulpgc.controlpresencia.architecture.usecases.GetScheduleUseCase;
-import software.ulpgc.controlpresencia.architecture.usecases.Output;
+import software.ulpgc.controlpresencia.architecture.operations.GetScheduleOperation;
+import software.ulpgc.controlpresencia.architecture.operations.Output;
 
 public class GetScheduleEndPoint implements EndPoint {
-    private final GetScheduleUseCase useCase;
+    private final GetScheduleOperation operation;
     private final Gson gson;
 
-    public GetScheduleEndPoint(GetScheduleUseCase useCase, Gson gson) {
-        this.useCase = useCase;
+    public GetScheduleEndPoint(GetScheduleOperation operation, Gson gson) {
+        this.operation = operation;
         this.gson = gson;
     }
 
@@ -27,7 +27,7 @@ public class GetScheduleEndPoint implements EndPoint {
             ctx.status(400).result("Missing id path parameter");
             return;
         }
-        Output<Schedule> output = useCase.execute(id);
+        Output<Schedule> output = operation.execute(id);
         if (output.isSuccess())
         {
             ctx.contentType("application/json").result(gson.toJson(Output.ok(output)));

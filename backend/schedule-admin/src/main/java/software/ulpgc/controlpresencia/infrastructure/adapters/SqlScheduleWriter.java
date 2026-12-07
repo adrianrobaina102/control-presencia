@@ -18,9 +18,11 @@ public class SqlScheduleWriter implements ScheduleWriter {
     public SqlScheduleWriter(Connection connection, SqlScheduleWriter.SqlDialect dialect) throws SQLException {
         this.connection = connection;
         this.dialect = dialect;
-        this.connection.setAutoCommit(false);
         this.statement = connection.createStatement();
+        this.statement.execute("PRAGMA busy_timeout=5000");
+        this.statement.execute("PRAGMA journal_mode=WAL");
         this.statement.execute(dialect.createTableSchedule());
+        this.connection.setAutoCommit(false);
         this.addSchedule = connection.prepareStatement(dialect.addSchedule());
     }
 

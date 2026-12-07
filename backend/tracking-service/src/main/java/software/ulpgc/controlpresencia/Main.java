@@ -7,7 +7,7 @@ import software.ulpgc.controlpresencia.architecture.ports.in.ConfigurationReader
 import software.ulpgc.controlpresencia.architecture.ports.in.DeviceReader;
 import software.ulpgc.controlpresencia.architecture.ports.out.EventPublisher;
 import software.ulpgc.controlpresencia.architecture.ports.processing.TrackingEventParser;
-import software.ulpgc.controlpresencia.architecture.usecases.RegisterPresenceUseCase;
+import software.ulpgc.controlpresencia.architecture.operations.RegisterPresenceOperation;
 import software.ulpgc.controlpresencia.infrastructure.adapters.in.HttpCardAuthenticator;
 import software.ulpgc.controlpresencia.infrastructure.adapters.in.JsonConfigurationReader;
 import software.ulpgc.controlpresencia.infrastructure.adapters.in.SwingDeviceReader;
@@ -45,13 +45,13 @@ public class Main {
         new WebService("tracking_service_v1", id, host, port, consul, app -> {
             app.post("/events", context -> {
                 DeviceReader httpReader = () -> context.queryParam("event");
-                RegisterPresenceUseCase httpUseCase = new RegisterPresenceUseCase(publisher, httpReader, parser);
-                new RegisterPresenceEndPoint(httpUseCase, context).execute();
+                RegisterPresenceOperation httpOperation = new RegisterPresenceOperation(publisher, httpReader, parser);
+                new RegisterPresenceEndPoint(httpOperation, context).execute();
             });
             app.get("/events", context -> {
                 DeviceReader httpReader = () -> context.queryParam("event");
-                RegisterPresenceUseCase httpUseCase = new RegisterPresenceUseCase(publisher, httpReader, parser);
-                new RegisterPresenceEndPoint(httpUseCase, context).execute();
+                RegisterPresenceOperation httpOperation = new RegisterPresenceOperation(publisher, httpReader, parser);
+                new RegisterPresenceEndPoint(httpOperation, context).execute();
             });
             app.post("/swing", context -> new OpenSwingEndPoint(publisher, parser, authenticator, context).execute());
         }).start();
