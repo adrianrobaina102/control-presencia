@@ -4,27 +4,29 @@
 
 ---
 
-## 🧭 Índice por Categorías
+## 🧭 Índice por Carpetas
 
-### 1. Vista Global (Casos de Uso e Interacciones)
-- **Casos de Uso (actores y permisos):** [`use-cases.drawio`](use-cases.drawio)
-- **Interacción entre Servicios (Gateway, Consul, ActiveMQ y SQLite):** [`service-interactions.drawio`](service-interactions.drawio)
+### 1. Casos de Uso (`use-cases/`)
+- **Casos de Uso (actores y permisos):** [`use-cases/use-cases.drawio`](use-cases/use-cases.drawio)
 
-### 2. Core de Fichajes, Almacenamiento y Reportes
-- **Captura y Publicación (`tracking-service`):** [`tracking-service.drawio`](tracking-service.drawio)
-- **Ingesta y Data Lake (`storer`):** [`storer.drawio`](storer.drawio)
-- **Núcleo Analítico (`reporting-service`):** [`reporting-service.drawio`](reporting-service.drawio)
-- **Autenticación (`auth-service`):** [`auth-service.drawio`](auth-service.drawio)
+### 2. Interacción entre Servicios (`interactions/`)
+- **Interacción entre Servicios (Gateway, Consul, ActiveMQ y SQLite):** [`interactions/service-interactions.drawio`](interactions/service-interactions.drawio)
 
-### 3. Servicios de Consulta (Lectura)
-- **Empleados (`employee-service`):** [`employee-service.drawio`](employee-service.drawio)
-- **Edificios y Sedes (`building-service`):** [`building-service.drawio`](building-service.drawio)
-- **Regímenes Horarios (`schedule-service`):** [`schedule-service.drawio`](schedule-service.drawio)
+### 3. Core de Fichajes, Almacenamiento, Reportes y Auth (`core-services/`)
+- **Captura y Publicación (`tracking-service`):** [`core-services/tracking-service.drawio`](core-services/tracking-service.drawio)
+- **Ingesta y Data Lake (`storer`):** [`core-services/storer.drawio`](core-services/storer.drawio)
+- **Núcleo Analítico (`reporting-service`):** [`core-services/reporting-service.drawio`](core-services/reporting-service.drawio)
+- **Autenticación (`auth-service`):** [`core-services/auth-service.drawio`](core-services/auth-service.drawio)
 
-### 4. Servicios de Administración (Escritura CRUD)
-- **Administración de Empleados (`employee-admin`):** [`employee-admin.drawio`](employee-admin.drawio)
-- **Administración de Edificios (`building-admin`):** [`building-admin.drawio`](building-admin.drawio)
-- **Administración de Horarios (`schedule-admin`):** [`schedule-admin.drawio`](schedule-admin.drawio)
+### 4. Servicios de Consulta (`read-services/`)
+- **Empleados (`employee-service`):** [`read-services/employee-service.drawio`](read-services/employee-service.drawio)
+- **Edificios y Sedes (`building-service`):** [`read-services/building-service.drawio`](read-services/building-service.drawio)
+- **Regímenes Horarios (`schedule-service`):** [`read-services/schedule-service.drawio`](read-services/schedule-service.drawio)
+
+### 5. Servicios de Administración CRUD (`admin-services/`)
+- **Administración de Empleados (`employee-admin`):** [`admin-services/employee-admin.drawio`](admin-services/employee-admin.drawio)
+- **Administración de Edificios (`building-admin`):** [`admin-services/building-admin.drawio`](admin-services/building-admin.drawio)
+- **Administración de Horarios (`schedule-admin`):** [`admin-services/schedule-admin.drawio`](admin-services/schedule-admin.drawio)
 
 ---
 

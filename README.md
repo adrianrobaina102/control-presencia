@@ -31,31 +31,31 @@ Cada microservicio aísla estrictamente su Core (`architecture`) de la infraestr
 
 ### A. Módulo `tracking-service` (Capturador y Productor)
 Gestiona la lectura de presencia desde terminales físicos o llamadas HTTP y publica los eventos de forma individual en el broker JMS.
-*(Diagrama editable en [`docs/diagrams/tracking-service.drawio`](docs/diagrams/tracking-service.drawio))*
+*(Diagrama editable en [`docs/diagrams/core-services/tracking-service.drawio`](docs/diagrams/core-services/tracking-service.drawio))*
 
 ### B. Módulo `storer` (Data Lake y Persistencia Asíncrona)
 Consume eventos de ActiveMQ con confirmación segura `CLIENT_ACKNOWLEDGE`, particiona los fichajes cronológicamente en disco en formato **JSONL** (`store/YYYY/MM/YYYYMMDD.jsonl`) y expone la API de consulta (`GET /events`).
-*(Diagrama editable en [`docs/diagrams/storer.drawio`](docs/diagrams/storer.drawio))*
+*(Diagrama editable en [`docs/diagrams/core-services/storer.drawio`](docs/diagrams/core-services/storer.drawio))*
 
 ### C. Módulos `employee-service` y `employee-admin` (CQRS Empleados)
 Separación CQRS entre consulta (`employee-service`, `:7072`, `GET /employees`) y administración CRUD (`employee-admin`, `:7076`, `POST`/`PUT`/`DELETE`).
-*(Diagramas en [`docs/diagrams/employee-service.drawio`](docs/diagrams/employee-service.drawio) y [`docs/diagrams/employee-admin.drawio`](docs/diagrams/employee-admin.drawio))*
+*(Diagramas en [`docs/diagrams/read-services/employee-service.drawio`](docs/diagrams/read-services/employee-service.drawio) y [`docs/diagrams/admin-services/employee-admin.drawio`](docs/diagrams/admin-services/employee-admin.drawio))*
 
 ### D. Módulos `building-service` y `building-admin` (CQRS Sedes)
 Separación CQRS entre consulta (`building-service`, `:7073`, `GET /buildings`) y administración CRUD (`building-admin`, `:7077`, `POST`/`PUT`/`DELETE`).
-*(Diagramas en [`docs/diagrams/building-service.drawio`](docs/diagrams/building-service.drawio) y [`docs/diagrams/building-admin.drawio`](docs/diagrams/building-admin.drawio))*
+*(Diagramas en [`docs/diagrams/read-services/building-service.drawio`](docs/diagrams/read-services/building-service.drawio) y [`docs/diagrams/admin-services/building-admin.drawio`](docs/diagrams/admin-services/building-admin.drawio))*
 
 ### E. Módulo `schedule-service` (Catálogo de Regímenes Horarios)
 Microservicio con API REST CRUD completo (`GET`, `POST`, `PUT`, `DELETE` en `:7074`) para normativas de jornada, intervalos (`TimeInterval`), tipos de turno (`ShiftType`) y tolerancias.
-*(Diagrama editable en [`docs/diagrams/schedule-service.drawio`](docs/diagrams/schedule-service.drawio))*
+*(Diagramas en [`docs/diagrams/read-services/schedule-service.drawio`](docs/diagrams/read-services/schedule-service.drawio) y [`docs/diagrams/admin-services/schedule-admin.drawio`](docs/diagrams/admin-services/schedule-admin.drawio))*
 
 ### F. Módulo `reporting-service` (Motor Analítico)
 Cruza eventos del Data Lake (`storer`), contratos (`employee-service`) y horarios (`schedule-service`) para emitir reportes diarios (`/reports/daily`) y mensuales (`/reports/monthly`) en `:7075`.
-*(Diagrama editable en [`docs/diagrams/reporting-service.drawio`](docs/diagrams/reporting-service.drawio))*
+*(Diagrama editable en [`docs/diagrams/core-services/reporting-service.drawio`](docs/diagrams/core-services/reporting-service.drawio))*
 
 ### G. Módulo `auth-service` (Autenticación y Roles)
 Gestiona el acceso (`POST /login`) y activación de cuentas (`POST /register`) en `:7078` con contraseñas hasheadas en **SHA-256** (`users.json`), validando el estado activo y rol actualizado contra `employee-service`.
-*(Diagrama editable en [`docs/diagrams/auth-service.drawio`](docs/diagrams/auth-service.drawio))*
+*(Diagrama editable en [`docs/diagrams/core-services/auth-service.drawio`](docs/diagrams/core-services/auth-service.drawio))*
 
 ---
 
