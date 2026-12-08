@@ -1,0 +1,132 @@
+<mxfile host="app.diagrams.net" modified="2026-12-08T13:33:00.000Z" agent="Antigravity" version="24.0.0" type="device">
+  <diagram id="service-interactions" name="Interacción entre Servicios">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="950" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Client & Infrastructure -->
+        <mxCell id="client" value="Frontend / Terminal Swing" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="560" y="30" width="240" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="nginx" value="Nginx API Gateway&#xa;(:8080/api/v1/*)" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="560" y="130" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="consul" value="Consul (:8500)&#xa;Service Discovery (DNS)" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="960" y="130" width="210" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Microservices Row -->
+        <mxCell id="svc-auth" value="auth-service (:7078)" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="40" y="300" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="svc-tracking" value="tracking-service (:7070)" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="250" y="300" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="svc-storer" value="storer (:7071)" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="460" y="300" width="160" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="svc-reporting" value="reporting-service (:7075)" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="660" y="300" width="180" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="svc-employee" value="employee-service (:7072)&#xa;employee-admin (:7076)" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="870" y="300" width="180" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="svc-building" value="building-service (:7073)&#xa;building-admin (:7077)" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="300" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="svc-schedule" value="schedule-service (:7074)&#xa;schedule-admin (:7079)" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="1260" y="300" width="170" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- ActiveMQ -->
+        <mxCell id="activemq" value="Apache ActiveMQ (:61616)&#xa;Cola JMS: fichajes.queue" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="290" y="450" width="230" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Storage Layer -->
+        <mxCell id="db-users" value="users.db&#xa;(SQLite WAL)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="70" y="570" width="110" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="db-store" value="store/YYYY/MM/&#xa;YYYYMMDD.log" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="480" y="570" width="120" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="db-emp" value="employees.db&#xa;(SQLite WAL)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="905" y="570" width="110" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="db-bld" value="buildings.db&#xa;(SQLite WAL)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="570" width="110" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="db-sch" value="schedules.db&#xa;(SQLite WAL)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1290" y="570" width="110" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e-client-nginx" value="HTTP" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="client" target="nginx">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-consul-nginx" value="DNS" style="endArrow=classic;dashed=1;html=1;rounded=0;" edge="1" parent="1" source="consul" target="nginx">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-nx-auth" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="nginx" target="svc-auth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-nx-track" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="nginx" target="svc-tracking">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-nx-storer" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="nginx" target="svc-storer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-nx-rep" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="nginx" target="svc-reporting">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-nx-emp" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="nginx" target="svc-employee">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-nx-bld" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="nginx" target="svc-building">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-nx-sch" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="nginx" target="svc-schedule">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Inter-service HTTP calls via Gateway -->
+        <mxCell id="e-auth-emp" value="GET /employees/{id}" style="endArrow=classic;dashed=1;html=1;rounded=0;exitX=0.5;exitY=0;entryX=0.25;entryY=1;" edge="1" parent="1" source="svc-auth" target="nginx">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-track-auth" value="POST /login (Swing)" style="endArrow=classic;dashed=1;html=1;rounded=0;exitX=0.5;exitY=0;entryX=0.35;entryY=1;" edge="1" parent="1" source="svc-tracking" target="nginx">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-rep-gw" value="GET /employees, /schedules, /events" style="endArrow=classic;dashed=1;html=1;rounded=0;exitX=0.75;exitY=0;entryX=0.75;entryY=1;" edge="1" parent="1" source="svc-reporting" target="nginx">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ActiveMQ Async -->
+        <mxCell id="e-track-mq" value="Publica JMS" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="svc-tracking" target="activemq">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-mq-storer" value="Consume + ACK" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="activemq" target="svc-storer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Persistence -->
+        <mxCell id="e-db-users" style="endArrow=classic;startArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="svc-auth" target="db-users">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-db-store" style="endArrow=classic;startArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="svc-storer" target="db-store">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-db-emp" style="endArrow=classic;startArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="svc-employee" target="db-emp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-db-bld" style="endArrow=classic;startArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="svc-building" target="db-bld">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-db-sch" style="endArrow=classic;startArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="svc-schedule" target="db-sch">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
