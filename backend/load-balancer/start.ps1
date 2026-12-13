@@ -3,13 +3,28 @@ $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 Set-Location $root
 
+if (Test-Path "C:\Users\adri0\.jdks\openjdk-27") {
+    $env:JAVA_HOME = "C:\Users\adri0\.jdks\openjdk-27"
+}
+$java = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME "bin\java.exe" } else { "java" }
+
 $mvn = "C:\Program Files\JetBrains\IntelliJ IDEA 2026.2.3\plugins\maven-plugin\lib\maven3\bin\mvn.cmd"
 if (-not (Test-Path $mvn)) {
     $mvn = "mvn"
 }
 
-Write-Host "Compilando modulos..." -ForegroundColor Cyan
-& $mvn -q compile
+Write-Host "Compilando modulos y preparando classpaths..." -ForegroundColor Cyan
+& $mvn -q compile dependency:build-classpath "-Dmdep.outputFile=target/cp.txt"
+
+function Start-Microservice($svc) {
+    Write-Host "Arrancando $svc..." -ForegroundColor Green
+    $classes = Join-Path $root "$svc\target\classes"
+    $cpFile = Join-Path $root "$svc\target\cp.txt"
+    $deps = (Get-Content $cpFile -Raw).Trim()
+    $classpath = "$classes;$deps"
+    $cmd = "Set-Location '$root'; & '$java' -Xmx128m -cp '$classpath' software.ulpgc.controlpresencia.Main"
+    Start-Process powershell -WindowStyle Minimized -ArgumentList "-NoExit", "-Command", $cmd
+}
 
 $adminServices = @(
     "backend/employee-admin",
@@ -28,18 +43,14 @@ $services = @(
 )
 
 foreach ($svc in $adminServices) {
-    Write-Host "Arrancando $svc..." -ForegroundColor Green
-    $cmd = "Set-Location '$root'; `$env:JAVA_HOME='C:\Users\adri0\.jdks\openjdk-27'; & '$mvn' -pl $svc exec:java '-Dexec.mainClass=software.ulpgc.controlpresencia.Main'"
-    Start-Process powershell -WindowStyle Minimized -ArgumentList "-NoExit", "-Command", $cmd
+    Start-Microservice $svc
 }
 
 Write-Host "Esperando a que se inicialicen las bases de datos SQLite..." -ForegroundColor Cyan
 Start-Sleep -Seconds 4
 
 foreach ($svc in $services) {
-    Write-Host "Arrancando $svc..." -ForegroundColor Green
-    $cmd = "Set-Location '$root'; `$env:JAVA_HOME='C:\Users\adri0\.jdks\openjdk-27'; & '$mvn' -pl $svc exec:java '-Dexec.mainClass=software.ulpgc.controlpresencia.Main'"
-    Start-Process powershell -WindowStyle Minimized -ArgumentList "-NoExit", "-Command", $cmd
+    Start-Microservice $svc
 }
 
-Write-Host "Todos los servicios lanzados. Revisa http://localhost:8500 (Consul)." -ForegroundColor Yellow
+Write-Host "Todos los servicios lanzados (10 JVMs con -Xmx128m). Revisa http://localhost:8500 (Consul)." -ForegroundColor Yellow

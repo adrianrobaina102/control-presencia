@@ -9,6 +9,10 @@ target/
 *.class
 *.jar
 *.log
+*.db
+*.db-wal
+*.db-shm
+store/
 
 ### IntelliJ IDEA ###
 .idea/modules.xml

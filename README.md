@@ -45,8 +45,8 @@ Separación CQRS entre consulta (`employee-service`, `:7072`, `GET /employees`) 
 Separación CQRS entre consulta (`building-service`, `:7073`, `GET /buildings`) y administración CRUD (`building-admin`, `:7077`, `POST`/`PUT`/`DELETE`).
 *(Diagramas en [`docs/diagrams/read-services/building-service.drawio`](docs/diagrams/read-services/building-service.drawio) y [`docs/diagrams/admin-services/building-admin.drawio`](docs/diagrams/admin-services/building-admin.drawio))*
 
-### E. Módulo `schedule-service` (Catálogo de Regímenes Horarios)
-Microservicio con API REST CRUD completo (`GET`, `POST`, `PUT`, `DELETE` en `:7074`) para normativas de jornada, intervalos (`TimeInterval`), tipos de turno (`ShiftType`) y tolerancias.
+### E. Módulos `schedule-service` y `schedule-admin` (CQRS Horarios)
+Separación CQRS entre consulta (`schedule-service`, `:7074`, `GET /schedules`) y administración CRUD (`schedule-admin`, `:7079`, `POST`/`PUT`/`DELETE`) sobre SQLite WAL (`schedules.db`) para normativas de jornada, intervalos (`TimeInterval`), tipos de turno (`ShiftType`) y tolerancias.
 *(Diagramas en [`docs/diagrams/read-services/schedule-service.drawio`](docs/diagrams/read-services/schedule-service.drawio) y [`docs/diagrams/admin-services/schedule-admin.drawio`](docs/diagrams/admin-services/schedule-admin.drawio))*
 
 ### F. Módulo `reporting-service` (Motor Analítico)
@@ -54,7 +54,7 @@ Cruza eventos del Data Lake (`storer`), contratos (`employee-service`) y horario
 *(Diagrama editable en [`docs/diagrams/core-services/reporting-service.drawio`](docs/diagrams/core-services/reporting-service.drawio))*
 
 ### G. Módulo `auth-service` (Autenticación y Roles)
-Gestiona el acceso (`POST /login`) y activación de cuentas (`POST /register`) en `:7078` con contraseñas hasheadas en **SHA-256** (`users.json`), validando el estado activo y rol actualizado contra `employee-service`.
+Gestiona el acceso (`POST /login`) y activación de cuentas (`POST /register`) en `:7078` con contraseñas hasheadas en **SHA-256** sobre SQLite WAL (`users.db`), validando el estado activo y rol actualizado contra `employee-service`.
 *(Diagrama editable en [`docs/diagrams/core-services/auth-service.drawio`](docs/diagrams/core-services/auth-service.drawio))*
 
 ---
