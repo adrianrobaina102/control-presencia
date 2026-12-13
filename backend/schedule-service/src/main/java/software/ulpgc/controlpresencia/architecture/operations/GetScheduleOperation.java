@@ -1,14 +1,14 @@
 package software.ulpgc.controlpresencia.architecture.operations;
 
 import software.ulpgc.controlpresencia.architecture.model.Schedule;
-import software.ulpgc.controlpresencia.architecture.ports.ScheduleReader;
+import software.ulpgc.controlpresencia.architecture.ports.ScheduleFinder;
 
 import java.util.Optional;
 
 public class GetScheduleOperation implements Operation<String, Output<Schedule>> {
-    private final ScheduleReader scheduleReader;
+    private final ScheduleFinder scheduleReader;
 
-    public GetScheduleOperation(ScheduleReader scheduleReader) {
+    public GetScheduleOperation(ScheduleFinder scheduleReader) {
         this.scheduleReader = scheduleReader;
     }
 

@@ -1,14 +1,14 @@
 package software.ulpgc.controlpresencia.architecture.operations;
 
 import software.ulpgc.controlpresencia.architecture.model.Employee;
-import software.ulpgc.controlpresencia.architecture.ports.EmployeeReader;
+import software.ulpgc.controlpresencia.architecture.ports.EmployeeFinder;
 
 import java.util.Optional;
 
 public class GetEmployeeOperation implements Operation<String, Output<Employee>> {
-    private final EmployeeReader reader;
+    private final EmployeeFinder reader;
 
-    public GetEmployeeOperation(EmployeeReader reader) {
+    public GetEmployeeOperation(EmployeeFinder reader) {
         this.reader = reader;
     }
 

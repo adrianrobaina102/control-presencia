@@ -32,6 +32,6 @@
 
 ## Detalles de Diseño Comunes
 - **Arquitectura Hexagonal + Pure DI:** Entidades inmutables (`record` y `enum`), puertos segregados, operaciones (`Operation<I, O>`) desacopladas y dependencias inyectadas por constructor desde `Main`.
-- **Clean Code y DRY por Servicio:** Validadores compartidos (`*Validator`), métodos `default` en `EndPoint` (`parseBody`, `writeResponse`), inicialización idempotente (`DatabaseSeeder`), mapeadores JDBC (`*SqlMapper`), registro en Consul separado (`ConsulRegistry`), y helpers dedicados en dominio/UI (`HttpGetHelper`, `IncidentDetector`, `MonthlySummaryBuilder`, `SwingTerminalTheme`).
+- **Clean Code, SOLID y DRY por Servicio:** Validadores compartidos (`*Validator`), segregación de interfaces de lectura (`*Finder` / `*Lister` para ISP), métodos `default` en `EndPoint` (`parseBody`, `writeResponse`), inicialización idempotente (`DatabaseSeeder`), mapeadores JDBC (`*SqlMapper`), registro en Consul separado (`ConsulRegistry`), y helpers dedicados en dominio/UI (`HttpGetHelper`, `IncidentDetector`, `MonthlySummaryBuilder`, `SwingTerminalTheme`, `TurnstileFrame`, `CardReaderFrame`).
 - **Persistencia SQLite WAL:** `auth-service`, `employee-*`, `building-*` y `schedule-*` comparten sus bases `.db` con `PRAGMA journal_mode=WAL` y `PRAGMA busy_timeout=5000`, usando un `SqliteDialect` dedicado por servicio.
 - **Mensajería Asíncrona:** `tracking-service` publica en `fichajes.queue` (Apache ActiveMQ) y `storer` consume con `CLIENT_ACKNOWLEDGE` persistiendo en `store/YYYY/MM/YYYYMMDD.log`.

@@ -1,14 +1,14 @@
 package software.ulpgc.controlpresencia.architecture.operations;
 
 import software.ulpgc.controlpresencia.architecture.model.Building;
-import software.ulpgc.controlpresencia.architecture.ports.BuildingReader;
+import software.ulpgc.controlpresencia.architecture.ports.BuildingFinder;
 
 import java.util.Optional;
 
 public class GetBuildingOperation implements Operation<String, Output<Building>>  {
-    private final BuildingReader reader;
+    private final BuildingFinder reader;
 
-    public GetBuildingOperation(BuildingReader reader) {
+    public GetBuildingOperation(BuildingFinder reader) {
         this.reader = reader;
     }
 
