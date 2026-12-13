@@ -7,13 +7,11 @@ Este documento detalla el estado actual, el orden de ataque paso a paso y la gu�
 ## 📊 Resumen Ejecutivo del Estado
 
 ```
-[██████████████████████████░░░░░░░░] 65% Completado (Fases 1 a 5 cerradas)
+[██████████████████████████████████░░] 95% Completado (Fases 1 a 10 cerradas)
 ```
 
-- **Fases Completadas (5/11):** `tracking-service` (v1.0.0), `storer` (v2.0.0), `employee-service` y `building-service` (v4.0.0), `schedule-service`.
-- **Fase Inmediata (Paso 1):** `reporting-service` (Fase 6).
-- **Fase de Consolidación (Paso 2):** Reestructuración Arquitectónica Hexagonal & REST (`Output`, validación defensiva).
-- **Fases Finales (Paso 3 en adelante):** Auth/Cuentas, Frontends, Nginx/Docker y Entrega.
+- **Fases Completadas (10/11):** `tracking-service`, `storer`, `employee-*`, `building-*`, `schedule-*`, `reporting-service`, `auth-service`, SQLite WAL + SOLID/DRY, Frontends y Docker/Nginx/Consul.
+- **Fase Final (Fase 11):** Evidencias finales (capturas), prueba integral con Docker y merge/tag de entrega (`v5.0.0`).
 
 ---
 
@@ -75,12 +73,12 @@ Este documento detalla el estado actual, el orden de ataque paso a paso y la gu�
 | **3** | **Fase 3** | **`employee-service`** | `7072` | ✅ **Completado** (`v4.0.0`) | Baja | Gestión y consulta de empleados, contratos y horarios. |
 | **4** | **Fase 4** | **`building-service`** | `7073` | ✅ **Completado** (`v4.0.0`) | Baja | Consulta de sedes físicas y organizaciones. |
 | **5** | **Fase 5** | **`schedule-service`** | `7074` | ✅ **Completado** | Baja | Regímenes horarios (continuo, partido, 24/7). |
-| **6** | **Fase 6** | **`reporting-service`** | `7075` | 🔴 **SIGUIENTE (Paso 1)** | **Alta** | **Núcleo analítico**: Cruza eventos + contratos + horarios para balance e incidentes. |
-| **7** | **Fase 7** | **Reestructuración REST** | - | 🟡 **Paso 2** | Media | Desacoplamiento Javalin, patrón `Output<T>`, validación defensiva en frontera. |
-| **8** | **Fase 8** | **Cuentas & Repositorios**| - | 🟡 **Paso 3** | Media | `AuthService`/`RegisterService`, puertos `Store`/`Repository` bidireccionales. |
-| **9** | **Fase 9** | **Frontends & UI** | - | 🔴 **Paso 4** | Media | Dashboard administrativo y terminal interactivo de fichaje. |
-| **10**| **Fase 10**| **Docker, Nginx & DevOps**| `80/443` | 🔴 **Paso 5** | Media | Orquestación `docker-compose.yml`, proxy inverso Nginx y cabeceras proxy. |
-| **11**| **Fase 11**| **Auditoría & Cierre** | - | 🔴 **Paso 6** | Baja | Chequeo 100% de la rúbrica ULPGC y tag final de release. |
+| **6** | **Fase 6** | **`reporting-service`** | `7075` | ✅ **Completado** | **Alta** | **Núcleo analítico**: Cruza eventos + contratos + horarios para balance e incidentes. |
+| **7** | **Fase 7** | **Reestructuración REST & SOLID** | - | ✅ **Completado** | Media | `Output<T>`, validadores, ISP (`*Finder`/`*Lister`), SQLite WAL y unificación de paquetes. |
+| **8** | **Fase 8** | **Cuentas & CRUD Admin**| `7076-7079` | ✅ **Completado** | Media | `auth-service` (`users.db`) y módulos `*-admin` (`employee`, `building`, `schedule`). |
+| **9** | **Fase 9** | **Frontends & UI** | - | ✅ **Completado** | Media | `frontend/index.html`, `frontend/terminal.html` y torno Swing (`TurnstileFrame` / `CardReaderFrame`). |
+| **10**| **Fase 10**| **Docker, Nginx & Consul**| `8080/8500` | ✅ **Completado** | Media | Orquestación `docker-compose.yml`, API Gateway Nginx, Consul y `start.ps1`. |
+| **11**| **Fase 11**| **Auditoría & Cierre** | - | 🟡 **En curso** | Baja | Capturas finales, prueba integral con Docker y tag final de release (`v5.0.0`). |
 
 ---
 

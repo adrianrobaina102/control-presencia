@@ -127,16 +127,11 @@ El asistente actúa como el guardián de la calidad arquitectónica y de la rúb
 
 ## 9. Estado Actual del Proyecto y Siguiente Tarea Inmediata (TODO)
 - **Completado:**
-  - Estructura Maven multimodular con `pom.xml` padre y 6 módulos organizados bajo `backend/`.
-  - Carpeta raíz `frontend/` creada para albergar las aplicaciones cliente.
-  - Módulo `tracking-service` con externalización de configuración (`configuration.json` vía `ConfigurationReader`).
-  - Abstracción de puertos y adaptadores en espejo: `in`, `processing` y `out`.
-  - Serialización desacoplada de ActiveMQ (`TrackingEventSerializer` / `CsvTrackingEventSerializer`).
-  - Parsing de eventos desacoplado (`TrackingEventParser` / `CsvTrackingEventParser`).
-  - Caso de uso unificado `RegisterPresenceOperation` alimentado tanto por interfaz gráfica (`SwingDeviceReader` Swing) como por peticiones HTTP (`RegisterPresenceEndPoint` Javalin).
-  - Microservicio `employee-service` (puerto `7072`) completado con arquitectura hexagonal, modelos inmutables, `JsonEmployeeReader`, endpoints REST (`GET /employees`, `GET /employees?id={id}`) y suite completa de tests unitarios con AssertJ.
-  - Microservicio `building-service` (puerto `7073`) completado con arquitectura hexagonal, modelos inmutables (`Building`, `Organization`), `JsonBuildingReader`, endpoints REST (`GET /buildings`, `GET /buildings?id={id}`) y suite completa de tests unitarios.
-  - Diagramas de clases UML completos y actualizados en formato `.drawio` en `docs/diagrams/`.
-  - Tags `v1.0.0`, `v2.0.0`, `v3.0.0` y `v4.0.0` (abarcando `employee-service` y `building-service`).
-- **Siguiente gran paso hacia `v5.0.0`:**
-  - Desarrollar el microservicio `schedule-service` (puerto `7074`) con el catálogo de los 3 regímenes horarios exigidos por la rúbrica y márgenes de tolerancia.
+  - Estructura Maven multimodular con `pom.xml` padre y 11 módulos organizados bajo `backend/` (`tracking-service`, `storer`, `employee-service`, `employee-admin`, `building-service`, `building-admin`, `schedule-service`, `schedule-admin`, `reporting-service`, `auth-service`, `load-balancer`).
+  - Frontends en `frontend/` (`index.html`, `terminal.html`) más simulador Swing (`SwingDeviceReader`, `TurnstileFrame`, `CardReaderFrame`).
+  - Persistencia **SQLite WAL** en `auth`, `employee`, `building` y `schedule` con `DatabaseSeeder` idempotente, `*SqlMapper` y `SqliteDialect`.
+  - Clean Code, SOLID y DRY: `Output<T>`, `*Validator`, métodos `default` en `EndPoint`, ISP (`*Finder`/`*Lister`), `ConsulRegistry` y paquetes unificados (`adapters/in`, `adapters/out`, `adapters/out/dialect`).
+  - Infraestructura Docker (`Nginx` + `Consul` + `ActiveMQ`) y `start.ps1` optimizado.
+  - Diagramas UML, casos de uso e interacciones en `docs/diagrams/` organizados por subcarpetas.
+- **Siguiente paso hacia `v5.0.0` (Entrega Final):**
+  - Capturas finales de los frontends/Consul en `docs/images/`, prueba integral con Docker levantado y merge/tag final de entrega.
