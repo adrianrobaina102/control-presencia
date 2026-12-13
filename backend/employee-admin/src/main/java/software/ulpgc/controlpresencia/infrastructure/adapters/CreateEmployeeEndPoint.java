@@ -1,12 +1,10 @@
 package software.ulpgc.controlpresencia.infrastructure.adapters;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonSyntaxException;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.controlpresencia.architecture.model.Employee;
 import software.ulpgc.controlpresencia.architecture.operations.CreateEmployeeOperation;
-import software.ulpgc.controlpresencia.architecture.operations.Output;
 
 public class CreateEmployeeEndPoint implements EndPoint {
     private final Gson gson;
@@ -23,31 +21,9 @@ public class CreateEmployeeEndPoint implements EndPoint {
     }
 
     private void handle(Context ctx) {
-        Employee employee = parseEmployee(ctx);
+        Employee employee = parseBody(ctx, gson, Employee.class);
         if (employee == null) return;
 
-        Output<Employee> output = operation.execute(employee);
-        writeResponse(ctx, output);
-    }
-
-    private Employee parseEmployee(Context ctx) {
-        try {
-            Employee employee = gson.fromJson(ctx.body(), Employee.class);
-            if (employee == null) {
-                ctx.status(400).result("Empty request body");
-            }
-            return employee;
-        } catch (JsonSyntaxException e) {
-            ctx.status(400).result("Invalid JSON body");
-            return null;
-        }
-    }
-
-    private void writeResponse(Context ctx, Output<Employee> output) {
-        if (output.isSuccess()) {
-            ctx.status(output.status()).contentType("application/json").result(gson.toJson(output.result()));
-        } else {
-            ctx.status(output.status()).result(output.error());
-        }
+        writeResponse(ctx, gson, operation.execute(employee));
     }
 }

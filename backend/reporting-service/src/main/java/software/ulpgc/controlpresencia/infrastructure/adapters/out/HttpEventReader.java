@@ -5,11 +5,8 @@ import software.ulpgc.controlpresencia.architecture.model.TrackingInfo;
 import software.ulpgc.controlpresencia.architecture.model.TrackingType;
 import software.ulpgc.controlpresencia.architecture.ports.out.EventReader;
 
-import java.net.URI;
 import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -29,13 +26,7 @@ public class HttpEventReader implements EventReader {
 
     @Override
     public CompletableFuture<List<TrackingInfo>> getEvents(String employeeId, LocalDate date) {
-        return findEvents(employeeId, date);
-    }
-
-    private CompletableFuture<List<TrackingInfo>> findEvents(String employeeId, LocalDate date) {
-        return client.sendAsync(requestWith(), HttpResponse.BodyHandlers.ofString())
-                .thenApply(response -> parseEvents(response, employeeId, date))
-                .exceptionally(_ -> List.of());
+        return HttpGetHelper.get(client, baseUrl + "/", response -> parseEvents(response, employeeId, date), List.of());
     }
 
     private List<TrackingInfo> parseEvents(HttpResponse<String> response, String employeeId, LocalDate date) {
@@ -61,12 +52,5 @@ public class HttpEventReader implements EventReader {
 
     private String[] separateFields(String line) {
         return gson.fromJson(line, String[].class);
-    }
-
-    private HttpRequest requestWith() {
-        return HttpRequest.newBuilder(URI.create(baseUrl + "/"))
-                .GET()
-                .timeout(Duration.ofSeconds(10))
-                .build();
     }
 }

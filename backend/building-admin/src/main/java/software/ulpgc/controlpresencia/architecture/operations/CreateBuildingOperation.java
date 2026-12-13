@@ -17,7 +17,7 @@ public class CreateBuildingOperation implements Operation<Building, Output<Build
 
     @Override
     public Output<Building> execute(Building building) {
-        if (building == null || building.id() == null || building.id().isBlank() || building.name() == null || building.name().isBlank())
+        if (!BuildingValidator.isValid(building))
             return Output.badRequest("Invalid building data");
         if (reader.get(building.id()).isPresent()) {
             return Output.conflict("Building already exists");

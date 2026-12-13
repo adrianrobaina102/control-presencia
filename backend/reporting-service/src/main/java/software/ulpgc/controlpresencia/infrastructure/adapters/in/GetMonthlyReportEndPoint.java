@@ -38,14 +38,7 @@ public class GetMonthlyReportEndPoint implements EndPoint {
         }
 
         ctx.future(() -> this.operation.execute(new GenerateMonthlyReportOperation.Param(employeeId, month))
-                .thenAccept(output -> {
-                    ctx.status(output.status());
-                    if (output.error() == null) {
-                        ctx.contentType("application/json").result(gson.toJson(output.result()));
-                    } else {
-                        ctx.result(output.error());
-                    }
-                }));
+                .thenAccept(output -> writeResponse(ctx, gson, output)));
     }
 
     private YearMonth parseMonth(String monthParam) {

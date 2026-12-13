@@ -24,8 +24,7 @@ public class LoginOperation implements Operation<Credentials, CompletableFuture<
 
     @Override
     public CompletableFuture<Output<EmployeeSummary>> execute(Credentials input) {
-        if (input == null || input.id() == null || input.id().isBlank()
-                || input.password() == null || input.password().isBlank()) {
+        if (!CredentialsValidator.isValid(input)) {
             return CompletableFuture.completedFuture(Output.badRequest("Faltan credenciales"));
         }
 

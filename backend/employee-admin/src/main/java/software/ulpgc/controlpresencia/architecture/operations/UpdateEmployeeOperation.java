@@ -15,8 +15,7 @@ public class UpdateEmployeeOperation implements Operation<Employee, Output<Emplo
 
     @Override
     public Output<Employee> execute(Employee employee) {
-        if (employee == null || employee.id() == null || employee.id().isBlank()
-                || employee.name() == null || employee.name().isBlank() || employee.contract() == null) {
+        if (!EmployeeValidator.isValid(employee)) {
             return Output.badRequest("Invalid employee data");
         }
 

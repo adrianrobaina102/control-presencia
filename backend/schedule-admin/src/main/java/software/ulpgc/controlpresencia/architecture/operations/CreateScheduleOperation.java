@@ -17,7 +17,7 @@ public class CreateScheduleOperation implements Operation<Schedule, Output<Sched
 
     @Override
     public Output<Schedule> execute(Schedule schedule) {
-        if (schedule == null || schedule.id() == null || schedule.id().isBlank() || schedule.name() == null || schedule.name().isBlank())
+        if (!ScheduleValidator.isValid(schedule))
             return Output.badRequest("Invalid schedule data");
         if (reader.get(schedule.id()).isPresent()) {
             return Output.conflict("Schedule already exists");

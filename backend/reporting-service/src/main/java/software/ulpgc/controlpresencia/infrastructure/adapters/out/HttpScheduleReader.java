@@ -4,11 +4,8 @@ import com.google.gson.Gson;
 import software.ulpgc.controlpresencia.architecture.model.ScheduleInfo;
 import software.ulpgc.controlpresencia.architecture.ports.out.ScheduleReader;
 
-import java.net.URI;
 import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
@@ -25,21 +22,12 @@ public class HttpScheduleReader implements ScheduleReader {
 
     @Override
     public CompletableFuture<Optional<ScheduleInfo>> get(String id) {
-        return findSchedule(id);
+        return HttpGetHelper.get(client, baseUrl + "/schedules/" + id, this::parseSchedule, Optional.empty());
     }
 
-    private CompletableFuture<Optional<ScheduleInfo>> findSchedule(String id) {
-        return client.sendAsync(requestWith(id), HttpResponse.BodyHandlers.ofString())
-                .thenApply(response -> response.statusCode() == 200
-                        ? Optional.ofNullable(gson.fromJson(response.body(), ScheduleInfo.class))
-                        : Optional.<ScheduleInfo>empty())
-                .exceptionally(_ -> Optional.empty());
-    }
-
-    private HttpRequest requestWith(String id) {
-        return HttpRequest.newBuilder(URI.create(baseUrl + "/schedules/" + id))
-                .GET()
-                .timeout(Duration.ofSeconds(10))
-                .build();
+    private Optional<ScheduleInfo> parseSchedule(HttpResponse<String> response) {
+        return response.statusCode() == 200
+                ? Optional.ofNullable(gson.fromJson(response.body(), ScheduleInfo.class))
+                : Optional.empty();
     }
 }

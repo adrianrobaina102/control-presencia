@@ -1,12 +1,10 @@
 package software.ulpgc.controlpresencia.infrastructure.adapters;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonSyntaxException;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.controlpresencia.architecture.model.Building;
 import software.ulpgc.controlpresencia.architecture.operations.CreateBuildingOperation;
-import software.ulpgc.controlpresencia.architecture.operations.Output;
 
 public class CreateBuildingEndPoint implements EndPoint {
     private final Gson gson;
@@ -23,31 +21,9 @@ public class CreateBuildingEndPoint implements EndPoint {
     }
 
     private void handle(Context ctx) {
-        Building building = parseBuilding(ctx);
+        Building building = parseBody(ctx, gson, Building.class);
         if (building == null) return;
 
-        Output<Building> output = operation.execute(building);
-        writeResponse(ctx, output);
-    }
-
-    private Building parseBuilding(Context ctx) {
-        try {
-            Building building = gson.fromJson(ctx.body(), Building.class);
-            if (building == null) {
-                ctx.status(400).result("Empty request body");
-            }
-            return building;
-        } catch (JsonSyntaxException e) {
-            ctx.status(400).result("Invalid JSON body");
-            return null;
-        }
-    }
-
-    private void writeResponse(Context ctx, Output<Building> output) {
-        if (output.isSuccess()) {
-            ctx.status(output.status()).contentType("application/json").result(gson.toJson(output.result()));
-        } else {
-            ctx.status(output.status()).result(output.error());
-        }
+        writeResponse(ctx, gson, operation.execute(building));
     }
 }
