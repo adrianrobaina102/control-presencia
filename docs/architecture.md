@@ -190,12 +190,12 @@ A partir del diseño en clase y los esquemas en pizarra, el sistema evoluciona h
 ``
 
 ### 5.3. Módulos del Sistema
-1. **	racking-service**: Servicio de captura de eventos de presencia desde dispositivos (físicos o simulados). Lee configuración externa (configuration.json), valida si procede contra servicios satélite y publica eventos en el Broker.
+1. **`tracking-service`**: Servicio de captura de eventos de presencia desde dispositivos (físicos o simulados). Lee configuración externa (configuration.json), valida si procede contra servicios satélite y publica eventos en el Broker.
 2. **storer**: Servicio de ingestión y archivo histórico. Consume los eventos publicados en el broker y los persiste en disco con alta disponibilidad y confirmación segura.
 3. **employee-service**: Microservicio con API REST para la gestión y consulta de empleados.
 4. **employee-admin**: Consola o interfaz administrativa para la gestión del ciclo de vida de los empleados.
-5. **uilding-service**: Microservicio con API REST para la gestión y consulta de edificios/sedes.
-6. **uilding-admin**: Consola o interfaz administrativa para la gestión de edificios/sedes.
+5. **`building-service`**: Microservicio con API REST para la gestión y consulta de edificios/sedes.
+6. **`building-admin`**: Consola o interfaz administrativa para la gestión de edificios/sedes.
 
 ---
 
