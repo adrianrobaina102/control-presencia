@@ -19,24 +19,16 @@ public class SqlEmployeeWriter implements EmployeeWriter {
         this.statement = connection.createStatement();
         this.statement.execute("PRAGMA busy_timeout=5000");
         this.statement.execute("PRAGMA journal_mode=WAL");
-        createTables();
+        executeStatements(dialect.createTableEmployee());
         this.connection.setAutoCommit(false);
         this.addEmployee = connection.prepareStatement(dialect.addEmployee());
         this.addContract = connection.prepareStatement(dialect.addContract());
     }
 
-    private void createTables() throws SQLException {
-        for (String sql : dialect.createTableEmployee().split(";")) {
-            if (!sql.isBlank()) {
-                this.statement.execute(sql);
-            }
-        }
-    }
-
     @Override
     public void write(List<Employee> employees) {
         try {
-            clearTables();
+            executeStatements(dialect.clearEmployees());
             for (Employee employee : employees) {
                 save(employee);
             }
@@ -47,11 +39,9 @@ public class SqlEmployeeWriter implements EmployeeWriter {
         }
     }
 
-    private void clearTables() throws SQLException {
-        for (String sql : dialect.clearEmployees().split(";")) {
-            if (!sql.isBlank()) {
-                this.statement.execute(sql);
-            }
+    private void executeStatements(String sqlBatch) throws SQLException {
+        for (String sql : sqlBatch.split(";")) {
+            if (!sql.isBlank()) this.statement.execute(sql);
         }
     }
 
