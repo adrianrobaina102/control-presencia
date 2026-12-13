@@ -3,9 +3,9 @@ package tests;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import software.ulpgc.controlpresencia.architecture.model.User;
-import software.ulpgc.controlpresencia.infrastructure.adapters.SqlUserReader;
-import software.ulpgc.controlpresencia.infrastructure.adapters.SqlUserWriter;
-import software.ulpgc.controlpresencia.infrastructure.adapters.dialect.SqliteDialect;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.SqlUserReader;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.SqlUserWriter;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.dialect.SqliteDialect;
 
 import java.nio.file.Path;
 import java.sql.Connection;

@@ -4,9 +4,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import software.ulpgc.controlpresencia.architecture.model.Building;
 import software.ulpgc.controlpresencia.architecture.model.Organization;
-import software.ulpgc.controlpresencia.infrastructure.adapters.SqlBuildingReader;
-import software.ulpgc.controlpresencia.infrastructure.adapters.SqlBuildingWriter;
-import software.ulpgc.controlpresencia.infrastructure.dialect.SqliteDialect;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.SqlBuildingReader;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.SqlBuildingWriter;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.dialect.SqliteDialect;
 
 import java.nio.file.Path;
 import java.sql.Connection;

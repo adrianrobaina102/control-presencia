@@ -89,7 +89,7 @@ En Windows (desde `backend/load-balancer`):
 ```powershell
 .\start.ps1
 ```
-O manualmente desde IntelliJ ejecutando `Main.java` de cada módulo (`7070`–`7078`).
+O manualmente desde IntelliJ ejecutando `Main.java` de cada módulo (`7070`–`7079`).
 
 ### Paso 3: Abrir los Frontends
 - **Panel de Gestión y Reportes:** abrir `frontend/index.html` en el navegador (usuario inicial: `admin` / `admin`).
@@ -98,7 +98,7 @@ O manualmente desde IntelliJ ejecutando `Main.java` de cada módulo (`7070`–`7
 
 ### Tests
 ```bash
-mvn test -pl backend/employee-service,backend/employee-admin,backend/building-service,backend/building-admin,backend/schedule-service,backend/reporting-service,backend/auth-service
+mvn test -pl backend/employee-service,backend/employee-admin,backend/building-service,backend/building-admin,backend/schedule-service,backend/schedule-admin,backend/reporting-service,backend/auth-service
 ```
 
 ### Ejecución de los Servicios Distribuidos
@@ -110,14 +110,11 @@ Cada microservicio corre de forma autónoma en su propio puerto y proceso:
    - Persiste de forma atómica en el Data Lake y mantiene activo el servidor web en `http://localhost:7071/` para consulta.
 2. **Arrancar el Capturador / Productor (`tracking-service` - Puerto 7070):**  
    Ejecutar la clase `Main` en `backend/tracking-service`.
-   - Lanza la interfaz gráfica interactiva Swing (`SwingDeviceReader`) con botón *"¡He llegado!"* para simular un torno físico.
-   - Mantiene activa la API HTTP en el puerto 7070 para emitir eventos a ActiveMQ.
-3. **Arrancar el Servicio de Empleados (`employee-service` - Puerto 7072):**  
-   Ejecutar la clase `Main` en `backend/employee-service`.
-   - Expone la API REST de empleados en `http://localhost:7072/employees`.
-4. **Arrancar el Servicio de Edificios (`building-service` - Puerto 7073):**  
-   Ejecutar la clase `Main` en `backend/building-service`.
-   - Expone la API REST de sedes en `http://localhost:7073/buildings`.
+   - Expone la API HTTP en el puerto 7070 (`/events` y `/swing` para abrir las ventanas *Torno Físico* y *Tarjeta NFC*) y emite eventos a ActiveMQ.
+3. **Arrancar los Servicios de Consulta (`*-service` - Puertos 7072, 7073, 7074, 7075, 7078):**  
+   `employee-service` (`:7072`), `building-service` (`:7073`), `schedule-service` (`:7074`), `reporting-service` (`:7075`) y `auth-service` (`:7078`).
+4. **Arrancar los Servicios de Administración (`*-admin` - Puertos 7076, 7077, 7079):**  
+   `employee-admin` (`:7076`), `building-admin` (`:7077`) y `schedule-admin` (`:7079`). Crean automáticamente las tablas SQLite WAL e insertan los datos iniciales si la base está vacía.
 
 ---
 
@@ -129,24 +126,27 @@ Cada microservicio corre de forma autónoma en su propio puerto y proceso:
 │   ├── architecture.md                                 # Red de microservicios y flujos detallados
 │   ├── agent.md                                        # Architecture Guardrails & Directrices de Calidad
 │   ├── roadmap.md                                      # Planificación por fases y control de entrega
-│   ├── diagrams/                                       # Diagramas de clases UML editables (.drawio)
-│   │   ├── README.md                                   # Explicación técnica de puertos y patrones
-│   │   ├── tracking-service.drawio
-│   │   ├── storer.drawio
-│   │   ├── employee-service.drawio
-│   │   ├── building-service.drawio
-│   │   ├── schedule-service.drawio
-│   │   └── reporting-service.drawio
+│   ├── diagrams/                                       # Diagramas de arquitectura editables (.drawio)
+│   │   ├── README.md                                   # Índice por categorías y detalles técnicos
+│   │   ├── use-cases/use-cases.drawio                  # Casos de uso (Terminal, Empleado, Manager, Admin)
+│   │   ├── interactions/service-interactions.drawio    # Flujos Gateway, Consul, ActiveMQ y SQLite WAL
+│   │   ├── core-services/                              # tracking-service, storer, reporting-service, auth-service
+│   │   ├── read-services/                              # employee-service, building-service, schedule-service
+│   │   └── admin-services/                             # employee-admin, building-admin, schedule-admin
 │   └── images/                                         # Esquemas conceptuales y capturas
 ├── frontend/                                           # Directorio raíz para aplicaciones cliente
 ├── backend/                                            # Módulos del backend distribuido
 │   ├── tracking-service/                               # Captura y emisión (Puerto 7070 & Swing GUI)
 │   ├── storer/                                         # Consumo JMS y Data Lake (Puerto 7071)
-│   ├── employee-service/                               # Catálogo de empleados y contratos (Puerto 7072)
-│   ├── employee-admin/                                 # Consola de administración de empleados
-│   ├── building-service/                               # Catálogo de sedes y edificios (Puerto 7073)
-│   ├── building-admin/                                 # Consola de administración de sedes
-│   └── schedule-service/                               # Catálogo de regímenes horarios (Puerto 7074 - En curso)
+│   ├── employee-service/                               # Consulta de empleados y contratos (Puerto 7072)
+│   ├── employee-admin/                                 # Administración CRUD de empleados (Puerto 7076)
+│   ├── building-service/                               # Consulta de sedes y edificios (Puerto 7073)
+│   ├── building-admin/                                 # Administración CRUD de sedes (Puerto 7077)
+│   ├── schedule-service/                               # Consulta de regímenes horarios (Puerto 7074)
+│   ├── schedule-admin/                                 # Administración CRUD de horarios (Puerto 7079)
+│   ├── reporting-service/                              # Motor analítico diario y mensual (Puerto 7075)
+│   ├── auth-service/                                   # Autenticación y registro de usuarios (Puerto 7078)
+│   └── load-balancer/                                  # Docker Compose (Nginx, Consul, ActiveMQ) y start.ps1
 └── store/                                              # Data Lake particionado cronológicamente
     └── YYYY/
         └── MM/
@@ -162,8 +162,11 @@ Cada microservicio corre de forma autónoma en su propio puerto y proceso:
 | **`tracking-service`** | `POST` / `GET` | `/events?event={ts;emp;place;type}` | Registra un fichaje y lo publica a ActiveMQ | `201 Created` |
 | **`storer`** | `GET` | `/` o `/events` | Consulta el histórico completo del Data Lake | `200 OK` |
 | **`employee-service`** | `GET` | `/employees` | Lista todos los empleados con contratos y horarios | `200 OK` |
-| **`employee-service`** | `GET` | `/employees?id={id}` | Obtiene la ficha detallada de un empleado por ID | `200 OK` / `404` |
-| **`building-service`** | `GET` | `/buildings` | Lista todas las sedes y centros de trabajo *(en desarrollo)* | `200 OK` |
+| **`employee-service`** | `GET` | `/employees/{id}` | Obtiene la ficha detallada de un empleado por ID | `200 OK` / `404` |
+| **`building-service`** | `GET` | `/buildings` | Lista todas las sedes y centros de trabajo | `200 OK` |
+| **`schedule-service`** | `GET` | `/schedules` | Lista todos los regímenes horarios | `200 OK` |
+| **`reporting-service`** | `GET` | `/reports/daily` / `/reports/monthly` | Genera reportes diarios y mensuales | `200 OK` / `404` |
+| **`auth-service`** | `POST` | `/login` / `/register` | Autentica o registra usuarios en `users.db` | `200` / `201` |
 
 ---
 
@@ -172,7 +175,11 @@ Cada microservicio corre de forma autónoma en su propio puerto y proceso:
 El proyecto cuenta con una batería completa de pruebas automatizadas con JUnit 5 y AssertJ en todos sus módulos:
 - **`tracking-service`:** `RegisterPresenceOperationTest`, `JsonConfigurationReaderTest`, `ActiveMQEventPublisherTest`.
 - **`storer`:** `StoreEventOperationTest`, `GetEventsOperationTest`, `FileEventWriterTest`, `ActiveMQEventReceiverTest`.
-- **`employee-service`:** `GetEmployeeOperationTest`, `ListEmployeesOperationTest`, `JsonEmployeeReaderTest`.
+- **`employee-service` / `employee-admin`:** `GetEmployeeOperationTest`, `ListEmployeesOperationTest`, `SqlEmployeeReaderTest`, `Create/Update/DeleteEmployeeOperationTest`, `SqlEmployeeWriterTest`.
+- **`building-service` / `building-admin`:** `GetBuildingOperationTest`, `ListBuildingsOperationTest`, `JsonBuildingReaderTest`, `Create/Update/DeleteBuildingOperationTest`, `SqliteBuildingWriterTest`.
+- **`schedule-service` / `schedule-admin`:** `GetScheduleOperationTest`, `ListSchedulesOperationTest`, `SqlScheduleReaderTest`, `Create/Update/DeleteScheduleOperationTest`, `SqlScheduleWriterTest`.
+- **`reporting-service`:** `DailyReportCalculatorTest`, `GenerateDailyReportOperationTest`, `GenerateMonthlyReportOperationTest`, `HttpEmployeeReaderTest`, `HttpEventReaderTest`, `HttpScheduleReaderTest`.
+- **`auth-service`:** `LoginOperationTest`, `RegisterUserOperationTest`, `SqlUserWriterTest`.
 
 ---
 

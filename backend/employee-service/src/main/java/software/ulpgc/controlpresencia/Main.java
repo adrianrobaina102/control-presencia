@@ -4,11 +4,11 @@ import com.google.gson.*;
 import software.ulpgc.controlpresencia.architecture.ports.EmployeeReader;
 import software.ulpgc.controlpresencia.architecture.operations.GetEmployeeOperation;
 import software.ulpgc.controlpresencia.architecture.operations.ListEmployeesOperation;
-import software.ulpgc.controlpresencia.infrastructure.adapters.GetEmployeeEndPoint;
-import software.ulpgc.controlpresencia.infrastructure.adapters.ListEmployeesEndPoint;
-import software.ulpgc.controlpresencia.infrastructure.adapters.SqlEmployeeReader;
-import software.ulpgc.controlpresencia.infrastructure.adapters.WebService;
-import software.ulpgc.controlpresencia.infrastructure.dialect.SqliteDialect;
+import software.ulpgc.controlpresencia.infrastructure.adapters.in.GetEmployeeEndPoint;
+import software.ulpgc.controlpresencia.infrastructure.adapters.in.ListEmployeesEndPoint;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.SqlEmployeeReader;
+import software.ulpgc.controlpresencia.infrastructure.adapters.in.WebService;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.dialect.SqliteDialect;
 
 import java.io.File;
 import java.sql.Connection;

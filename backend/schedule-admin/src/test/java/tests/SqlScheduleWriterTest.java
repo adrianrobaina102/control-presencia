@@ -6,9 +6,9 @@ import software.ulpgc.controlpresencia.architecture.model.DayOfWeek;
 import software.ulpgc.controlpresencia.architecture.model.Schedule;
 import software.ulpgc.controlpresencia.architecture.model.ShiftType;
 import software.ulpgc.controlpresencia.architecture.model.TimeInterval;
-import software.ulpgc.controlpresencia.infrastructure.adapters.SqlScheduleReader;
-import software.ulpgc.controlpresencia.infrastructure.adapters.SqlScheduleWriter;
-import software.ulpgc.controlpresencia.infrastructure.dialect.SqliteDialect;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.SqlScheduleReader;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.SqlScheduleWriter;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.dialect.SqliteDialect;
 
 import java.nio.file.Path;
 import java.sql.Connection;

@@ -4,7 +4,7 @@ import com.google.gson.Gson;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import software.ulpgc.controlpresencia.architecture.ports.EventWriter;
-import software.ulpgc.controlpresencia.infrastructure.adapters.FileEventWriter;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.FileEventWriter;
 
 import java.nio.file.Path;
 

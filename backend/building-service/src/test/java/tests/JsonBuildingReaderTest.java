@@ -1,11 +1,11 @@
 package tests;
 
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.dialect.SqliteDialect;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import software.ulpgc.controlpresencia.architecture.model.Building;
 import software.ulpgc.controlpresencia.architecture.model.Organization;
-import software.ulpgc.controlpresencia.infrastructure.SqliteDialect;
-import software.ulpgc.controlpresencia.infrastructure.adapters.SqliteBuildingReader;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.SqliteBuildingReader;
 
 import java.nio.file.Path;
 import java.sql.Connection;

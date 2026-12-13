@@ -5,8 +5,8 @@ import org.junit.jupiter.api.io.TempDir;
 import software.ulpgc.controlpresencia.architecture.model.ContractStatus;
 import software.ulpgc.controlpresencia.architecture.model.Employee;
 import software.ulpgc.controlpresencia.architecture.model.Role;
-import software.ulpgc.controlpresencia.infrastructure.adapters.SqlEmployeeReader;
-import software.ulpgc.controlpresencia.infrastructure.dialect.SqliteDialect;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.SqlEmployeeReader;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.dialect.SqliteDialect;
 
 import java.nio.file.Path;
 import java.sql.Connection;

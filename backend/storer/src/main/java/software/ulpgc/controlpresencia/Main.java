@@ -6,8 +6,9 @@ import software.ulpgc.controlpresencia.architecture.ports.EventReceiver;
 import software.ulpgc.controlpresencia.architecture.ports.EventWriter;
 import software.ulpgc.controlpresencia.architecture.operations.GetEventsOperation;
 import software.ulpgc.controlpresencia.architecture.operations.StoreEventOperation;
-import software.ulpgc.controlpresencia.infrastructure.adapters.*;
-import software.ulpgc.controlpresencia.infrastructure.adapters.endpoints.GetEventsEndPoint;
+import software.ulpgc.controlpresencia.infrastructure.adapters.in.*;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.*;
+import software.ulpgc.controlpresencia.infrastructure.adapters.in.GetEventsEndPoint;
 
 import java.io.File;
 

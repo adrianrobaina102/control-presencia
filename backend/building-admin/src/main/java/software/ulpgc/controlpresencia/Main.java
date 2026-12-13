@@ -9,8 +9,9 @@ import software.ulpgc.controlpresencia.architecture.ports.BuildingWriter;
 import software.ulpgc.controlpresencia.architecture.operations.CreateBuildingOperation;
 import software.ulpgc.controlpresencia.architecture.operations.DeleteBuildingOperation;
 import software.ulpgc.controlpresencia.architecture.operations.UpdateBuildingOperation;
-import software.ulpgc.controlpresencia.infrastructure.adapters.*;
-import software.ulpgc.controlpresencia.infrastructure.dialect.SqliteDialect;
+import software.ulpgc.controlpresencia.infrastructure.adapters.in.*;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.*;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.dialect.SqliteDialect;
 
 import java.io.File;
 import java.sql.Connection;

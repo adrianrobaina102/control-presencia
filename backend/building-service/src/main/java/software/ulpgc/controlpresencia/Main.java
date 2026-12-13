@@ -1,15 +1,15 @@
 package software.ulpgc.controlpresencia;
 
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.dialect.SqliteDialect;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import software.ulpgc.controlpresencia.architecture.ports.BuildingReader;
 import software.ulpgc.controlpresencia.architecture.operations.GetBuildingOperation;
 import software.ulpgc.controlpresencia.architecture.operations.ListBuildingsOperation;
-import software.ulpgc.controlpresencia.infrastructure.SqliteDialect;
-import software.ulpgc.controlpresencia.infrastructure.adapters.GetBuildingEndPoint;
-import software.ulpgc.controlpresencia.infrastructure.adapters.ListBuildingsEndPoint;
-import software.ulpgc.controlpresencia.infrastructure.adapters.SqliteBuildingReader;
-import software.ulpgc.controlpresencia.infrastructure.adapters.WebService;
+import software.ulpgc.controlpresencia.infrastructure.adapters.in.GetBuildingEndPoint;
+import software.ulpgc.controlpresencia.infrastructure.adapters.in.ListBuildingsEndPoint;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.SqliteBuildingReader;
+import software.ulpgc.controlpresencia.infrastructure.adapters.in.WebService;
 
 import java.io.File;
 import java.sql.Connection;

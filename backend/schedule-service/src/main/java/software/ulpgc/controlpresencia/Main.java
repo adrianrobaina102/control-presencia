@@ -4,11 +4,11 @@ import com.google.gson.*;
 import software.ulpgc.controlpresencia.architecture.ports.ScheduleReader;
 import software.ulpgc.controlpresencia.architecture.operations.GetScheduleOperation;
 import software.ulpgc.controlpresencia.architecture.operations.ListSchedulesOperation;
-import software.ulpgc.controlpresencia.infrastructure.adapters.GetScheduleEndPoint;
-import software.ulpgc.controlpresencia.infrastructure.adapters.ListSchedulesEndPoint;
-import software.ulpgc.controlpresencia.infrastructure.adapters.SqlScheduleReader;
-import software.ulpgc.controlpresencia.infrastructure.adapters.WebService;
-import software.ulpgc.controlpresencia.infrastructure.adapters.dialect.SqliteDialect;
+import software.ulpgc.controlpresencia.infrastructure.adapters.in.GetScheduleEndPoint;
+import software.ulpgc.controlpresencia.infrastructure.adapters.in.ListSchedulesEndPoint;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.SqlScheduleReader;
+import software.ulpgc.controlpresencia.infrastructure.adapters.in.WebService;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.dialect.SqliteDialect;
 
 import java.io.File;
 import java.sql.Connection;

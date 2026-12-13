@@ -2,8 +2,8 @@ package tests;
 
 import org.apache.activemq.ActiveMQConnectionFactory;
 import org.junit.jupiter.api.Test;
-import software.ulpgc.controlpresencia.infrastructure.adapters.ActiveMQBrokerConnection;
-import software.ulpgc.controlpresencia.infrastructure.adapters.ActiveMQEventReceiver;
+import software.ulpgc.controlpresencia.infrastructure.adapters.in.ActiveMQBrokerConnection;
+import software.ulpgc.controlpresencia.infrastructure.adapters.in.ActiveMQEventReceiver;
 import software.ulpgc.controlpresencia.architecture.ports.EventReceiver;
 
 import javax.jms.*;

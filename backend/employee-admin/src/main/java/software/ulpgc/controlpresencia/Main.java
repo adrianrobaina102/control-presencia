@@ -6,8 +6,9 @@ import software.ulpgc.controlpresencia.architecture.ports.EmployeeWriter;
 import software.ulpgc.controlpresencia.architecture.operations.CreateEmployeeOperation;
 import software.ulpgc.controlpresencia.architecture.operations.DeleteEmployeeOperation;
 import software.ulpgc.controlpresencia.architecture.operations.UpdateEmployeeOperation;
-import software.ulpgc.controlpresencia.infrastructure.adapters.*;
-import software.ulpgc.controlpresencia.infrastructure.adapters.dialect.SqliteDialect;
+import software.ulpgc.controlpresencia.infrastructure.adapters.in.*;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.*;
+import software.ulpgc.controlpresencia.infrastructure.adapters.out.dialect.SqliteDialect;
 
 import java.io.File;
 import java.sql.Connection;
