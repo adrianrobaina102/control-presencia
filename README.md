@@ -187,3 +187,18 @@ El proyecto cuenta con una batería completa de pruebas automatizadas con JUnit 
 1. **Pure DI:** Cero `new` dentro de clases de negocio o adaptadores. Todas las dependencias técnicas entran por constructor (`private final`) y se ensamblan únicamente en el Composition Root (`Main.java`).
 2. **Sin Concurrencia Manual:** No se usan `Thread`, `Runnable` ni `ExecutorService` para la gestión de colas; el consumo se gestiona secuencialmente mediante timeouts JMS.
 3. **Persistencia Garantizada:** `storer` solo confirma (`CLIENT_ACKNOWLEDGE`) tras asegurar el volcado físico en disco mediante `Files.writeString`.
+
+---
+
+## 9.  Evidencias y Capturas
+
+### Login y Panel de Fichaje
+![Login](docs/images/frontend-login.png)
+![Fichaje](docs/images/frontend-fichaje.png)
+
+### Gestión de Empleados y Reportes / Eventos
+![Empleados](docs/images/frontend-empleados.png)
+![Reportes](docs/images/frontend-reportes.png)
+
+### Service Discovery en Consul
+![Consul](docs/images/consul-services.png)
