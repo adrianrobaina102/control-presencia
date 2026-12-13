@@ -91,9 +91,8 @@ En Windows (desde `backend/load-balancer`):
 ```
 O manualmente desde IntelliJ ejecutando `Main.java` de cada módulo (`7070`–`7079`).
 
-### Paso 3: Abrir los Frontends
-- **Panel de Gestión y Reportes:** abrir `frontend/index.html` en el navegador (usuario inicial: `admin` / `admin`).
-- **Terminal de Fichaje Remoto:** abrir `frontend/terminal.html`.
+### Paso 3: Abrir el Frontend
+- **Aplicación Web (`frontend/index.html`):** abrir en el navegador (usuario inicial: `admin` / `admin`) para acceder al login, fichaje web, reportes diarios/mensuales y administración CRUD.
 - **Torno Físico (Swing):** el usuario `ADMIN` puede abrirlo desde la pestaña *Fichaje* (`POST /api/v1/tracking_service/swing?buildingId=...`).
 
 ### Tests
