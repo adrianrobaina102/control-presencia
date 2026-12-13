@@ -33,7 +33,7 @@ public class Main {
         EventReader eventReader = new HttpEventReader(httpClient, gatewayUrl + "/storer", gson);
 
         var dailyOperation = new GenerateDailyReportOperation(employeeReader, eventReader, scheduleReader);
-        var monthlyOperation = new GenerateMonthlyReportOperation(dailyOperation);
+        var monthlyOperation = new GenerateMonthlyReportOperation(employeeReader, eventReader, scheduleReader);
 
         new WebService("reporting_service_v1", id, host, port, consul, app -> {
             new GetDailyReportEndPoint(gson, dailyOperation).register(app);

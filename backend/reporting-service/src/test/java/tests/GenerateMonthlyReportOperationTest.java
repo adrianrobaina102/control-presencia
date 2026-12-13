@@ -5,7 +5,6 @@ import software.ulpgc.controlpresencia.architecture.model.*;
 import software.ulpgc.controlpresencia.architecture.ports.out.EmployeeReader;
 import software.ulpgc.controlpresencia.architecture.ports.out.EventReader;
 import software.ulpgc.controlpresencia.architecture.ports.out.ScheduleReader;
-import software.ulpgc.controlpresencia.architecture.operations.GenerateDailyReportOperation;
 import software.ulpgc.controlpresencia.architecture.operations.GenerateMonthlyReportOperation;
 import software.ulpgc.controlpresencia.architecture.operations.Output;
 
@@ -48,8 +47,7 @@ public class GenerateMonthlyReportOperationTest {
             return CompletableFuture.completedFuture(List.of());
         };
 
-        GenerateDailyReportOperation dailyOperation = new GenerateDailyReportOperation(employeeReader, eventReader, scheduleReader);
-        GenerateMonthlyReportOperation monthlyOperation = new GenerateMonthlyReportOperation(dailyOperation);
+        GenerateMonthlyReportOperation monthlyOperation = new GenerateMonthlyReportOperation(employeeReader, eventReader, scheduleReader);
 
         Output<MonthlyReport> output = monthlyOperation.execute(new GenerateMonthlyReportOperation.Param("emp-01", YearMonth.of(2026, 11))).join();
 
@@ -68,12 +66,11 @@ public class GenerateMonthlyReportOperationTest {
 
     @Test
     public void should_return_not_found_when_employee_does_not_exist() {
-        GenerateDailyReportOperation dailyOperation = new GenerateDailyReportOperation(
+        GenerateMonthlyReportOperation monthlyOperation = new GenerateMonthlyReportOperation(
                 _ -> CompletableFuture.completedFuture(Optional.empty()),
                 (_, _) -> CompletableFuture.completedFuture(List.of()),
                 _ -> CompletableFuture.completedFuture(Optional.empty())
         );
-        GenerateMonthlyReportOperation monthlyOperation = new GenerateMonthlyReportOperation(dailyOperation);
 
         Output<MonthlyReport> output = monthlyOperation.execute(new GenerateMonthlyReportOperation.Param("unknown", YearMonth.of(2026, 11))).join();
 
