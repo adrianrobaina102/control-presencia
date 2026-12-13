@@ -58,4 +58,17 @@ final class SwingTerminalTheme {
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return btn;
     }
+
+    static void flash(JLabel label, String text, Color color, String fallbackText) {
+        label.setText(text);
+        label.setForeground(Color.WHITE);
+        label.setBackground(color);
+        Timer timer = new Timer(1800, _ -> {
+            label.setForeground(MUTED);
+            label.setBackground(SURFACE);
+            if (fallbackText != null) label.setText(fallbackText);
+        });
+        timer.setRepeats(false);
+        timer.start();
+    }
 }
