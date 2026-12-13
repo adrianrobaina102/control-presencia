@@ -10,15 +10,9 @@ import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
+import static software.ulpgc.controlpresencia.infrastructure.adapters.in.SwingTerminalTheme.*;
+
 public class SwingDeviceReader implements DeviceReader {
-    private static final Color BG = new Color(15, 23, 42);
-    private static final Color SURFACE = new Color(30, 41, 59);
-    private static final Color BORDER = new Color(51, 65, 85);
-    private static final Color TEXT = new Color(241, 245, 249);
-    private static final Color MUTED = new Color(148, 163, 184);
-    private static final Color PRIMARY = new Color(59, 130, 246);
-    private static final Color OK_COLOR = new Color(22, 163, 74);
-    private static final Color ERR_COLOR = new Color(220, 38, 38);
 
     private final CardAuthenticator authenticator;
     private String fixedBuildingId = "bld-01";
@@ -186,50 +180,6 @@ public class SwingDeviceReader implements DeviceReader {
     private void setTurnstileButtonsEnabled(boolean enabled) {
         inButton.setEnabled(enabled);
         outButton.setEnabled(enabled);
-    }
-
-    private JLabel statusBox(String text) {
-        JLabel label = new JLabel(text, SwingConstants.CENTER);
-        label.setOpaque(true);
-        label.setBackground(SURFACE);
-        label.setForeground(MUTED);
-        label.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
-        return label;
-    }
-
-    private JLabel mutedLabel(String text) {
-        JLabel label = new JLabel(text);
-        label.setForeground(MUTED);
-        label.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
-        return label;
-    }
-
-    private JTextField styledField(String initial) {
-        JTextField field = new JTextField(initial);
-        styleInput(field);
-        return field;
-    }
-
-    private void styleInput(JTextField field) {
-        field.setBackground(BG);
-        field.setForeground(TEXT);
-        field.setCaretColor(TEXT);
-        field.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
-        field.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDER),
-                BorderFactory.createEmptyBorder(4, 8, 4, 8)
-        ));
-    }
-
-    private JButton styledButton(String text, Color bg) {
-        JButton btn = new JButton(text);
-        btn.setBackground(bg);
-        btn.setForeground(Color.WHITE);
-        btn.setFocusPainted(false);
-        btn.setBorderPainted(false);
-        btn.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
-        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        return btn;
     }
 
     private void flash(JLabel label, String text, Color color) {

@@ -1,6 +1,7 @@
 package software.ulpgc.controlpresencia.architecture.operations;
 
 import software.ulpgc.controlpresencia.architecture.domain.DailyReportCalculator;
+import software.ulpgc.controlpresencia.architecture.domain.MonthlySummaryBuilder;
 import software.ulpgc.controlpresencia.architecture.model.*;
 import software.ulpgc.controlpresencia.architecture.ports.out.EmployeeReader;
 import software.ulpgc.controlpresencia.architecture.ports.out.EventReader;
@@ -47,41 +48,7 @@ public class GenerateMonthlyReportOperation implements Operation<GenerateMonthly
                 .toList();
 
         return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new))
-                .thenApply(_ -> Output.ok(buildMonthlyReport(input, futures.stream().map(CompletableFuture::join).toList())));
-    }
-
-    private MonthlyReport buildMonthlyReport(Param input, List<DailyReport> dailyReports) {
-        return MonthlyReport.builder()
-                .employeeId(input.employeeId())
-                .yearMonth(input.month().toString())
-                .totalExpectedHours(sumExpectedHours(dailyReports))
-                .totalActualHours(sumActualHours(dailyReports))
-                .totalDelayMinutes(sumDelayMinutes(dailyReports))
-                .daysAbsent(countAbsentDays(dailyReports))
-                .reportList(dailyReports)
-                .build();
-    }
-
-    private double sumExpectedHours(List<DailyReport> reports) {
-        return reports.stream().mapToInt(DailyReport::expectedMinutes).sum() / 60.0;
-    }
-
-    private double sumActualHours(List<DailyReport> reports) {
-        return reports.stream().mapToInt(DailyReport::actualMinutes).sum() / 60.0;
-    }
-
-    private int sumDelayMinutes(List<DailyReport> reports) {
-        return reports.stream()
-                .flatMap(report -> report.incidents().stream())
-                .filter(incident -> incident.type() == IncidentType.LATE_ARRIVAL)
-                .mapToInt(Incident::minutes)
-                .sum();
-    }
-
-    private int countAbsentDays(List<DailyReport> reports) {
-        return (int) reports.stream()
-                .filter(report -> report.incidents().stream()
-                        .anyMatch(incident -> incident.type() == IncidentType.UNJUSTIFIED_ABSENCE))
-                .count();
+                .thenApply(_ -> Output.ok(MonthlySummaryBuilder.build(
+                        input.employeeId(), input.month(), futures.stream().map(CompletableFuture::join).toList())));
     }
 }

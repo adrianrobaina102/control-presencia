@@ -2,13 +2,13 @@ package software.ulpgc.controlpresencia;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import software.ulpgc.controlpresencia.architecture.model.User;
 import software.ulpgc.controlpresencia.architecture.ports.EmployeeReader;
 import software.ulpgc.controlpresencia.architecture.ports.PasswordHasher;
 import software.ulpgc.controlpresencia.architecture.ports.UserReader;
 import software.ulpgc.controlpresencia.architecture.ports.UserWriter;
 import software.ulpgc.controlpresencia.architecture.operations.LoginOperation;
 import software.ulpgc.controlpresencia.architecture.operations.RegisterUserOperation;
+import software.ulpgc.controlpresencia.infrastructure.adapters.DatabaseSeeder;
 import software.ulpgc.controlpresencia.infrastructure.adapters.HttpEmployeeReader;
 import software.ulpgc.controlpresencia.infrastructure.adapters.LoginEndPoint;
 import software.ulpgc.controlpresencia.infrastructure.adapters.RegisterEndPoint;
@@ -24,7 +24,6 @@ import java.net.http.HttpClient;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.util.List;
 
 public class Main {
     public static void main(String[] args) throws SQLException, IOException {
@@ -41,7 +40,7 @@ public class Main {
         SqliteDialect dialect = new SqliteDialect();
         UserWriter userWriter = new SqlUserWriter(connection, dialect);
         UserReader userReader = new SqlUserReader(connection, dialect);
-        seedIfEmpty(userReader, userWriter);
+        DatabaseSeeder.seedIfEmpty(userReader, userWriter);
 
         EmployeeReader employeeReader = new HttpEmployeeReader(httpClient, gatewayUrl + "/employee_service", gson);
         PasswordHasher passwordHasher = new Sha256PasswordHasher();
@@ -53,15 +52,6 @@ public class Main {
             new LoginEndPoint(loginOperation, gson).execute(app);
             new RegisterEndPoint(registerUserOperation, gson).execute(app);
         }).start();
-    }
-
-    private static void seedIfEmpty(UserReader reader, UserWriter writer) throws IOException {
-        if (!reader.findAll().isEmpty()) return;
-        writer.write(List.of(
-                new User("admin", "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918", "ADMIN"),
-                new User("emp-test", "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "EMPLOYEE"),
-                new User("emp-test2", "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4", "EMPLOYEE")
-        ));
     }
 
     private static File resolveUsersDb() {

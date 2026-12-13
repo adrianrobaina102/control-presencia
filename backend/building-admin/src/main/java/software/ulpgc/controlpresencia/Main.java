@@ -16,7 +16,6 @@ import java.io.File;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.util.List;
 
 public class Main {
     public static void main(String[] args) throws SQLException {
@@ -29,7 +28,7 @@ public class Main {
         SqliteDialect dialect = new SqliteDialect();
         BuildingWriter writer = new SqlBuildingWriter(connection, dialect, connection.createStatement());
         BuildingReader reader = new SqlBuildingReader(connection, dialect);
-        seedIfEmpty(reader, writer);
+        DatabaseSeeder.seedIfEmpty(reader, writer);
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
         var create = new CreateBuildingOperation(writer, reader);
@@ -41,16 +40,6 @@ public class Main {
             new UpdateBuildingEndPoint(gson, update).execute(app);
             new DeleteBuildingEndPoint(gson, delete).execute(app);
         }).start();
-    }
-
-    private static void seedIfEmpty(BuildingReader reader, BuildingWriter writer) {
-        if (!reader.getAll().isEmpty()) return;
-        Organization org = new Organization("org-01", "Servicios Globales Canarios S.L.", "B-35123456");
-        writer.write(List.of(
-                new Building("bld-01", "Sede Central - Oficina Tecnologica", "Calle Mayor de Triana 12, Las Palmas de Gran Canaria", org, true),
-                new Building("bld-02", "Tienda Triana - Zona Comercial", "Calle Triana 88, Las Palmas de Gran Canaria", org, true),
-                new Building("bld-03", "Hospital Insular - Area de Urgencias", "Avenida Maritima del Sur s/n, Las Palmas de Gran Canaria", org, true)
-        ));
     }
 
     private static File resolveBuildingsDb() {

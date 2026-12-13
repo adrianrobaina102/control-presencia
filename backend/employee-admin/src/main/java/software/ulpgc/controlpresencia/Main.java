@@ -1,7 +1,6 @@
 package software.ulpgc.controlpresencia;
 
 import com.google.gson.*;
-import software.ulpgc.controlpresencia.architecture.model.*;
 import software.ulpgc.controlpresencia.architecture.ports.EmployeeReader;
 import software.ulpgc.controlpresencia.architecture.ports.EmployeeWriter;
 import software.ulpgc.controlpresencia.architecture.operations.CreateEmployeeOperation;
@@ -15,7 +14,6 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.List;
 
 public class Main {
     public static void main(String[] args) throws SQLException {
@@ -35,7 +33,7 @@ public class Main {
         SqliteDialect dialect = new SqliteDialect();
         EmployeeWriter writer = new SqlEmployeeWriter(connection, dialect);
         EmployeeReader reader = new SqlEmployeeReader(connection, dialect);
-        seedIfEmpty(reader, writer);
+        DatabaseSeeder.seedIfEmpty(reader, writer);
 
         var createEmployeeOperation = new CreateEmployeeOperation(writer, reader);
         var updateEmployeeOperation = new UpdateEmployeeOperation(writer, reader);
@@ -46,48 +44,6 @@ public class Main {
             new UpdateEmployeeEndPoint(gson, updateEmployeeOperation).execute(app);
             new DeleteEmployeeEndPoint(gson, deleteEmployeeOperation).execute(app);
         }).start();
-    }
-
-    private static void seedIfEmpty(EmployeeReader reader, EmployeeWriter writer) {
-        if (!reader.getAll().isEmpty()) return;
-        writer.write(List.of(
-                Employee.builder()
-                        .id("emp-01")
-                        .name("Adrián Robaina")
-                        .contact(new Contact("adrian@empresa.com", "+34 600 111 222"))
-                        .role(Role.EMPLOYEE)
-                        .contract(Contract.builder()
-                                .id("CTR-2026-001")
-                                .scheduleId("SCH-OFFICE-CONTINUOUS")
-                                .startDate(LocalDate.of(2026, 1, 15))
-                                .status(ContractStatus.ACTIVE)
-                                .build())
-                        .build(),
-                Employee.builder()
-                        .id("emp-02")
-                        .name("María Comercio")
-                        .contact(new Contact("maria@empresa.com", "+34 600 333 444"))
-                        .role(Role.EMPLOYEE)
-                        .contract(Contract.builder()
-                                .id("CTR-2026-002")
-                                .scheduleId("SCH-STORE-SPLIT")
-                                .startDate(LocalDate.of(2026, 2, 1))
-                                .status(ContractStatus.ACTIVE)
-                                .build())
-                        .build(),
-                Employee.builder()
-                        .id("emp-03")
-                        .name("Carlos Sanitario")
-                        .contact(new Contact("carlos@empresa.com", "+34 600 555 666"))
-                        .role(Role.MANAGER)
-                        .contract(Contract.builder()
-                                .id("CTR-2026-003")
-                                .scheduleId("SCH-HOSPITAL-SHIFT")
-                                .startDate(LocalDate.of(2026, 3, 1))
-                                .status(ContractStatus.ACTIVE)
-                                .build())
-                        .build()
-        ));
     }
 
     private static File resolveEmployeesDb() {

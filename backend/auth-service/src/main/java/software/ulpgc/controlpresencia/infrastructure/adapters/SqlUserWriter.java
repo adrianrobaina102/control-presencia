@@ -28,7 +28,8 @@ public class SqlUserWriter implements UserWriter {
         try {
             statement.execute(dialect.clearUsers());
             for (User user : users) {
-                save(user);
+                UserSqlMapper.bind(addUser, user);
+                addUser.executeUpdate();
             }
             connection.commit();
         } catch (SQLException e) {
@@ -37,30 +38,15 @@ public class SqlUserWriter implements UserWriter {
         }
     }
 
-    private void save(User user) throws SQLException {
-        addUser.setString(1, user.id());
-        addUser.setString(2, user.passwordHash());
-        addUser.setString(3, user.role());
-        addUser.executeUpdate();
-    }
-
     private void rollback() {
-        try {
-            connection.rollback();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        try { connection.rollback(); } catch (SQLException e) { throw new RuntimeException(e); }
     }
 
     @Override
     public void close() throws Exception {
-        try {
-            addUser.close();
-            statement.close();
-            connection.close();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        addUser.close();
+        statement.close();
+        connection.close();
     }
 
     public interface SqlDialect {

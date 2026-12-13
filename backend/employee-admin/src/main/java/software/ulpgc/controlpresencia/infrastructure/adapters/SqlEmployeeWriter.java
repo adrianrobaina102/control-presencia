@@ -1,6 +1,5 @@
 package software.ulpgc.controlpresencia.infrastructure.adapters;
 
-import software.ulpgc.controlpresencia.architecture.model.Contract;
 import software.ulpgc.controlpresencia.architecture.model.Employee;
 import software.ulpgc.controlpresencia.architecture.ports.EmployeeWriter;
 
@@ -57,27 +56,11 @@ public class SqlEmployeeWriter implements EmployeeWriter {
     }
 
     private void save(Employee employee) throws SQLException {
-        Contract contract = employee.contract();
-
-        if (contract != null) {
-            addContract.setString(1, contract.id());
-            addContract.setString(2, contract.scheduleId());
-            addContract.setString(3, contract.startDate().toString());
-            addContract.setString(4, contract.endDate() != null ? contract.endDate().toString() : null);
-            addContract.setString(5, contract.status().name());
+        if (employee.contract() != null) {
+            EmployeeSqlMapper.bindContract(addContract, employee.contract());
             addContract.executeUpdate();
         }
-
-        addEmployee.setString(1, employee.id());
-        addEmployee.setString(2, employee.name());
-        addEmployee.setString(3, employee.contact().email());
-        addEmployee.setString(4, employee.contact().phone());
-        addEmployee.setString(5, employee.role().name());
-        if (contract != null) {
-            addEmployee.setString(6, contract.id());
-        } else {
-            addEmployee.setNull(6, Types.VARCHAR);
-        }
+        EmployeeSqlMapper.bindEmployee(addEmployee, employee);
         addEmployee.executeUpdate();
     }
 

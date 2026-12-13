@@ -44,13 +44,7 @@ public class SqlBuildingWriter implements BuildingWriter {
     }
 
     private void save(Building building) throws SQLException {
-        addBuildingStatement.setString(1, building.id());
-        addBuildingStatement.setString(2, building.name());
-        addBuildingStatement.setString(3, building.address());
-        addBuildingStatement.setString(4, building.organization().id());
-        addBuildingStatement.setString(5, building.organization().name());
-        addBuildingStatement.setString(6, building.organization().taxId());
-        addBuildingStatement.setBoolean(7, building.active());
+        BuildingSqlMapper.bind(addBuildingStatement, building);
         addBuildingStatement.executeUpdate();
     }
 

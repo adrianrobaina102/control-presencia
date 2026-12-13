@@ -4,7 +4,6 @@ import software.ulpgc.controlpresencia.architecture.model.User;
 import software.ulpgc.controlpresencia.architecture.ports.UserReader;
 
 import java.sql.*;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,7 +26,7 @@ public class SqlUserReader implements UserReader {
         try {
             loadByIdStatement.setString(1, id);
             try (ResultSet rs = loadByIdStatement.executeQuery()) {
-                return rs.next() ? Optional.of(readUser(rs)) : Optional.empty();
+                return rs.next() ? Optional.of(UserSqlMapper.read(rs)) : Optional.empty();
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -36,38 +35,18 @@ public class SqlUserReader implements UserReader {
 
     @Override
     public List<User> findAll() {
-        try (ResultSet resultSet = statement.executeQuery(dialect.getAll())) {
-            return load(resultSet);
+        try (ResultSet rs = statement.executeQuery(dialect.getAll())) {
+            return UserSqlMapper.readAll(rs);
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-    }
-
-    private List<User> load(ResultSet resultSet) throws SQLException {
-        List<User> users = new ArrayList<>();
-        while (resultSet.next()) {
-            users.add(readUser(resultSet));
-        }
-        return users;
-    }
-
-    private User readUser(ResultSet resultSet) throws SQLException {
-        return new User(
-                resultSet.getString(1),
-                resultSet.getString(2),
-                resultSet.getString(3)
-        );
     }
 
     @Override
     public void close() throws Exception {
-        try {
-            loadByIdStatement.close();
-            statement.close();
-            connection.close();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        loadByIdStatement.close();
+        statement.close();
+        connection.close();
     }
 
     public interface SqlDialect {
