@@ -8,10 +8,10 @@ public class ActiveMQEventReceiver implements EventReceiver {
     private final Session session;
     private final MessageConsumer consumer;
 
-    public ActiveMQEventReceiver(Session session, String queueName) throws JMSException {
+    public ActiveMQEventReceiver(Session session, String topicName, String subscriptionName) throws JMSException {
         this.session = session;
-        Destination destination = this.session.createQueue(queueName);
-        this.consumer = session.createConsumer(destination);
+        Topic topic = this.session.createTopic(topicName);
+        this.consumer = session.createDurableConsumer(topic, subscriptionName);
     }
 
     @Override

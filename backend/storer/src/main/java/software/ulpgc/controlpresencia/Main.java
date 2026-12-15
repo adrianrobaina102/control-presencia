@@ -19,8 +19,8 @@ public class Main {
         int port = args.length > 2 ? Integer.parseInt(args[2]) : 7071;
         String consul = args.length > 3 ? args[3] : "http://localhost:8500";
 
-        ActiveMQBrokerConnection connection = new ActiveMQBrokerConnection();
-        EventReceiver receiver = new ActiveMQEventReceiver(connection.getSession(), "fichajes.queue");
+        ActiveMQBrokerConnection connection = new ActiveMQBrokerConnection("storer-datalake");
+        EventReceiver receiver = new ActiveMQEventReceiver(connection.getSession(), "fichajes.topic", "storer-sub");
         File storeDir = new File("store");
         Gson gson = new Gson();
         EventWriter writer = new FileEventWriter(storeDir, gson);

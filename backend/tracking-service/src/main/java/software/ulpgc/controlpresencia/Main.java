@@ -39,7 +39,7 @@ public class Main {
         Configuration config = configReader.read();
 
         ActiveMQBrokerConnection brokerConnection = new ActiveMQBrokerConnection(config.brokerUrl());
-        EventPublisher publisher = new ActiveMQEventPublisher(brokerConnection.getSession(), "fichajes.queue", new CsvTrackingEventSerializer());
+        EventPublisher publisher = new ActiveMQEventPublisher(brokerConnection.getSession(), "fichajes.topic", new CsvTrackingEventSerializer());
         TrackingEventParser parser = new CsvTrackingEventParser();
 
         new WebService("tracking_service_v1", id, host, port, consul, app -> {

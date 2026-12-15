@@ -16,21 +16,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class ActiveMQEventPublisherTest {
 
-    private static final String TEST_QUEUE = "fichajes.test.queue";
+    private static final String TEST_TOPIC = "fichajes.test.topic";
 
     @Test
-    public void should_send_tracking_event_to_activemq_queue() throws Exception {
-        try (ActiveMQBrokerConnection brokerConnection = new ActiveMQBrokerConnection()) {
-            EventPublisher publisher = new ActiveMQEventPublisher(brokerConnection.getSession(), TEST_QUEUE, new CsvTrackingEventSerializer());
-            publisher.publish(createSampleTrackingEvent());
-        }
-
+    public void should_send_tracking_event_to_activemq_topic() throws Exception {
         ConnectionFactory factory = new ActiveMQConnectionFactory("tcp://localhost:61616");
         try (Connection connection = factory.createConnection()) {
             connection.start();
             try (Session session = connection.createSession(false, Session.AUTO_ACKNOWLEDGE)) {
-                Destination destination = session.createQueue(TEST_QUEUE);
+                Topic destination = session.createTopic(TEST_TOPIC);
                 try (MessageConsumer consumer = session.createConsumer(destination)) {
+                    try (ActiveMQBrokerConnection brokerConnection = new ActiveMQBrokerConnection()) {
+                        EventPublisher publisher = new ActiveMQEventPublisher(brokerConnection.getSession(), TEST_TOPIC, new CsvTrackingEventSerializer());
+                        publisher.publish(createSampleTrackingEvent());
+                    }
 
                     Message message = consumer.receive(2000);
 

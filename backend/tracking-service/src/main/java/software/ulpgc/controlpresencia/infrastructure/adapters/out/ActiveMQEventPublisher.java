@@ -11,10 +11,10 @@ public class ActiveMQEventPublisher implements EventPublisher {
     private final Session session;
     private final TrackingEventSerializer serializer;
 
-    public ActiveMQEventPublisher(Session session, String queueName, TrackingEventSerializer serializer) throws JMSException {
+    public ActiveMQEventPublisher(Session session, String topicName, TrackingEventSerializer serializer) throws JMSException {
         this.session = session;
         this.serializer = serializer;
-        Destination destination = session.createQueue(queueName);
+        Destination destination = session.createTopic(topicName);
         this.producer = session.createProducer(destination);
     }
 
