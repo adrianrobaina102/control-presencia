@@ -6,7 +6,7 @@ Actúa como un compañero de equipo experto en Ingeniería del Software en Java 
 - **Formato de Cambios:** Cuando modifiques archivos existentes que ya tienen bastante código, señala claramente con comentarios `// <-- AÑADIR AQUÍ` o `// <-- CAMBIO CLAVE` qué líneas exactas deben tocarse.
 - **Idioma:** Explicaciones y conversación en **español**. Código, nombres de variables/clases/métodos y mensajes de **Git commits en inglés** (mensajes claros, descriptivos y directos en imperativo, **sin** usar prefijos de Conventional Commits como `feat:`, `fix:`, `refactor:`, etc.).
 - **Commits Atómicos y Cortos:** Cada commit debe representar una única unidad lógica de cambio (una sola responsabilidad por commit). Los mensajes deben ser concisos y de **una sola línea directa**, sin cuerpos largos ni viñetas redundantes (ejemplo: `Add Operation base interface and RegisterTrackingEventOperation implementation`). Separar siempre código, pruebas y documentación en commits independientes.
-- **Formato de Diagramas (Draw.io):** Todos los diagramas UML de arquitectura se mantienen y versionan en formato editable **`.drawio`** dentro de `docs/diagrams/` (`tracking-service.drawio`, `storer.drawio`, `employee-service.drawio`, `building-service.drawio`, `schedule-service.drawio`, `reporting-service.drawio`), permitiendo su lectura y actualización continua en paralelo al desarrollo.
+- **Formato de Diagramas (Draw.io):** Todos los diagramas UML de arquitectura se mantienen y versionan en formato editable **`.drawio`** dentro de `docs/diagrams/` organizados por carpetas (`use-cases/`, `interactions/`, `core-services/`, `read-services/`, `admin-services/`), permitiendo su lectura y actualización continua en paralelo al desarrollo.
 - **Restricciones Académicas:** **PROHIBIDO** utilizar concurrencia compleja o hilos (`Thread`, `ExecutorService`, `Runnable`) para gestionar el ciclo de vida de los consumidores. Todo debe resolverse de forma secuencial y limpia (ej. mediante timeouts nativos de red/JMS).
 
 ---
@@ -39,11 +39,11 @@ Se aplica de forma estricta el Principio de Responsabilidad Única (SRP) y el Pr
 3. **Puertos (`architecture.ports`):** Interfaces atómicas de una sola responsabilidad siguiendo el patrón **`<Entidad><Acción/Rol>`**:
    - Ejemplos: `DeviceReader`, `TrackingEventParser`, `TrackingEventSerializer`, `EventPublisher`, `EventWriter`, `EventReader`.
 4. **Casos de Uso (`architecture.operations`):** Clases con sufijo **`Operation`** que implementan `Operation<I, O>` (`RegisterPresenceOperation`, `StoreEventOperation`, `GetEventsOperation`). Viven en `operations` como las acciones concretas del sistema.
-4. **Adaptadores (`infrastructure.adapters`):** Clases concretas nombradas estrictamente con el patrón **`<Tecnología/Formato><NombreDelPuerto>`**:
+5. **Adaptadores (`infrastructure.adapters`):** Clases concretas nombradas estrictamente con el patrón **`<Tecnología/Formato><NombreDelPuerto>`**:
    - Ejemplos: `ActiveMQEventPublisher`, `CsvTrackingEventParser`, `FileEventWriter`, `FileEventReader`.
    - Endpoints web en adaptadores con sufijo **`EndPoint`** (`RegisterPresenceEndPoint`, `GetEventsEndPoint`).
-5. **Tests (`test`):** Nomenclatura espejo de la clase probada añadiendo el sufijo **`Test`** (ej. `RegisterPresenceOperationTest`, `StoreEventOperationTest`, `GetEventsOperationTest`, `FileEventWriterTest`). Se implementan con JUnit 5 y aserciones fluidas de AssertJ (`assertThat(...)`).
-6. **Métodos:** Cortos, expresivos, con un único nivel de abstracción por método y sin comentarios innecesarios (el código se autoexplica).
+6. **Tests (`test`):** Nomenclatura espejo de la clase probada añadiendo el sufijo **`Test`** (ej. `RegisterPresenceOperationTest`, `StoreEventOperationTest`, `GetEventsOperationTest`, `FileEventWriterTest`). Se implementan con JUnit 5 y aserciones fluidas de AssertJ (`assertThat(...)`).
+7. **Métodos:** Cortos, expresivos, con un único nivel de abstracción por método y sin comentarios innecesarios (el código se autoexplica).
 
 ---
 
@@ -66,13 +66,14 @@ El sistema actual opera en módulos independientes comunicados por Apache Active
 ---
 
 ## 6. Reglas de Integración HTTP (Servidor Web con Javalin)
-- **Aislamiento del Core (`application`):** Cero dependencias web o clases de Javalin en el dominio o casos de uso.
-- **Adaptadores EndPoint:** Reciben el caso de uso y el `Context` por constructor, resolviendo subproblemas con sobrecarga limpia de `execute(...)`.
+- **Aislamiento del Core (`architecture`):** Cero dependencias web o clases de Javalin en el dominio u operaciones.
+- **Adaptadores EndPoint:** Reciben la operación y `Gson` por constructor, implementando `EndPoint` (`execute(Javalin app)` / `register(Javalin app)`), usando los métodos `default` de `EndPoint` (`parseBody`, `writeResponse`).
 - **Puertos de Servidor:**
-  - `tracking-service`: Puerto **`7070`** (`POST /events`).
-  - `storer`: Puerto **`7071`** (`GET /` para consultar el Data Lake).
-  - `employee-service`: Puerto **`7072`** (Gestión de empleados y consultas).
-  - `building-service`: Puerto **`7073`** (Gestión de edificios/espacios).
+  - `tracking-service`: **`7070`** | `storer`: **`7071`**
+  - `employee-service`: **`7072`** | `employee-admin`: **`7076`**
+  - `building-service`: **`7073`** | `building-admin`: **`7077`**
+  - `schedule-service`: **`7074`** | `schedule-admin`: **`7079`**
+  - `reporting-service`: **`7075`** | `auth-service`: **`7078`**
 
 ---
 

@@ -53,9 +53,11 @@ El sistema combina una arquitectura **Orientada a Eventos (Event-Driven)** con e
 | **Datalake** | `storer` | `7071` | ✅ Implementado | Almacén histórico inmutable (*append-only*) particionado por fecha en disco. Confirma mensajes JMS solo tras persistir en disco (`CLIENT_ACKNOWLEDGE`). |
 | **Datamart Builder / Monitor** | *(En roadmap)* | - | 🔴 Planificado | Proceso encargado de leer los eventos del Datalake (o suscribirse al flujo), cruzarlos con contratos y horarios, y materializar los reportes en el Datamart. |
 | **Datamart** | *(En roadmap)* | - | 🔴 Planificado | Almacén analítico optimizado para lectura rápida (Read Model de CQRS) con métricas diarias/mensuales e incidencias ya precalculadas. |
-| **Servicios Maestros (Catálogo)** | `employee-service`, `building-service`, `schedule-service` | `7072`, `7073`, `7074` | ✅ Implementado | Microservicios REST autónomos que mantienen los datos maestros de empleados/contratos, sedes y regímenes horarios. |
-| **Servicio Analítico / Aggregator** | `reporting-service` | `7075` | 🟡 En desarrollo | Expone los informes diarios y mensuales (`GET /reports/daily`, `GET /reports/monthly`), consultando al Datamart/Datalake y a los servicios maestros. |
-| **API Gateway / Reverse Proxy** | Nginx *(Planificado)* | `80/443` | 🔴 Planificado | Punto de entrada único para los frontends, balanceo de carga y enrutamiento unificado hacia todos los microservicios. |
+| **Servicios Maestros (Lectura)** | `employee-service`, `building-service`, `schedule-service` | `7072`, `7073`, `7074` | ✅ Implementado | Microservicios REST autónomos de consulta sobre SQLite WAL (`employees.db`, `buildings.db`, `schedules.db`). |
+| **Servicios de Administración (CRUD)** | `employee-admin`, `building-admin`, `schedule-admin` | `7076`, `7077`, `7079` | ✅ Implementado | Microservicios CQRS de escritura (`POST`/`PUT`/`DELETE`) con inicialización idempotente (`DatabaseSeeder`). |
+| **Autenticación** | `auth-service` | `7078` | ✅ Implementado | Login y registro de usuarios con SHA-256 sobre SQLite WAL (`users.db`). |
+| **Servicio Analítico / Aggregator** | `reporting-service` | `7075` | ✅ Implementado | Expone los informes diarios y mensuales (`GET /reports/daily`, `GET /reports/monthly`), consultando de forma asíncrona al Datalake y a los servicios maestros. |
+| **API Gateway & Service Discovery** | Nginx + Consul | `8080`, `8500` | ✅ Implementado | Punto de entrada único (`/api/v1/*`) para los frontends y descubrimiento dinámico de servicios. |
 
 ---
 
