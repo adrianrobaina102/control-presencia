@@ -1,10 +1,10 @@
-# 📐 Diagramas de Arquitectura y Diseño
+# Diagramas de Arquitectura y Diseño
 
 > **Nota de formato:** Todos los diagramas se mantienen y versionan en formato editable **Draw.io** (`.drawio`) para que puedan inspeccionarse y actualizarse de forma continua.
 
 ---
 
-## 🧭 Índice por Carpetas
+## Índice por Carpetas
 
 ### 1. Casos de Uso (`use-cases/`)
 - **Casos de Uso (actores y permisos):** [`use-cases/use-cases.drawio`](use-cases/use-cases.drawio)

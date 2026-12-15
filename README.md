@@ -1,4 +1,4 @@
-# ⏱ Sistema Distribuido de Control de Presencia y Gestión Horaria
+# Sistema Distribuido de Control de Presencia y Gestión Horaria
 
 [![Java](https://img.shields.io/badge/Java-JDK%2027-orange?logo=openjdk&logoColor=white)](https://openjdk.org/)
 [![Maven](https://img.shields.io/badge/Build-Maven%20Multimodule-C71A36?logo=apachemaven&logoColor=white)](https://maven.apache.org/)
@@ -27,26 +27,26 @@ El sistema modela y audita **3 regímenes laborales** bien diferenciados:
 
 ## 2.  Diagramas de Clases UML y Arquitectura Hexagonal
 
-Cada microservicio aísla estrictamente su Core (`architecture`) de la infraestructura y frameworks (`infrastructure`). A continuación se detallan los diagramas de clases UML oficiales de los módulos implementados:
+Cada microservicio aísla estrictamente su Core (`architecture`) de la infraestructura y frameworks (`infrastructure`). Además de los diagramas globales de **Casos de Uso** ([`use-cases.drawio`](docs/diagrams/use-cases/use-cases.drawio)) e **Interacción entre Servicios** ([`service-interactions.drawio`](docs/diagrams/interactions/service-interactions.drawio)), cada módulo cuenta con su propio diagrama UML:
 
 ### A. Módulo `tracking-service` (Capturador y Productor)
 Gestiona la lectura de presencia desde terminales físicos o llamadas HTTP y publica los eventos de forma individual en el broker JMS.
 *(Diagrama editable en [`docs/diagrams/core-services/tracking-service.drawio`](docs/diagrams/core-services/tracking-service.drawio))*
 
 ### B. Módulo `storer` (Data Lake y Persistencia Asíncrona)
-Consume eventos de ActiveMQ con confirmación segura `CLIENT_ACKNOWLEDGE`, particiona los fichajes cronológicamente en disco en formato **JSONL** (`store/YYYY/MM/YYYYMMDD.jsonl`) y expone la API de consulta (`GET /events`).
+Consume eventos de ActiveMQ con confirmación segura `CLIENT_ACKNOWLEDGE`, particiona los fichajes cronológicamente en disco en formato plano (`store/YYYY/MM/YYYYMMDD.log`) y expone la API de consulta (`GET /events`).
 *(Diagrama editable en [`docs/diagrams/core-services/storer.drawio`](docs/diagrams/core-services/storer.drawio))*
 
-### C. Módulos `employee-service` y `employee-admin` (CQRS Empleados)
-Separación CQRS entre consulta (`employee-service`, `:7072`, `GET /employees`) y administración CRUD (`employee-admin`, `:7076`, `POST`/`PUT`/`DELETE`).
+### C. Módulos `employee-service` y `employee-admin` (Lectura / Escritura Empleados)
+Separación de microservicios entre consulta (`employee-service`, `:7072`, `GET /employees`) y administración CRUD (`employee-admin`, `:7076`, `POST`/`PUT`/`DELETE`) sobre SQLite WAL (`employees.db`).
 *(Diagramas en [`docs/diagrams/read-services/employee-service.drawio`](docs/diagrams/read-services/employee-service.drawio) y [`docs/diagrams/admin-services/employee-admin.drawio`](docs/diagrams/admin-services/employee-admin.drawio))*
 
-### D. Módulos `building-service` y `building-admin` (CQRS Sedes)
-Separación CQRS entre consulta (`building-service`, `:7073`, `GET /buildings`) y administración CRUD (`building-admin`, `:7077`, `POST`/`PUT`/`DELETE`).
+### D. Módulos `building-service` y `building-admin` (Lectura / Escritura Sedes)
+Separación de microservicios entre consulta (`building-service`, `:7073`, `GET /buildings`) y administración CRUD (`building-admin`, `:7077`, `POST`/`PUT`/`DELETE`) sobre SQLite WAL (`buildings.db`).
 *(Diagramas en [`docs/diagrams/read-services/building-service.drawio`](docs/diagrams/read-services/building-service.drawio) y [`docs/diagrams/admin-services/building-admin.drawio`](docs/diagrams/admin-services/building-admin.drawio))*
 
-### E. Módulos `schedule-service` y `schedule-admin` (CQRS Horarios)
-Separación CQRS entre consulta (`schedule-service`, `:7074`, `GET /schedules`) y administración CRUD (`schedule-admin`, `:7079`, `POST`/`PUT`/`DELETE`) sobre SQLite WAL (`schedules.db`) para normativas de jornada, intervalos (`TimeInterval`), tipos de turno (`ShiftType`) y tolerancias.
+### E. Módulos `schedule-service` y `schedule-admin` (Lectura / Escritura Horarios)
+Separación de microservicios entre consulta (`schedule-service`, `:7074`, `GET /schedules`) y administración CRUD (`schedule-admin`, `:7079`, `POST`/`PUT`/`DELETE`) sobre SQLite WAL (`schedules.db`) para normativas de jornada, intervalos (`TimeInterval`), tipos de turno (`ShiftType`) y tolerancias.
 *(Diagramas en [`docs/diagrams/read-services/schedule-service.drawio`](docs/diagrams/read-services/schedule-service.drawio) y [`docs/diagrams/admin-services/schedule-admin.drawio`](docs/diagrams/admin-services/schedule-admin.drawio))*
 
 ### F. Módulo `reporting-service` (Motor Analítico)
@@ -68,6 +68,7 @@ Gestiona el acceso (`POST /login`) y activación de cuentas (`POST /register`) e
   - `SLF4J Simple 2.0.9`: Fachada de logging para Javalin y ActiveMQ.
   - `ActiveMQ Client 5.18.3`: Conexión JMS con el broker de mensajería.
   - `Gson 2.11.0`: Deserialización JSON desacoplada de la lógica de dominio.
+  - `SQLite JDBC (3.47.1.0)`: Persistencia relacional ligera en modo WAL (`employees.db`, `buildings.db`, `schedules.db`, `users.db`).
   - `JUnit 5 (6.1.3)` & `AssertJ Core (3.27.7)`: Pruebas unitarias automatizadas con aserciones fluidas.
   - `DataFaker 2.0.2`: Generación de datos sintéticos realistas para pruebas de carga.
 

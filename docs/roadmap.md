@@ -1,10 +1,10 @@
-# 🗺️ Roadmap y Estrategia de Ejecución — Control de Presencia (v4.0.0)
+# Roadmap y Estrategia de Ejecución — Control de Presencia (v4.0.0)
 
 Este documento detalla el estado actual, el orden de ataque paso a paso y la guía estratégica para abordar la implementación y reestructuración del sistema **Control de Presencia (ULPGC - IS2)**.
 
 ---
 
-## 📊 Resumen Ejecutivo del Estado
+## Resumen Ejecutivo del Estado
 
 ```
 [██████████████████████████████████░░] 95% Completado (Fases 1 a 10 cerradas)
@@ -15,7 +15,7 @@ Este documento detalla el estado actual, el orden de ataque paso a paso y la gu�
 
 ---
 
-## 🎯 Plan de Ataque y Orden de Ejecución Recomendado
+## Plan de Ataque y Orden de Ejecución Recomendado
 
 ¿Por dónde empezamos y cómo lo afrontamos sin romper nada? Este es el orden natural óptimo:
 
@@ -64,25 +64,25 @@ Este documento detalla el estado actual, el orden de ataque paso a paso y la gu�
 
 ---
 
-## 🧭 Tabla General de Fases y Microservicios
+## Tabla General de Fases y Microservicios
 
 | Orden | Fase | Módulo / Componente | Puerto | Estado | Dificultad | Responsabilidad Clave |
 | :---: | :--- | :--- | :---: | :---: | :---: | :--- |
-| **1** | **Fase 1** | **`tracking-service`** | `7070` | ✅ **Completado** (`v1.0.0`) | Media | Ingesta de fichajes y publicación JMS a ActiveMQ. |
-| **2** | **Fase 2** | **`storer`** | `7071` | ✅ **Completado** (`v2.0.0`) | Media | Persistencia append-only particionada en disco (`events/YYYY/MM/DD`). |
-| **3** | **Fase 3** | **`employee-service`** | `7072` | ✅ **Completado** (`v4.0.0`) | Baja | Gestión y consulta de empleados, contratos y horarios. |
-| **4** | **Fase 4** | **`building-service`** | `7073` | ✅ **Completado** (`v4.0.0`) | Baja | Consulta de sedes físicas y organizaciones. |
-| **5** | **Fase 5** | **`schedule-service`** | `7074` | ✅ **Completado** | Baja | Regímenes horarios (continuo, partido, 24/7). |
-| **6** | **Fase 6** | **`reporting-service`** | `7075` | ✅ **Completado** | **Alta** | **Núcleo analítico**: Cruza eventos + contratos + horarios para balance e incidentes. |
-| **7** | **Fase 7** | **Reestructuración REST & SOLID** | - | ✅ **Completado** | Media | `Output<T>`, validadores, ISP (`*Finder`/`*Lister`), SQLite WAL y unificación de paquetes. |
-| **8** | **Fase 8** | **Cuentas & CRUD Admin**| `7076-7079` | ✅ **Completado** | Media | `auth-service` (`users.db`) y módulos `*-admin` (`employee`, `building`, `schedule`). |
-| **9** | **Fase 9** | **Frontends & UI** | - | ✅ **Completado** | Media | `frontend/index.html`, `frontend/terminal.html` y torno Swing (`TurnstileFrame` / `CardReaderFrame`). |
-| **10**| **Fase 10**| **Docker, Nginx & Consul**| `8080/8500` | ✅ **Completado** | Media | Orquestación `docker-compose.yml`, API Gateway Nginx, Consul y `start.ps1`. |
-| **11**| **Fase 11**| **Auditoría & Cierre** | - | 🟡 **En curso** | Baja | Capturas finales, prueba integral con Docker y tag final de release (`v5.0.0`). |
+| **1** | **Fase 1** | **`tracking-service`** | `7070` | **Completado** (`v1.0.0`) | Media | Ingesta de fichajes y publicación JMS a ActiveMQ. |
+| **2** | **Fase 2** | **`storer`** | `7071` | **Completado** (`v2.0.0`) | Media | Persistencia append-only particionada en disco (`events/YYYY/MM/DD`). |
+| **3** | **Fase 3** | **`employee-service`** | `7072` | **Completado** (`v4.0.0`) | Baja | Gestión y consulta de empleados, contratos y horarios. |
+| **4** | **Fase 4** | **`building-service`** | `7073` | **Completado** (`v4.0.0`) | Baja | Consulta de sedes físicas y organizaciones. |
+| **5** | **Fase 5** | **`schedule-service`** | `7074` | **Completado** | Baja | Regímenes horarios (continuo, partido, 24/7). |
+| **6** | **Fase 6** | **`reporting-service`** | `7075` | **Completado** | **Alta** | **Núcleo analítico**: Cruza eventos + contratos + horarios para balance e incidentes. |
+| **7** | **Fase 7** | **Reestructuración REST & SOLID** | - | **Completado** | Media | `Output<T>`, validadores, ISP (`*Finder`/`*Lister`), SQLite WAL y unificación de paquetes. |
+| **8** | **Fase 8** | **Cuentas & CRUD Admin**| `7076-7079` | **Completado** | Media | `auth-service` (`users.db`) y módulos `*-admin` (`employee`, `building`, `schedule`). |
+| **9** | **Fase 9** | **Frontends & UI** | - | **Completado** | Media | `frontend/index.html`, `frontend/terminal.html` y torno Swing (`TurnstileFrame` / `CardReaderFrame`). |
+| **10**| **Fase 10**| **Docker, Nginx & Consul**| `8080/8500` | **Completado** | Media | Orquestación `docker-compose.yml`, API Gateway Nginx, Consul y `start.ps1`. |
+| **11**| **Fase 11**| **Auditoría & Cierre** | - | **En curso** | Baja | Capturas finales, prueba integral con Docker y tag final de release (`v5.0.0`). |
 
 ---
 
-## 🛠️ Detalle de Tareas: Paso 1 Inmediato (`reporting-service`)
+## Detalle de Tareas: Paso 1 Inmediato (`reporting-service`)
 
 ### ¿Cómo afrontar `reporting-service`?
 1. [x] **Diagrama UML:** Diagrama editable versionado en `docs/diagrams/reporting-service.drawio`.
@@ -100,7 +100,7 @@ Este documento detalla el estado actual, el orden de ataque paso a paso y la gu�
 
 ---
 
-## 🏗️ Alineación con Arquitectura de Sistema CQRS (Feeder $\rightarrow$ Datalake $\rightarrow$ Datamart)
+## Alineación con Arquitectura de Sistema CQRS (Feeder $\rightarrow$ Datalake $\rightarrow$ Datamart)
 
 Para cumplir al 100% con el patrón **CQRS** visto en clase:
 ```text
@@ -112,13 +112,13 @@ Para cumplir al 100% con el patrón **CQRS** visto en clase:
 
 | Componente | Estado Actual | Qué falta para completarlo |
 | :--- | :--- | :--- |
-| **Feeder (`tracking-service`)** | ✅ Implementado | Documentar/etiquetar su rol como *Feeder* (captura eventos y los publica en ActiveMQ). |
-| **Datalake (`storer`)** | ✅ Implementado | Almacén inmutable en disco (`store/YYYY/MM/YYYYMMDD.log`) + lectura histórica `GET /`. |
-| **Proyector & Datamart (`reporting-service`)** | 🔴 Pendiente | Persistir las proyecciones/reportes calculados en un **Datamart** propio (en lugar de recalcular al vuelo en cada petición) y alimentarlo desde los eventos del Datalake/Broker. |
+| **Feeder (`tracking-service`)** | Implementado | Documentar/etiquetar su rol como *Feeder* (captura eventos y los publica en ActiveMQ). |
+| **Datalake (`storer`)** | Implementado | Almacén inmutable en disco (`store/YYYY/MM/YYYYMMDD.log`) + lectura histórica `GET /`. |
+| **Proyector & Datamart (`reporting-service`)** | Pendiente | Persistir las proyecciones/reportes calculados en un **Datamart** propio (en lugar de recalcular al vuelo en cada petición) y alimentarlo desde los eventos del Datalake/Broker. |
 
 ---
 
-## 🛠️ Detalle de Tareas: Paso 2 (Reestructuración REST & Desacoplamiento)
+## Detalle de Tareas: Paso 2 (Reestructuración REST & Desacoplamiento)
 
 Una vez cerrado `reporting-service`, aplicamos de forma incremental en los servicios existentes:
 
@@ -131,7 +131,7 @@ Una vez cerrado `reporting-service`, aplicamos de forma incremental en los servi
 
 ---
 
-## 🛠️ Detalle de Tareas: Paso 3 (Cuentas, Auth & Repositorios)
+## Detalle de Tareas: Paso 3 (Cuentas, Auth & Repositorios)
 
 | Subtarea | Qué hacemos | Cómo afrontarlo |
 | :--- | :--- | :--- |

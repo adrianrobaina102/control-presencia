@@ -1,6 +1,6 @@
 # Arquitectura y Flujos del Sistema — Control de Presencia (ULPGC)
 
-Este documento describe de forma visual e inmediata cómo fluyen las acciones en el sistema distribuido de control de presencia, separando cada ciclo en su propio diagrama de flujo para que sea rápido y fácil de entender por el **Adri del futuro**.
+Este documento describe de forma visual cómo fluyen las acciones en el sistema distribuido de control de presencia, separando cada ciclo en su propio diagrama de flujo.
 
 ---
 
@@ -8,29 +8,27 @@ Este documento describe de forma visual e inmediata cómo fluyen las acciones en
 Muestra cómo una petición HTTP externa entra por Javalin, atraviesa el caso de uso sin acoplamiento y viaja como mensaje ligero hacia la cola de ActiveMQ.
 
 ```text
-[ Cliente Web / Navegador / Torno: POST o GET http://localhost:7070/events?employeeId=emp-01&placeId=Oficina&type=In ]
+[ Cliente Web / Navegador / Torno: POST o GET http://localhost:7070/events?event=2026-11-02T15:00:00Z;emp-01;Oficina;In ]
        │
        ▼ (Petición HTTP entrante)
 [ Javalin Router (tracking-service/Main: puerto 7070) ]
        │
-       ▼ (Enrutamiento dinámico con inyección del Context)
-[ RegisterTrackingEndPoint.execute() ]
+       ▼
+[ RegisterPresenceEndPoint.execute() ]
        │
-       ├──> Extrae queryParam("employeeId") ──> "emp-01"
-       ├──> Extrae queryParam("placeId")    ──> "Oficina"
-       ├──> Extrae queryParam("type")       ──> "In"
+       ├──> Extrae queryParam("event") ──> "2026-11-02T15:00:00Z;emp-01;Oficina;In"
        │
-       ▼ (Instancia modelos ligeros del dominio)
-[ Employee("emp-01"), Place("Oficina"), TrackingEvent(emp, place, type) ]
+       ▼ (Parsea el evento con CsvTrackingEventParser)
+[ TrackingEvent(ts, employeeId, placeName, type) ]
        │
        ▼ (Llamada al caso de uso puro)
-[ RegisterTrackingEventOperation.execute(event) ]
+[ RegisterPresenceOperation.execute() ]
        │
        ▼ (Delega en el puerto de salida)
-[ EventStore.tracking-service(event) ] (Interfaz del Core)
+[ EventPublisher.publish(event) ] (Interfaz del Core)
        │
        ▼ (Implementación concreta del adaptador)
-[ ActiveMQEventStore.tracking-service(event) ]
+[ ActiveMQEventPublisher.publish(event) ]
        │
        ├──> serializa(event) ───────────────> "2026-11-02T15:00:00Z;emp-01;Oficina;In"
        │
@@ -41,7 +39,7 @@ Muestra cómo una petición HTTP externa entra por Javalin, atraviesa el caso de
 [ Cola ActiveMQ: "fichajes.queue" ] ────────> Mensaje esperando en el broker
        │
        ▼
-[ context.status(201).result("Tracking event tracking-serviceed") ] ──> Respuesta HTTP 201 al cliente
+[ context.status(201).result("Event registered") ] ──> Respuesta HTTP 201 al cliente
 ```
 
 ---
@@ -62,8 +60,8 @@ Muestra el procesamiento de la cola de ActiveMQ hacia el sistema de archivos cro
        ▼
 [ StoreEventOperation.execute(eventText) ] (Core de storer)
        │
-       ▼ (Delega en el puerto EventRepository)
-[ FileEventRepository.save(eventText) ]
+       ▼ (Delega en el puerto EventWriter)
+[ FileEventWriter.write(eventText) ]
        │
        ├──> Extrae timestamp del String: "2026-11-02T15:00:00Z"
        ├──> Calcula carpetas: store / YYYY / MM
@@ -94,7 +92,7 @@ Muestra cómo el usuario o supervisor consulta en su navegador todos los eventos
 [ GetEventsOperation.execute() ] (Core / architecture.operations)
        │
        ▼ (Delega en el puerto EventReader)
-[ FileEventReader.read() ] (infrastructure.adapters)
+[ FileEventReader.read() ] (infrastructure.adapters.out)
        │
        ├──> Files.walk(storeRoot) ─────────> Recorre todas las carpetas del Data Lake
        ├──> Filtra ficheros *.log ─────────> Lee cada línea cronológicamente
@@ -119,18 +117,16 @@ Para ubicar cualquier archivo en 2 segundos según la **Arquitectura Hexagonal**
 ```text
 backend/tracking-service/src/main/java/software/ulpgc/controlpresencia/
 │
-├── application/                         <-- EL CORE (Cero librerías externas ni frameworks web)
-│   ├── model/                           <-- Entidades inmutables: Employee, Contact, Place, TrackingEvent, TrackingType
-│   ├── ports/                           <-- Contratos de interfaz: EventStore
-│   └── operations/                        <-- Casos de uso: Operation<I, O>, RegisterTrackingEventOperation
+├── architecture/                        <-- EL CORE (Cero librerías externas ni frameworks web)
+│   ├── model/                           <-- Entidades inmutables: TrackingEvent, TrackingType, Configuration
+│   ├── ports/                           <-- Contratos in/, processing/, out/ (DeviceReader, EventPublisher, etc.)
+│   └── operations/                      <-- Operaciones: Operation<I, O>, RegisterPresenceOperation
 │
-├── infrastructure/                      <-- INFRAESTRUCTURA (Conexiones reales y web)
+├── infrastructure/                      <-- INFRAESTRUCTURA (Conexiones reales, Swing y web)
 │   └── adapters/
-│       ├── ActiveMQBrokerConnection.java <-- Gestor de sesión JMS (AutoCloseable)
-│       ├── ActiveMQEventStore.java       <-- Implementación de EventStore con ActiveMQ
-│       └── endpoints/                    <-- Adaptadores Web Javalin:
-│           ├── EndPoint.java             <-- Interfaz base de endpoints
-│           └── RegisterTrackingEndPoint.java <-- Traduce HTTP a llamadas de dominio
+│       ├── in/                          <-- SwingDeviceReader, TurnstileFrame, CardReaderFrame, WebService, endpoints/
+│       ├── processing/                  <-- CsvTrackingEventParser, CsvTrackingEventSerializer
+│       └── out/                         <-- ActiveMQBrokerConnection, ActiveMQEventPublisher
 │
 ├── factories/                           <-- Generador simulado: TrackingEventFactory (DataFaker)
 └── Main.java                            <-- COMPOSITION ROOT (Puerto 7070, ensambla con Pure DI y arranca)
@@ -172,8 +168,8 @@ A partir del diseño en clase y los esquemas en pizarra, el sistema evoluciona h
 *Esquema 2: Red Mesh con Gateway y formato del fichero de configuración (broker-url, token, employee-service-url, building-service-url).*
 
 ### 5.2. Mapa General de la Red de Servicios
-``text
-                       [ Fichero configuration.json / .yaml ]
+```text
+                       [ Fichero configuration.json ]
                        (broker-url, broker-token, employee-url, building-url)
                                         │
                                         ▼
@@ -186,8 +182,8 @@ A partir del diseño en clase y los esquemas en pizarra, el sistema evoluciona h
         ▲                               │                               ▲
         │ (HTTP: gestiona)              ▼ (JMS: consume cola)           │ (HTTP: gestiona)
 [ employee-admin ]                 [ storer ]                   [ building-admin ]
-(Employee Console)              (Guarda en events.dat)
-``
+(Employee Console)              (Guarda en store/)
+```
 
 ### 5.3. Módulos del Sistema
 1. **`tracking-service`**: Servicio de captura de eventos de presencia desde dispositivos (físicos o simulados). Lee configuración externa (configuration.json), valida si procede contra servicios satélite y publica eventos en el Broker.
