@@ -30,8 +30,8 @@ jobs:
           java-version: '27'
           cache: maven
 
-      - name: Tests unitarios e integración
-        run: mvn -B clean test
+      - name: Tests unitarios e integración y cobertura JaCoCo
+        run: mvn -B clean test -Pcoverage
 
       - name: Análisis SonarQube
         env:
