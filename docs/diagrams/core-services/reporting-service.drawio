@@ -350,17 +350,50 @@
         <mxCell id="m-hist-reader-1" parent="port-historical-reader" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ readAll(): List&amp;lt;TrackingInfo&amp;gt;" vertex="1">
           <mxGeometry height="26" width="290" y="36" as="geometry" />
         </mxCell>
-        <mxCell id="adapter-sqlite-datamart" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="SqliteDatamartEventStore" vertex="1">
-          <mxGeometry height="80" width="390" x="2790" y="370" as="geometry" />
+        <mxCell id="adapter-sqlite-datamart" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="SqlDatamartEventStore" vertex="1">
+          <mxGeometry height="125" width="390" x="2790" y="340" as="geometry" />
         </mxCell>
-        <mxCell id="m-sqlite-dm-1" parent="adapter-sqlite-datamart" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ save(event: TrackingInfo): void&#xa;+ getEvents(employeeId: String, date: LocalDate): CompletableFuture&amp;lt;List&amp;lt;TrackingInfo&amp;gt;&amp;gt;" vertex="1">
-          <mxGeometry height="54" width="390" y="26" as="geometry" />
+        <mxCell id="a-sqlite-dm-1" parent="adapter-sqlite-datamart" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- connection: Connection&#xa;- dialect: SqlDialect" vertex="1">
+          <mxGeometry height="36" width="390" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="m-sqlite-dm-1" parent="adapter-sqlite-datamart" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ save(event: TrackingInfo): void&#xa;+ isEmpty(): boolean&#xa;+ getEvents(employeeId: String, date: LocalDate): CompletableFuture&amp;lt;List&amp;lt;TrackingInfo&amp;gt;&amp;gt;" vertex="1">
+          <mxGeometry height="63" width="390" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="port-sql-dialect" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="&amp;lt;&amp;lt;Interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;SqlDialect&lt;/b&gt;" vertex="1">
+          <mxGeometry height="110" width="240" x="3230" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="m-sql-dialect" parent="port-sql-dialect" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ createTable(): String&#xa;+ createIndex(): String&#xa;+ insert(): String&#xa;+ isEmpty(): String&#xa;+ selectByEmployeeAndDate(): String" vertex="1">
+          <mxGeometry height="74" width="240" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="adapter-sqlite-dialect" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="SqliteDialect" vertex="1">
+          <mxGeometry height="52" width="240" x="3230" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="m-sqlite-dialect" parent="adapter-sqlite-dialect" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ createTable() / insert() / select...()" vertex="1">
+          <mxGeometry height="26" width="240" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="adapter-datamart-mapper" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="DatamartSqlMapper" vertex="1">
+          <mxGeometry height="66" width="240" x="3230" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="m-datamart-mapper" parent="adapter-datamart-mapper" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ readAll(rs: ResultSet): List&amp;lt;TrackingInfo&amp;gt;&#xa;+ read(rs: ResultSet): TrackingInfo" vertex="1">
+          <mxGeometry height="40" width="240" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-sql-uses-dialect" edge="1" parent="1" source="adapter-sqlite-datamart" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;" target="port-sql-dialect" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-dialect-impl" edge="1" parent="1" source="adapter-sqlite-dialect" style="endArrow=block;dashed=1;endFill=0;endSize=12;html=1;rounded=0;" target="port-sql-dialect" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-sql-uses-mapper" edge="1" parent="1" source="adapter-sqlite-datamart" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;" target="adapter-datamart-mapper" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="adapter-amq-receiver-rep" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="ActiveMQEventReceiver" vertex="1">
-          <mxGeometry height="52" width="300" x="2790" y="240" as="geometry" />
+          <mxGeometry height="88" width="300" x="2790" y="230" as="geometry" />
         </mxCell>
-        <mxCell id="m-amq-rcv-rep" parent="adapter-amq-receiver-rep" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ receive(): String (Topic + Durable Sub)" vertex="1">
-          <mxGeometry height="26" width="300" y="26" as="geometry" />
+        <mxCell id="a-amq-rcv-rep" parent="adapter-amq-receiver-rep" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- session: Session&#xa;- consumer: MessageConsumer" vertex="1">
+          <mxGeometry height="36" width="300" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="m-amq-rcv-rep" parent="adapter-amq-receiver-rep" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ receive(): String" vertex="1">
+          <mxGeometry height="26" width="300" y="62" as="geometry" />
         </mxCell>
         <mxCell id="edge-sqlite-impl-writer" edge="1" parent="1" source="adapter-sqlite-datamart" style="endArrow=block;dashed=1;endFill=0;endSize=12;html=1;rounded=0;" target="port-event-writer" value="">
           <mxGeometry relative="1" as="geometry" />
