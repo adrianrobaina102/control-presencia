@@ -28,7 +28,7 @@ El proyecto sigue **Arquitectura Hexagonal (Ports & Adapters)** estricta y princ
    Todo lo que se comunica con el mundo exterior (brokers de mensajería, sistema de ficheros, APIs HTTP, interfaces gráficas Swing, serializadores JSON/CSV). Contiene:
    - **`adapters.in`:** Implementaciones de entrada externa (ej. `SwingDeviceReader` Swing GUI, `RegisterPresenceEndPoint` HTTP Javalin, `JsonConfigurationReader`).
    - **`adapters.processing`:** Implementaciones de parseo o serialización (ej. `CsvTrackingEventParser`, `CsvTrackingEventSerializer`).
-   - **`adapters.out`:** Implementaciones de salida externa (ej. `ActiveMQEventPublisher`, `FileEventWriter`, `FileEventReader`, `ActiveMQEventReceiver`).
+   - **`adapters.out`:** Implementaciones de salida externa (ej. `ActiveMQEventPublisher`, `FileEventWriter`, `FileEventReader`, `ActiveMQBrokerConnection`).
 
 ---
 

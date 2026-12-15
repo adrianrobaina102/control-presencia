@@ -78,7 +78,7 @@ Este documento detalla el estado actual, el orden de ataque paso a paso y la gu�
 | **8** | **Fase 8** | **Cuentas & CRUD Admin**| `7076-7079` | **Completado** | Media | `auth-service` (`users.db`) y módulos `*-admin` (`employee`, `building`, `schedule`). |
 | **9** | **Fase 9** | **Frontends & UI** | - | **Completado** | Media | `frontend/index.html`, `frontend/terminal.html` y torno Swing (`TurnstileFrame` / `CardReaderFrame`). |
 | **10**| **Fase 10**| **Docker, Nginx & Consul**| `8080/8500` | **Completado** | Media | Orquestación `docker-compose.yml`, API Gateway Nginx, Consul y `start.ps1`. |
-| **11**| **Fase 11**| **Auditoría & Cierre** | - | **En curso** | Baja | Capturas finales, prueba integral con Docker y tag final de release (`v5.0.0`). |
+| **11**| **Fase 11**| **Datamart CQRS, QA & Cierre** | - | **En curso** | Media | Datamart SQLite, **SonarQube**, **GitHub Actions**, pruebas de **Aceptación**, estrés con **Locust** (BD llena) y tag `v5.0.0`. |
 
 ---
 
@@ -104,17 +104,16 @@ Este documento detalla el estado actual, el orden de ataque paso a paso y la gu�
 
 Para cumplir al 100% con el patrón **CQRS** visto en clase:
 ```text
-[Feeder (tracking-service)] ──(JMS)──▶ [ActiveMQ] ──▶ [Datalake (storer)]
-                                                              │
-                                                              ▼ (Proyector / Monitor)
-                                                     [Datamart Analítico] ◀── [reporting-service]
+[Feeder (tracking-service)] ──(JMS Topic)──┬──▶ [Datalake (storer)] (store/YYYY/MM/YYYYMMDD.log)
+                                           │
+                                           └──▶ [Proyector (reporting-service)] ──▶ [Datamart SQLite (reporting.db)]
 ```
 
 | Componente | Estado Actual | Qué falta para completarlo |
 | :--- | :--- | :--- |
-| **Feeder (`tracking-service`)** | Implementado | Documentar/etiquetar su rol como *Feeder* (captura eventos y los publica en ActiveMQ). |
-| **Datalake (`storer`)** | Implementado | Almacén inmutable en disco (`store/YYYY/MM/YYYYMMDD.log`) + lectura histórica `GET /`. |
-| **Proyector & Datamart (`reporting-service`)** | Pendiente | Persistir las proyecciones/reportes calculados en un **Datamart** propio (en lugar de recalcular al vuelo en cada petición) y alimentarlo desde los eventos del Datalake/Broker. |
+| **Feeder (`tracking-service`)** | Implementado | Cambiar publicación Queue a **Topic** JMS para que `storer` y el Proyector reciban los eventos en paralelo. |
+| **Datalake (`storer`)** | Implementado | Suscribirse al Topic (almacén inmutable en disco `store/YYYY/MM/YYYYMMDD.log` + lectura histórica `GET /events`). |
+| **Proyector & Datamart (`reporting-service`)** | Pendiente | Añadir consumidor JMS en streaming (mismo patrón sin hilos manuales que `storer`), SQLite **Datamart (`reporting.db`)** y replay batch inicial desde `storer`. |
 
 ---
 
@@ -138,3 +137,16 @@ Una vez cerrado `reporting-service`, aplicamos de forma incremental en los servi
 | **8.1 Desacoplar Cuenta de Empleado** | Crear el modelo `UserAccount` / `Credential` (usuario, rol, hash/token) independiente de `Employee` (datos de fichaje/contrato). | Permite cambiar el sistema de autenticación sin alterar la lógica de presencia. |
 | **8.2 `AuthService` / `RegisterService`** | Casos de uso de login/registro (`LoginOperation`, `RegisterOperation`). | Se definen puertos de entrada y adaptadores HTTP correspondientes. |
 | **8.3 Puertos `Store` / `Repository`** | Ampliar los readers de solo lectura a interfaces `Repository` con métodos `save`, `findById`, `findAll`. | Permite crear y modificar empleados/sedes por API (`POST`, `PUT`, `DELETE`). |
+
+---
+
+## Detalle de Tareas: Fase 11 (Datamart CQRS, SonarQube, Aceptación, Estrés, CI/CD y Cierre)
+
+| Bloque | Tareas Pendientes | Objetivo |
+| :--- | :--- | :--- |
+| **11.1 Datamart CQRS (`reporting-service`)** | - [ ] Publicar eventos de fichaje en **Topic** de ActiveMQ.<br>- [ ] Implementar Proyector en streaming (`receive(timeout)`, sin hilos manuales) + replay batch desde `storer`.<br>- [ ] Persistir vistas de lectura en SQLite `reporting.db` y consultar reportes desde el Datamart. | Cerrar el patrón **Feeder -> Broker -> Datalake / Datamart** sin recalcular en memoria en cada consulta. |
+| **11.2 Calidad Estática con SonarQube** | - [ ] Levantar servicio SonarQube (Docker) o conectar instancia local.<br>- [ ] Ejecutar análisis Maven (`mvn sonar:sonar`) sobre todos los módulos.<br>- [ ] Corregir *bugs*, vulnerabilidades y *code smells* relevantes y documentar resultados en `docs/`. | Verificar cumplimiento de calidad, duplicación (DRY) y mantenibilidad. |
+| **11.3 Pruebas de Aceptación (E2E)** | - [ ] Definir batería automatizada de aceptación (flujos reales: auth -> CRUD catálogos -> fichaje -> Datalake -> Datamart/Reportes).<br>- [ ] Verificar aceptación funcional de los **3 regímenes horarios** (`CONTINUOUS`, `SPLIT`, `ROTATING`) y sus incidencias (`LATE_ARRIVAL`, `EARLY_EXIT`, `UNJUSTIFIED_ABSENCE`, `OVERTIME`). | Garantizar que el sistema completo cumple cada requisito funcional de la rúbrica de extremo a extremo. |
+| **11.4 Carga y Estrés con BD Llena (Locust)** | - [ ] Crear script de *seeding* masivo para poblar SQLite (`employees.db`, `buildings.db`, `schedules.db`, `reporting.db`) y el Datalake (`store/`) con gran volumen de histórico.<br>- [ ] Crear `locustfile.py` simulando fichajes concurrentes, consultas de catálogos y reportes.<br>- [ ] Ejecutar escenarios de **carga** y **estrés** (con BD llena) contra Nginx (`:8080`), midiendo RPS, latencia p95, errores/locks SQLite y documentando evidencias. | Validar estabilidad, ausencia de bloqueos SQLite WAL y tiempos de respuesta con volumen real de datos. |
+| **11.5 CI/CD con GitHub Actions** | - [ ] Crear workflow `.github/workflows/ci.yml` ejecutado en `push` y `pull_request` (`develop`, `master`).<br>- [ ] Compilar todos los módulos Maven y ejecutar `mvn test` automáticamente.<br>- [ ] Integrar paso opcional de escaneo **SonarQube** / publicación de artefactos o reportes de tests. | Automatizar la verificación continua de compilación y tests en cada cambio del repositorio. |
+| **11.6 Cierre GitFlow y Entrega** | - [ ] Actualizar diagramas `.drawio` afectados (CQRS / Datamart).<br>- [ ] Merge final de `develop` a `master` y creación del tag `v5.0.0`. | Entrega final lista y verificada. |

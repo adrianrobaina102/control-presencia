@@ -230,7 +230,7 @@
         <mxCell id="a-http-ev-gson" parent="J2jz5a18MDsQnHRqPScm-38" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- gson: Gson" vertex="1">
           <mxGeometry height="26" width="390" y="26" as="geometry" />
         </mxCell>
-        <mxCell id="m-http-ev-1" parent="J2jz5a18MDsQnHRqPScm-38" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ getEvents(employeeId: String, date: LocalDate): CompletableFuture&amp;lt;List&amp;lt;TrackingInfo&amp;gt;&amp;gt;" vertex="1">
+        <mxCell id="m-http-ev-1" parent="J2jz5a18MDsQnHRqPScm-38" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ getEvents(employeeId: String, date: LocalDate): CompletableFuture&amp;lt;List&amp;lt;TrackingInfo&amp;gt;&amp;gt;&#xa;+ readAll(): List&amp;lt;TrackingInfo&amp;gt;" vertex="1">
           <mxGeometry height="24" width="390" y="26" as="geometry" />
         </mxCell>
         <mxCell id="J2jz5a18MDsQnHRqPScm-40" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=none;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="HttpEmployeeReader" vertex="1">
@@ -312,6 +312,76 @@
             <mxPoint x="2790" y="812" as="sourcePoint" />
             <mxPoint x="2180" y="779" as="targetPoint" />
           </mxGeometry>
+        </mxCell>
+        <!-- Datamart CQRS & Proyector JMS -->
+        <mxCell id="port-event-writer" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="&amp;lt;&amp;lt;Interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;EventWriter&lt;/b&gt;" vertex="1">
+          <mxGeometry height="80" width="290" x="2350" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="m-event-writer-1" parent="port-event-writer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ save(event: TrackingInfo): void&#xa;+ isEmpty(): boolean" vertex="1">
+          <mxGeometry height="44" width="290" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="port-event-receiver" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="&amp;lt;&amp;lt;Interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;EventReceiver&lt;/b&gt;" vertex="1">
+          <mxGeometry height="62" width="240" x="2350" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="m-event-receiver-1" parent="port-event-receiver" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ receive(): String" vertex="1">
+          <mxGeometry height="26" width="240" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="op-project-event" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="SaveTrackingEventOperation" vertex="1">
+          <mxGeometry height="72" width="250" x="1930" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="a-op-project-1" parent="op-project-event" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- writer: EventWriter" vertex="1">
+          <mxGeometry height="22" width="250" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="m-op-project-1" parent="op-project-event" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(input: String): Void" vertex="1">
+          <mxGeometry height="24" width="250" y="48" as="geometry" />
+        </mxCell>
+        <mxCell id="op-sync-datamart" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="SyncDatamartOperation" vertex="1">
+          <mxGeometry height="90" width="250" x="1930" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="a-op-sync-1" parent="op-sync-datamart" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- source: HistoricalEventReader&#xa;- writer: EventWriter" vertex="1">
+          <mxGeometry height="40" width="250" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="m-op-sync-1" parent="op-sync-datamart" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(input: Void): Void" vertex="1">
+          <mxGeometry height="24" width="250" y="66" as="geometry" />
+        </mxCell>
+        <mxCell id="port-historical-reader" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="&amp;lt;&amp;lt;Interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;HistoricalEventReader&lt;/b&gt;" vertex="1">
+          <mxGeometry height="62" width="290" x="2350" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="m-hist-reader-1" parent="port-historical-reader" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ readAll(): List&amp;lt;TrackingInfo&amp;gt;" vertex="1">
+          <mxGeometry height="26" width="290" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="adapter-sqlite-datamart" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="SqliteDatamartEventStore" vertex="1">
+          <mxGeometry height="80" width="390" x="2790" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="m-sqlite-dm-1" parent="adapter-sqlite-datamart" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ save(event: TrackingInfo): void&#xa;+ getEvents(employeeId: String, date: LocalDate): CompletableFuture&amp;lt;List&amp;lt;TrackingInfo&amp;gt;&amp;gt;" vertex="1">
+          <mxGeometry height="54" width="390" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="adapter-amq-receiver-rep" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="ActiveMQEventReceiver" vertex="1">
+          <mxGeometry height="52" width="300" x="2790" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="m-amq-rcv-rep" parent="adapter-amq-receiver-rep" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ receive(): String (Topic + Durable Sub)" vertex="1">
+          <mxGeometry height="26" width="300" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-sqlite-impl-writer" edge="1" parent="1" source="adapter-sqlite-datamart" style="endArrow=block;dashed=1;endFill=0;endSize=12;html=1;rounded=0;" target="port-event-writer" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-sqlite-impl-reader" edge="1" parent="1" source="adapter-sqlite-datamart" style="endArrow=block;dashed=1;endFill=0;endSize=12;html=1;rounded=0;" target="J2jz5a18MDsQnHRqPScm-13" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-amq-impl-rcv" edge="1" parent="1" source="adapter-amq-receiver-rep" style="endArrow=block;dashed=1;endFill=0;endSize=12;html=1;rounded=0;" target="port-event-receiver" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-prj-writer" edge="1" parent="1" source="op-project-event" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;" target="port-event-writer" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-sync-writer" edge="1" parent="1" source="op-sync-datamart" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;" target="port-event-writer" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-sync-http" edge="1" parent="1" source="op-sync-datamart" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;" target="port-historical-reader" value="Replay">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-http-impl-hist" edge="1" parent="1" source="J2jz5a18MDsQnHRqPScm-38" style="endArrow=block;dashed=1;endFill=0;endSize=12;html=1;rounded=0;" target="port-historical-reader" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
