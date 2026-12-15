@@ -27,11 +27,11 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '27'
+          java-version: '25'
           cache: maven
 
       - name: Tests unitarios e integración y cobertura JaCoCo
-        run: mvn -B clean test -Pcoverage
+        run: mvn -B clean test -Pcoverage -Dmaven.compiler.source=25 -Dmaven.compiler.target=25
 
       - name: Análisis SonarQube
         env:
