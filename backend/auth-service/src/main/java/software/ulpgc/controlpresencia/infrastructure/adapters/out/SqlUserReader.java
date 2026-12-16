@@ -22,7 +22,7 @@ public class SqlUserReader implements UserReader {
     }
 
     @Override
-    public Optional<User> findById(String id) {
+    public synchronized Optional<User> findById(String id) {
         try {
             loadByIdStatement.setString(1, id);
             try (ResultSet rs = loadByIdStatement.executeQuery()) {
@@ -34,7 +34,7 @@ public class SqlUserReader implements UserReader {
     }
 
     @Override
-    public List<User> findAll() {
+    public synchronized List<User> findAll() {
         try (ResultSet rs = statement.executeQuery(dialect.getAll())) {
             return UserSqlMapper.readAll(rs);
         } catch (SQLException e) {

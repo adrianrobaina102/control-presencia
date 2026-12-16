@@ -22,7 +22,7 @@ public class SqlScheduleReader implements ScheduleReader {
     }
 
     @Override
-    public Optional<Schedule> get(String id) {
+    public synchronized Optional<Schedule> get(String id) {
         try {
             loadByIdStatement.setString(1, id);
             try (ResultSet rs = loadByIdStatement.executeQuery()) {
@@ -34,7 +34,7 @@ public class SqlScheduleReader implements ScheduleReader {
     }
 
     @Override
-    public List<Schedule> getAll() {
+    public synchronized List<Schedule> getAll() {
         try (ResultSet rs = statement.executeQuery(dialect.getAll())) {
             return ScheduleSqlMapper.readAll(rs);
         } catch (SQLException e) {

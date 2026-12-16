@@ -22,7 +22,7 @@ public class SqlEmployeeReader implements EmployeeReader {
     }
 
     @Override
-    public Optional<Employee> get(String id) {
+    public synchronized Optional<Employee> get(String id) {
         try {
             loadByIdStatement.setString(1, id);
             try (ResultSet rs = loadByIdStatement.executeQuery()) {
@@ -34,7 +34,7 @@ public class SqlEmployeeReader implements EmployeeReader {
     }
 
     @Override
-    public List<Employee> getAll() {
+    public synchronized List<Employee> getAll() {
         try (ResultSet rs = statement.executeQuery(dialect.getAll())) {
             return EmployeeSqlMapper.readAll(rs);
         } catch (SQLException e) {

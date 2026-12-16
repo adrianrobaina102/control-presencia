@@ -22,7 +22,7 @@ public class SqliteBuildingReader implements BuildingReader {
     }
 
     @Override
-    public List<Building> getAll() {
+    public synchronized List<Building> getAll() {
         try (ResultSet rs = statement.executeQuery(dialect.getAll())) {
             return BuildingSqlMapper.readAll(rs);
         } catch (SQLException e) {
@@ -31,7 +31,7 @@ public class SqliteBuildingReader implements BuildingReader {
     }
 
     @Override
-    public Optional<Building> get(String id) {
+    public synchronized Optional<Building> get(String id) {
         try {
             loadByIdStatement.setString(1, id);
             try (ResultSet rs = loadByIdStatement.executeQuery()) {
