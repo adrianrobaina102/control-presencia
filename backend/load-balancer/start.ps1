@@ -3,6 +3,16 @@ $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 Set-Location $root
 
+Write-Host "Levantando infraestructura Docker (ActiveMQ, Consul, Nginx)..." -ForegroundColor Cyan
+docker compose -f (Join-Path $PSScriptRoot "compose.yaml") up -d
+
+Write-Host "Esperando a que ActiveMQ (61616) este listo..." -ForegroundColor Cyan
+for ($i = 0; $i -lt 30; $i++) {
+    $tcp = Test-NetConnection -ComputerName "localhost" -Port 61616 -InformationLevel Quiet -WarningAction SilentlyContinue
+    if ($tcp) { break }
+    Start-Sleep -Seconds 1
+}
+
 if (Test-Path "C:\Users\adri0\.jdks\openjdk-27") {
     $env:JAVA_HOME = "C:\Users\adri0\.jdks\openjdk-27"
 }
