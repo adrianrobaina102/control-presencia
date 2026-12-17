@@ -11,6 +11,7 @@ import software.ulpgc.controlpresencia.infrastructure.adapters.out.*;
 import software.ulpgc.controlpresencia.infrastructure.adapters.in.GetEventsEndPoint;
 
 import java.io.File;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class Main {
     public static void main(String[] args) throws Exception {
@@ -34,18 +35,22 @@ public class Main {
             app.get("/events", context -> new GetEventsEndPoint(getEventsOperation, context).execute());
         }).start();
 
+        AtomicBoolean running = new AtomicBoolean(true);
+
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            running.set(false);
             try {
                 connection.close();
             } catch (Exception ignored) {}
         }));
 
-        System.out.println("Storer encendido. Escuchando nuevos fichajes de la cola...");
-        String message;
-        while ((message = receiver.receive()) != null) {
-            System.out.println("Message received from queue: " + message);
-            storeOperation.execute(message);
+        System.out.println("Storer encendido. Escuchando nuevos fichajes del topic...");
+        while (running.get()) {
+            String message = receiver.receive();
+            if (message != null) {
+                System.out.println("Message received from topic: " + message);
+                storeOperation.execute(message);
+            }
         }
-        System.out.println("Cola vacia. Servidor HTTP activo en puerto " + port + ".");
     }
 }
