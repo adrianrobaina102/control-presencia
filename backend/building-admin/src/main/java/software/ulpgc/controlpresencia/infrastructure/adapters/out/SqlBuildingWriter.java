@@ -13,7 +13,6 @@ public class SqlBuildingWriter implements BuildingWriter {
     private final Connection connection;
     private final SqlBuildingWriter.SqlDialect dialect;
     private final Statement statement;
-    private final PreparedStatement addBuildingStatement;
 
     public SqlBuildingWriter(Connection connection, SqlBuildingWriter.SqlDialect dialect, Statement statement) throws SQLException {
         this.connection = connection;
@@ -28,30 +27,25 @@ public class SqlBuildingWriter implements BuildingWriter {
             this.statement.execute(dialect.createTableBuildings());
             this.connection.commit();
         }
-        this.addBuildingStatement = this.connection.prepareStatement(dialect.addBuilding());
     }
 
     @Override
-    public void write(List<Building> buildings) {
-        try {
+    public synchronized void write(List<Building> buildings) {
+        try (PreparedStatement ps = connection.prepareStatement(dialect.addBuilding())) {
             statement.executeUpdate(dialect.clearBuildings());
-            for (Building building : buildings)
-                save(building);
+            for (Building building : buildings) {
+                BuildingSqlMapper.bind(ps, building);
+                ps.executeUpdate();
+            }
             connection.commit();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
 
-    private void save(Building building) throws SQLException {
-        BuildingSqlMapper.bind(addBuildingStatement, building);
-        addBuildingStatement.executeUpdate();
-    }
-
     @Override
     public void close() throws Exception {
         try {
-            addBuildingStatement.close();
             statement.close();
             connection.close();
         } catch (SQLException e) {

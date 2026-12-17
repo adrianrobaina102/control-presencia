@@ -9,27 +9,26 @@ import java.util.List;
 public class SqlScheduleWriter implements ScheduleWriter {
     private final Connection connection;
     private final SqlDialect dialect;
-    private final Statement statement;
-    private final PreparedStatement addSchedule;
 
     public SqlScheduleWriter(Connection connection, SqlDialect dialect) throws SQLException {
         this.connection = connection;
         this.dialect = dialect;
-        this.statement = connection.createStatement();
-        this.statement.execute("PRAGMA busy_timeout=5000");
-        this.statement.execute("PRAGMA journal_mode=WAL");
-        this.statement.execute(dialect.createTableSchedule());
+        try (Statement st = connection.createStatement()) {
+            st.execute("PRAGMA busy_timeout=5000");
+            st.execute("PRAGMA journal_mode=WAL");
+            st.execute(dialect.createTableSchedule());
+        }
         this.connection.setAutoCommit(false);
-        this.addSchedule = connection.prepareStatement(dialect.addSchedule());
     }
 
     @Override
-    public void write(List<Schedule> schedules) {
-        try {
-            statement.execute(dialect.clearSchedule());
+    public synchronized void write(List<Schedule> schedules) {
+        try (Statement st = connection.createStatement();
+             PreparedStatement ps = connection.prepareStatement(dialect.addSchedule())) {
+            st.execute(dialect.clearSchedule());
             for (Schedule schedule : schedules) {
-                ScheduleSqlMapper.bind(addSchedule, schedule);
-                addSchedule.executeUpdate();
+                ScheduleSqlMapper.bind(ps, schedule);
+                ps.executeUpdate();
             }
             connection.commit();
         } catch (SQLException e) {
@@ -44,8 +43,6 @@ public class SqlScheduleWriter implements ScheduleWriter {
 
     @Override
     public void close() throws Exception {
-        addSchedule.close();
-        statement.close();
         connection.close();
     }
 

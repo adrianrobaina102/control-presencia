@@ -9,27 +9,26 @@ import java.util.List;
 public class SqlUserWriter implements UserWriter {
     private final Connection connection;
     private final SqlDialect dialect;
-    private final Statement statement;
-    private final PreparedStatement addUser;
 
     public SqlUserWriter(Connection connection, SqlDialect dialect) throws SQLException {
         this.connection = connection;
         this.dialect = dialect;
-        this.statement = connection.createStatement();
-        this.statement.execute("PRAGMA busy_timeout=5000");
-        this.statement.execute("PRAGMA journal_mode=WAL");
-        this.statement.execute(dialect.createTableUsers());
+        try (Statement st = connection.createStatement()) {
+            st.execute("PRAGMA busy_timeout=5000");
+            st.execute("PRAGMA journal_mode=WAL");
+            st.execute(dialect.createTableUsers());
+        }
         this.connection.setAutoCommit(false);
-        this.addUser = connection.prepareStatement(dialect.addUser());
     }
 
     @Override
-    public void write(List<User> users) {
-        try {
-            statement.execute(dialect.clearUsers());
+    public synchronized void write(List<User> users) {
+        try (Statement st = connection.createStatement();
+             PreparedStatement ps = connection.prepareStatement(dialect.addUser())) {
+            st.execute(dialect.clearUsers());
             for (User user : users) {
-                UserSqlMapper.bind(addUser, user);
-                addUser.executeUpdate();
+                UserSqlMapper.bind(ps, user);
+                ps.executeUpdate();
             }
             connection.commit();
         } catch (SQLException e) {
@@ -44,8 +43,6 @@ public class SqlUserWriter implements UserWriter {
 
     @Override
     public void close() throws Exception {
-        addUser.close();
-        statement.close();
         connection.close();
     }
 

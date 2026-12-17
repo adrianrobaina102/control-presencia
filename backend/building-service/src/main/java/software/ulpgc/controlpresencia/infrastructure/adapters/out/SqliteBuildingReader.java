@@ -10,20 +10,19 @@ import java.util.Optional;
 public class SqliteBuildingReader implements BuildingReader {
     private final Connection connection;
     private final SqlDialect dialect;
-    private final Statement statement;
-    private final PreparedStatement loadByIdStatement;
 
     public SqliteBuildingReader(Connection connection, SqlDialect dialect) throws SQLException {
         this.connection = connection;
         this.dialect = dialect;
-        this.statement = connection.createStatement();
-        this.statement.execute("PRAGMA busy_timeout=5000");
-        this.loadByIdStatement = connection.prepareStatement(dialect.getById());
+        try (Statement st = connection.createStatement()) {
+            st.execute("PRAGMA busy_timeout=5000");
+        }
     }
 
     @Override
     public synchronized List<Building> getAll() {
-        try (ResultSet rs = statement.executeQuery(dialect.getAll())) {
+        try (Statement st = connection.createStatement();
+             ResultSet rs = st.executeQuery(dialect.getAll())) {
             return BuildingSqlMapper.readAll(rs);
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -32,9 +31,9 @@ public class SqliteBuildingReader implements BuildingReader {
 
     @Override
     public synchronized Optional<Building> get(String id) {
-        try {
-            loadByIdStatement.setString(1, id);
-            try (ResultSet rs = loadByIdStatement.executeQuery()) {
+        try (PreparedStatement ps = connection.prepareStatement(dialect.getById())) {
+            ps.setString(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? Optional.of(BuildingSqlMapper.read(rs)) : Optional.empty();
             }
         } catch (SQLException e) {
@@ -44,8 +43,6 @@ public class SqliteBuildingReader implements BuildingReader {
 
     @Override
     public void close() throws Exception {
-        loadByIdStatement.close();
-        statement.close();
         connection.close();
     }
 

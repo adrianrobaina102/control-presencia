@@ -10,22 +10,20 @@ import java.util.Optional;
 public class SqlEmployeeReader implements EmployeeReader {
     private final Connection connection;
     private final SqlDialect dialect;
-    private final Statement statement;
-    private final PreparedStatement loadByIdStatement;
 
     public SqlEmployeeReader(Connection connection, SqlDialect dialect) throws SQLException {
         this.connection = connection;
         this.dialect = dialect;
-        this.statement = connection.createStatement();
-        this.statement.execute("PRAGMA busy_timeout=5000");
-        this.loadByIdStatement = connection.prepareStatement(dialect.getById());
+        try (Statement st = connection.createStatement()) {
+            st.execute("PRAGMA busy_timeout=5000");
+        }
     }
 
     @Override
     public synchronized Optional<Employee> get(String id) {
-        try {
-            loadByIdStatement.setString(1, id);
-            try (ResultSet rs = loadByIdStatement.executeQuery()) {
+        try (PreparedStatement ps = connection.prepareStatement(dialect.getById())) {
+            ps.setString(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? Optional.of(EmployeeSqlMapper.read(rs)) : Optional.empty();
             }
         } catch (SQLException e) {
@@ -35,7 +33,8 @@ public class SqlEmployeeReader implements EmployeeReader {
 
     @Override
     public synchronized List<Employee> getAll() {
-        try (ResultSet rs = statement.executeQuery(dialect.getAll())) {
+        try (Statement st = connection.createStatement();
+             ResultSet rs = st.executeQuery(dialect.getAll())) {
             return EmployeeSqlMapper.readAll(rs);
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -44,8 +43,6 @@ public class SqlEmployeeReader implements EmployeeReader {
 
     @Override
     public void close() throws Exception {
-        loadByIdStatement.close();
-        statement.close();
         connection.close();
     }
 

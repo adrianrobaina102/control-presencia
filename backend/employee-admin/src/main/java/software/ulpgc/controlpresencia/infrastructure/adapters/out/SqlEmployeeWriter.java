@@ -9,28 +9,26 @@ import java.util.List;
 public class SqlEmployeeWriter implements EmployeeWriter {
     private final Connection connection;
     private final SqlEmployeeWriter.SqlDialect dialect;
-    private final Statement statement;
-    private final PreparedStatement addEmployee;
-    private final PreparedStatement addContract;
 
     public SqlEmployeeWriter(Connection connection, SqlEmployeeWriter.SqlDialect dialect) throws SQLException {
         this.connection = connection;
         this.dialect = dialect;
-        this.statement = connection.createStatement();
-        this.statement.execute("PRAGMA busy_timeout=5000");
-        this.statement.execute("PRAGMA journal_mode=WAL");
-        executeStatements(dialect.createTableEmployee());
+        try (Statement st = connection.createStatement()) {
+            st.execute("PRAGMA busy_timeout=5000");
+            st.execute("PRAGMA journal_mode=WAL");
+            executeStatements(st, dialect.createTableEmployee());
+        }
         this.connection.setAutoCommit(false);
-        this.addEmployee = connection.prepareStatement(dialect.addEmployee());
-        this.addContract = connection.prepareStatement(dialect.addContract());
     }
 
     @Override
-    public void write(List<Employee> employees) {
-        try {
-            executeStatements(dialect.clearEmployees());
+    public synchronized void write(List<Employee> employees) {
+        try (Statement st = connection.createStatement();
+             PreparedStatement addEmp = connection.prepareStatement(dialect.addEmployee());
+             PreparedStatement addCtr = connection.prepareStatement(dialect.addContract())) {
+            executeStatements(st, dialect.clearEmployees());
             for (Employee employee : employees) {
-                save(employee);
+                save(employee, addEmp, addCtr);
             }
             connection.commit();
         } catch (SQLException e) {
@@ -39,19 +37,19 @@ public class SqlEmployeeWriter implements EmployeeWriter {
         }
     }
 
-    private void executeStatements(String sqlBatch) throws SQLException {
+    private void executeStatements(Statement st, String sqlBatch) throws SQLException {
         for (String sql : sqlBatch.split(";")) {
-            if (!sql.isBlank()) this.statement.execute(sql);
+            if (!sql.isBlank()) st.execute(sql);
         }
     }
 
-    private void save(Employee employee) throws SQLException {
+    private void save(Employee employee, PreparedStatement addEmp, PreparedStatement addCtr) throws SQLException {
         if (employee.contract() != null) {
-            EmployeeSqlMapper.bindContract(addContract, employee.contract());
-            addContract.executeUpdate();
+            EmployeeSqlMapper.bindContract(addCtr, employee.contract());
+            addCtr.executeUpdate();
         }
-        EmployeeSqlMapper.bindEmployee(addEmployee, employee);
-        addEmployee.executeUpdate();
+        EmployeeSqlMapper.bindEmployee(addEmp, employee);
+        addEmp.executeUpdate();
     }
 
     private void rollback() {
@@ -64,14 +62,7 @@ public class SqlEmployeeWriter implements EmployeeWriter {
 
     @Override
     public void close() throws Exception {
-        try {
-            addContract.close();
-            addEmployee.close();
-            statement.close();
-            connection.close();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        connection.close();
     }
 
     public interface SqlDialect {
