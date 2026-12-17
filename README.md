@@ -190,6 +190,11 @@ El sistema completo (Nginx + Consul + ActiveMQ + 10 microservicios con SQLite WA
 
 Consulta el informe completo y los pasos de reproducción en [`docs/load-testing.md`](docs/load-testing.md).
 
+### Pruebas de Aceptación (E2E) y Calidad Estática (SonarQube / JaCoCo)
+
+- **Aceptación End-to-End ([`acceptance-tests/AcceptanceTests.java`](acceptance-tests/AcceptanceTests.java)):** 5/5 escenarios verificados contra Nginx (`:8080`) cubriendo autenticación, CRUD de catálogos, flujo CQRS completo (Tracking -> ActiveMQ Topic -> Storer + Datamart), los 3 regímenes horarios y reporte mensual.
+- **Calidad Estática ([`docs/quality-report.md`](docs/quality-report.md)):** análisis automatizado con SonarCloud/SonarQube y JaCoCo en GitHub Actions (`.github/workflows/ci-and-release.yml`) alcanzando **0 bugs, 0 vulnerabilidades y 0 code smells (A/A/A)**.
+
 ---
 
 ## 8.  Principios de Diseño para la Defensa (IS2)
