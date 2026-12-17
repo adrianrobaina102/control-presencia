@@ -178,8 +178,17 @@ El proyecto cuenta con una batería completa de pruebas automatizadas con JUnit 
 - **`employee-service` / `employee-admin`:** `GetEmployeeOperationTest`, `ListEmployeesOperationTest`, `SqlEmployeeReaderTest`, `Create/Update/DeleteEmployeeOperationTest`, `SqlEmployeeWriterTest`.
 - **`building-service` / `building-admin`:** `GetBuildingOperationTest`, `ListBuildingsOperationTest`, `JsonBuildingReaderTest`, `Create/Update/DeleteBuildingOperationTest`, `SqliteBuildingWriterTest`.
 - **`schedule-service` / `schedule-admin`:** `GetScheduleOperationTest`, `ListSchedulesOperationTest`, `SqlScheduleReaderTest`, `Create/Update/DeleteScheduleOperationTest`, `SqlScheduleWriterTest`.
-- **`reporting-service`:** `DailyReportCalculatorTest`, `GenerateDailyReportOperationTest`, `GenerateMonthlyReportOperationTest`, `HttpEmployeeReaderTest`, `HttpEventReaderTest`, `HttpScheduleReaderTest`.
+- **`reporting-service`:** `DailyReportCalculatorTest`, `GenerateDailyReportOperationTest`, `GenerateMonthlyReportOperationTest`, `HttpEmployeeReaderTest`, `HttpEventReaderTest`, `HttpScheduleReaderTest`, `SqlDatamartEventStoreTest`, `SyncDatamartOperationTest`.
 - **`auth-service`:** `LoginOperationTest`, `RegisterUserOperationTest`, `SqlUserWriterTest`.
+
+### Pruebas de Carga y Estrés (Locust + BD Llena)
+
+El sistema completo (Nginx + Consul + ActiveMQ + 10 microservicios con SQLite WAL y Datamart CQRS) ha sido sometido a pruebas de carga y estrés con [`load-tests/locustfile.py`](load-tests/locustfile.py) y seeding masivo ([`load-tests/MassiveSeeder.java`](load-tests/MassiveSeeder.java): **500 empleados**, **20 edificios** y **30,000 eventos**):
+
+- **400 usuarios concurrentes (BD llena):** 8,335 peticiones (`416.11 req/s`), **0.00% de errores**, mediana 210 ms.
+- **2,000 usuarios concurrentes (BD llena):** 11,113 peticiones (`453.88 req/s`), **0.00% de errores**, p95 1,300 ms.
+
+Consulta el informe completo y los pasos de reproducción en [`docs/load-testing.md`](docs/load-testing.md).
 
 ---
 
