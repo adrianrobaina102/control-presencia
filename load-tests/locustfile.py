@@ -1,10 +1,10 @@
 import random
-from datetime import date
+from datetime import date, timedelta
 from locust import HttpUser, task, between
 
 
-EMPLOYEES = ["emp-01", "emp-02", "emp-03"]
-PLACES = ["bld-01", "bld-02"]
+EMPLOYEES = [f"emp-{i:03d}" for i in range(1, 501)]
+PLACES = [f"bld-{i:03d}" for i in range(1, 21)]
 TYPES = ["In", "Out"]
 
 
@@ -26,9 +26,9 @@ class ControlPresenciaUser(HttpUser):
     @task(2)
     def daily_report(self):
         emp = random.choice(EMPLOYEES)
-        today = date.today().isoformat()
+        target_day = (date.today() - timedelta(days=random.randint(0, 29))).isoformat()
         self.client.get(
-            f"/api/v1/reporting_service/reports/daily?employeeId={emp}&date={today}",
+            f"/api/v1/reporting_service/reports/daily?employeeId={emp}&date={target_day}",
             name="GET /reports/daily",
         )
 
