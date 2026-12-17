@@ -5,6 +5,7 @@ import org.apache.activemq.ActiveMQConnectionFactory;
 import javax.jms.JMSException;
 import javax.jms.Session;
 import javax.jms.Connection;
+import java.util.List;
 
 public class ActiveMQBrokerConnection implements AutoCloseable {
     private final Connection connection;
@@ -12,6 +13,7 @@ public class ActiveMQBrokerConnection implements AutoCloseable {
 
     public ActiveMQBrokerConnection(String brokerUrl, String clientId) throws JMSException {
         ActiveMQConnectionFactory broker = new ActiveMQConnectionFactory(brokerUrl);
+        broker.setTrustedPackages(List.of());
         this.connection = broker.createConnection();
         this.connection.setClientID(clientId);
         this.connection.start();
