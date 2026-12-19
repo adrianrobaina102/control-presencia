@@ -36,7 +36,7 @@ Muestra cómo una petición HTTP externa entra por Javalin, atraviesa el caso de
 [ MessageProducer.send(textMessage) ]
        │
        ▼ (Viaja por la red TCP tcp://localhost:61616)
-[ Cola ActiveMQ: "fichajes.queue" ] ────────> Mensaje esperando en el broker
+[ Topic ActiveMQ: "fichajes.topic" ] ────────> Mensaje distribuido a suscriptores durables
        │
        ▼
 [ context.status(201).result("Event registered") ] ──> Respuesta HTTP 201 al cliente
@@ -48,13 +48,13 @@ Muestra cómo una petición HTTP externa entra por Javalin, atraviesa el caso de
 Muestra el procesamiento de la cola de ActiveMQ hacia el sistema de archivos cronológico en disco, con confirmación segura `CLIENT_ACKNOWLEDGE` y parada limpia sin hilos.
 
 ```text
-[ Cola ActiveMQ: "fichajes.queue" ]
+[ Topic ActiveMQ: "fichajes.topic" (Durable Sub: "storer-sub") ]
        │
        ▼
 [ ActiveMQEventReceiver.receive() ]
        │
        ▼ (consumer.receive(2000) ── Timeout de seguridad de 2 segundos)
-       ├─ Si devuelve null ────────────────> Cola vacía, el bucle termina limpiamente (Sin hilos)
+       ├─ Si devuelve null ────────────────> Sin mensajes nuevos; el bucle sigue escuchando (AtomicBoolean)
        └─ Si hay mensaje (TextMessage) ────> Extrae String plano del evento
        │
        ▼

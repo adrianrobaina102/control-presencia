@@ -88,15 +88,16 @@ Este documento detalla el estado actual, el orden de ataque paso a paso y la gu�
 1. [x] **Diagrama UML:** Diagrama editable versionado en `docs/diagrams/reporting-service.drawio`.
 2. [x] **Setup Maven:** Configurado `backend/reporting-service/pom.xml` con Javalin, Gson, JUnit 5, AssertJ.
 3. [x] **Objetos de Negocio (`architecture.model`):** `IncidentType`, `Incident`, `DailyReport`, `MonthlyReport` (con Builders).
-4. [ ] **Lógica de Dominio (`architecture.domain`):** Reglas puras y calculador de horas/incidencias que manejan los objetos de `model`.
-5. [ ] **Puertos de Salida (`architecture.ports`):** `EventReader`, `EmployeeReader`, `ScheduleReader` (y futuro puerto `DatamartRepository` / `ReportStore`).
-6. [ ] **Casos de Uso (`architecture.operations`) con `Output`:**
+4. [x] **Lógica de Dominio (`architecture.domain`):** Reglas puras y calculador de horas/incidencias que manejan los objetos de `model`.
+5. [x] **Puertos de Salida (`architecture.ports`):** `EventReader`, `EmployeeReader`, `ScheduleReader`, `EventWriter`, `HistoricalEventReader`.
+6. [x] **Casos de Uso (`architecture.operations`) con `Output`:**
    * `GenerateDailyReportOperation` $\rightarrow$ devuelve `Output<DailyReport>` (`200 OK` si procesa, `404 Not Found` si no existe el empleado/horario, `400 Bad Request` si la fecha no es válida).
    * `GenerateMonthlyReportOperation` $\rightarrow$ devuelve `Output<MonthlyReport>`.
-7. [ ] **Adaptadores HTTP Asíncronos:** `HttpEventReader`, `HttpEmployeeReader`, `HttpScheduleReader` usando `HttpClient.sendAsync(...)`.
-8. [ ] **Adaptadores HTTP de Entrada (Endpoints):** `GetDailyReportEndPoint`, `GetMonthlyReportEndPoint` con validación defensiva de query params (`employeeId`, `date`, `month`).
-9. [ ] **Composition Root `Main.java`:** Pure DI en el puerto 7075.
-10. [ ] **Tests Unitarios:** Suite de pruebas con mocks de los lectores para verificar cálculos de minutos, retrasos y ausencias.
+   * `SaveTrackingEventOperation` y `SyncDatamartOperation`.
+7. [x] **Adaptadores HTTP y SQLite:** `HttpEmployeeReader`, `HttpEventReader`, `HttpScheduleReader` y `SqlDatamartEventStore` (`SqliteDialect` + `DatamartSqlMapper`).
+8. [x] **Adaptadores de Entrada (`adapters/in`):** `GetDailyReportEndPoint`, `GetMonthlyReportEndPoint`, `ActiveMQBrokerConnection`, `ActiveMQEventReceiver`.
+9. [x] **Composition Root `Main.java`:** Pure DI en el puerto 7075.
+10. [x] **Tests Unitarios:** 21 tests en `reporting-service` verificando cálculos, lectores HTTP, Datamart SQLite y replay.
 
 ---
 
@@ -111,9 +112,9 @@ Para cumplir al 100% con el patrón **CQRS** visto en clase:
 
 | Componente | Estado Actual | Qué falta para completarlo |
 | :--- | :--- | :--- |
-| **Feeder (`tracking-service`)** | Implementado | Cambiar publicación Queue a **Topic** JMS para que `storer` y el Proyector reciban los eventos en paralelo. |
-| **Datalake (`storer`)** | Implementado | Suscribirse al Topic (almacén inmutable en disco `store/YYYY/MM/YYYYMMDD.log` + lectura histórica `GET /events`). |
-| **Proyector & Datamart (`reporting-service`)** | Pendiente | Añadir consumidor JMS en streaming (mismo patrón sin hilos manuales que `storer`), SQLite **Datamart (`reporting.db`)** y replay batch inicial desde `storer`. |
+| **Feeder (`tracking-service`)** | Implementado | Publica eventos CSV en el Topic JMS `fichajes.topic` de ActiveMQ. |
+| **Datalake (`storer`)** | Implementado | Suscripción durable (`storer-sub`) al Topic; almacén inmutable en disco (`store/YYYY/MM/YYYYMMDD.log`) + `GET /events`. |
+| **Proyector & Datamart (`reporting-service`)** | Implementado | Suscripción durable (`reporting-sub`) al Topic + replay batch inicial (`SyncDatamartOperation`) + Datamart SQLite WAL (`reporting.db`). |
 
 ---
 
