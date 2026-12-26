@@ -41,7 +41,7 @@
 
         <!-- ActiveMQ -->
         <mxCell id="activemq" value="Apache ActiveMQ (:61616)&#xa;Topic JMS: fichajes.topic" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
-          <mxGeometry x="380" y="450" width="240" height="60" as="geometry" />
+          <mxGeometry x="230" y="450" width="220" height="60" as="geometry" />
         </mxCell>
 
         <!-- Storage Layer -->
@@ -106,14 +106,19 @@
         </mxCell>
 
         <!-- ActiveMQ Async -->
-        <mxCell id="e-track-mq" value="Publica JMS (Topic)" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="svc-tracking" target="activemq">
+        <mxCell id="e-track-mq" value="Publica&#xa;Topic" style="endArrow=classic;html=1;rounded=0;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="svc-tracking" target="activemq">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-mq-storer" value="Durable Sub (Datalake) + ACK" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="activemq" target="svc-storer">
+        <mxCell id="e-mq-storer" value="Sub (Datalake)&#xa;+ ACK" style="endArrow=classic;html=1;rounded=0;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="activemq" target="svc-storer">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-mq-rep" value="Durable Sub (Proyector) + ACK" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="activemq" target="svc-reporting">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="e-mq-rep" value="Sub (Proyector)&#xa;+ ACK" style="endArrow=classic;html=1;rounded=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0.25;entryY=1;" edge="1" parent="1" source="activemq" target="svc-reporting">
+          <mxGeometry x="0.2" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="615" y="480" />
+              <mxPoint x="615" y="410" />
+            </Array>
+          </mxGeometry>
         </mxCell>
 
         <!-- Persistence -->
