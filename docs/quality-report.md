@@ -28,6 +28,20 @@ Este documento resume los resultados del análisis estático sobre **Control de 
 
 ---
 
-## 3. Justificación de Duplicación (`19.8%`)
+## 3. Resultados tras las Correcciones
+
+Verificación ejecutada sobre la rama `develop` en SonarQube local tras aplicar las correcciones anteriores (el análisis en SonarCloud se actualiza automáticamente en cada push mediante `.github/workflows/ci-and-release.yml`):
+
+| Métrica | Antes | Después |
+| :--- | :---: | :---: |
+| **Bugs / Reliability** | 17 Blockers (**E**) | **0 Bugs (A)** |
+| **Vulnerabilities / Security** | 3 Low (**B**) | **0 Vulnerabilities (A)** |
+| **Code Smells / Maintainability** | — | **0 Code Smells (A)** |
+| **Lines of Code (`ncloc`)** | ~6,300 | **6,232** |
+| **Duplications** | 19.8% | **20.3%** |
+
+---
+
+## 4. Justificación de Duplicación (`~20%`)
 
 En una arquitectura de **10 microservicios independientes (*shared-nothing*)**, cada módulo mantiene su propia copia de `WebService`, `ConsulRegistry`, `EndPoint`, `Operation` y `Output` (y `ActiveMQBrokerConnection` en los 3 servicios JMS) para evitar acoplar despliegues y compilaciones a un módulo compartido. El núcleo de dominio (`architecture/`) dentro de cada servicio está refactorizado bajo principios DRY y SOLID.
