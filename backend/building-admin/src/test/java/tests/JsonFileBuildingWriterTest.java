@@ -26,7 +26,7 @@ public class JsonFileBuildingWriterTest {
         try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + dbFile)) {
             connection.setAutoCommit(false);
             SqliteDialect dialect = new SqliteDialect();
-            SqlBuildingWriter writer = new SqlBuildingWriter(connection, dialect, connection.createStatement());
+            SqlBuildingWriter writer = new SqlBuildingWriter(connection, dialect);
             SqlBuildingReader reader = new SqlBuildingReader(connection, dialect);
 
             Building b1 = new Building("bld-01", "Sede Central", "Calle Mayor 12",

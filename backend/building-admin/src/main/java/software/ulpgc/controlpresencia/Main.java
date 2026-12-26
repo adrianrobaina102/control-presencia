@@ -27,7 +27,7 @@ public class Main {
 
         Connection connection = DriverManager.getConnection("jdbc:sqlite:" + resolveBuildingsDb().getAbsolutePath());
         SqliteDialect dialect = new SqliteDialect();
-        BuildingWriter writer = new SqlBuildingWriter(connection, dialect, connection.createStatement());
+        BuildingWriter writer = new SqlBuildingWriter(connection, dialect);
         BuildingReader reader = new SqlBuildingReader(connection, dialect);
         DatabaseSeeder.seedIfEmpty(reader, writer);
         Gson gson = new GsonBuilder().setPrettyPrinting().create();

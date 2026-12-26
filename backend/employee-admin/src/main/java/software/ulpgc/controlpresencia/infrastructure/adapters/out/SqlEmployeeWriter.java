@@ -31,7 +31,7 @@ public class SqlEmployeeWriter implements EmployeeWriter {
                 save(employee, addEmp, addCtr);
             }
             connection.commit();
-        } catch (SQLException e) {
+        } catch (Exception e) {
             rollback();
             throw new RuntimeException(e);
         }

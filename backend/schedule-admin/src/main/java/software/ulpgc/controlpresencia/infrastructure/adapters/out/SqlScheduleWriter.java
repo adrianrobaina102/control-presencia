@@ -31,7 +31,7 @@ public class SqlScheduleWriter implements ScheduleWriter {
                 ps.executeUpdate();
             }
             connection.commit();
-        } catch (SQLException e) {
+        } catch (Exception e) {
             rollback();
             throw new RuntimeException(e);
         }
