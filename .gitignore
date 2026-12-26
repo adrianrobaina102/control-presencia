@@ -13,6 +13,7 @@ target/
 *.db-wal
 *.db-shm
 store/
+__pycache__/
 
 ### IntelliJ IDEA ###
 .idea/modules.xml

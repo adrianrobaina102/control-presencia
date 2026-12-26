@@ -54,14 +54,14 @@ Ninguna clase de negocio ni ningún adaptador debe instanciar por su cuenta depe
 
 ---
 
-## 5. Reglas del Sistema Distribuido (Tracking-Service & Storer)
-El sistema actual opera en módulos independientes comunicados por Apache ActiveMQ (`tcp://localhost:61616`, cola `fichajes.queue`):
-- **Transmisión 1 a 1 en Tiempo Real:** Cada fichaje (`TrackingEvent`) simula un evento físico en tiempo real y se envía como un mensaje individual a la cola (no agrupar en listas por lotes).
-- **Serialización Ligera:** Los eventos viajan por la cola como texto plano separado por punto y coma (`ts;employeeId;placeName;type`) para no acoplar los paquetes del modelo entre módulos.
-- **Consumo Seguro y Apagado Limpio (`storer`):**
-  - Se utiliza `Session.CLIENT_ACKNOWLEDGE` para confirmar el mensaje solo tras guardarlo en disco.
-  - El adaptador consumidor utiliza `consumer.receive(2000)` con control de `null` para drenar la cola secuencialmente sin bloqueos indefinidos ni hilos.
-- **Data Lake en Disco (`FileEventWriter` y `FileEventReader`):** Los eventos se almacenan y leen cronológicamente en: `store/YYYY/MM/YYYYMMDD.log`.
+## 5. Reglas del Sistema Distribuido (Tracking-Service, Storer & Reporting-Service)
+El sistema opera en módulos independientes comunicados por Apache ActiveMQ (`tcp://localhost:61616`, Topic `fichajes.topic`):
+- **Transmisión 1 a 1 en Tiempo Real:** Cada fichaje (`TrackingEvent`) simula un evento físico en tiempo real y se publica como un mensaje individual al Topic (no agrupar en listas por lotes).
+- **Serialización Ligera:** Los eventos viajan por el Topic como texto plano separado por punto y coma (`ts;employeeId;placeName;type`) para no acoplar los paquetes del modelo entre módulos (`setTrustedPackages(List.of())`).
+- **Consumo Seguro y Apagado Limpio (`storer` y `reporting-service`):**
+  - Se utiliza `Session.CLIENT_ACKNOWLEDGE` y suscripciones durables (`storer-sub` y `reporting-sub`) para confirmar el mensaje solo tras guardarlo.
+  - El adaptador consumidor utiliza `consumer.receive(2000)` en bucle controlado por `AtomicBoolean` (cerrado en shutdown hook) sin hilos manuales de consumo.
+- **Data Lake (`storer`) y Datamart (`reporting-service`):** Los eventos crudos se almacenan cronológicamente en `store/YYYY/MM/YYYYMMDD.log`, y el Datamart analítico se mantiene en `reporting.db` (SQLite WAL) con replay inicial desde `storer`.
 
 ---
 
@@ -91,7 +91,9 @@ El repositorio sigue el flujo estándar de GitFlow apoyado en Tags de versión p
     - `v1.0.0`: Módulo capturador inicial (`register`) con Javalin en puerto 7070 y envío a ActiveMQ.
     - `v2.0.0`: Módulo consumidor (`storer`) con ingesta segura (`CLIENT_ACKNOWLEDGE`), Data Lake en disco y visor web en puerto 7071.
     - `v3.0.0`: Consolidación de arquitectura hexagonal pura, desacoplamiento de dependencias y suite completa de tests y documentación.
-    - `v4.0.0` *(Próximo hito)*: Reestructuración a red de microservicios multimodular (`backend/`, `frontend/`, `tracking-service`, `configuration.json`, `ports/{in,processing,out}`, `DeviceReader` Swing/HTTP) lista y fusionada en master.
+    - `v4.0.0`: Reestructuración a red de microservicios multimodular (`backend/`, `frontend/`, `tracking-service`, `configuration.json`, `ports/{in,processing,out}`, `DeviceReader` Swing/HTTP).
+    - `v5.0.0` – `v5.3.0`: Migración a SQLite WAL, refactorización SOLID/DRY, Datamart CQRS en `reporting-service` sobre ActiveMQ Topic, y CI/CD con GitHub Actions + JaCoCo + SonarCloud.
+    - `v6.0.0` *(Próximo hito)*: Entrega final con pruebas de carga/estrés (Locust + BD llena), pruebas de aceptación E2E, calidad SonarQube A/A/A y diagramas exportados.
 
 ---
 
@@ -129,10 +131,10 @@ El asistente actúa como el guardián de la calidad arquitectónica y de la rúb
 ## 9. Estado Actual del Proyecto y Siguiente Tarea Inmediata (TODO)
 - **Completado:**
   - Estructura Maven multimodular con `pom.xml` padre y 11 módulos organizados bajo `backend/` (`tracking-service`, `storer`, `employee-service`, `employee-admin`, `building-service`, `building-admin`, `schedule-service`, `schedule-admin`, `reporting-service`, `auth-service`, `load-balancer`).
-  - Frontends en `frontend/` (`index.html`, `terminal.html`) más simulador Swing (`SwingDeviceReader`, `TurnstileFrame`, `CardReaderFrame`).
-  - Persistencia **SQLite WAL** en `auth`, `employee`, `building` y `schedule` con `DatabaseSeeder` idempotente, `*SqlMapper` y `SqliteDialect`.
-  - Clean Code, SOLID y DRY: `Output<T>`, `*Validator`, métodos `default` en `EndPoint`, ISP (`*Finder`/`*Lister`), `ConsulRegistry` y paquetes unificados (`adapters/in`, `adapters/out`, `adapters/out/dialect`).
-  - Infraestructura Docker (`Nginx` + `Consul` + `ActiveMQ`) y `start.ps1` optimizado.
-  - Diagramas UML, casos de uso e interacciones en `docs/diagrams/` organizados por subcarpetas.
-- **Siguiente paso hacia `v5.0.0` (Entrega Final):**
-  - Capturas finales de los frontends/Consul en `docs/images/`, prueba integral con Docker levantado y merge/tag final de entrega.
+  - Frontend web unificado por roles (`frontend/index.html`) más simulador Swing (`SwingDeviceReader`, `TurnstileFrame`, `CardReaderFrame`).
+  - Persistencia **SQLite WAL** en `auth`, `employee`, `building`, `schedule` y **Datamart CQRS** (`reporting.db`) sobre ActiveMQ Topic (`fichajes.topic`).
+  - Clean Code, SOLID y DRY: `Output<T>`, `*Validator`, métodos `default` en `EndPoint`, ISP (`*Finder`/`*Lister`), `ConsulRegistry`, `try-with-resources` en JDBC y paquetes unificados (`adapters/in`, `adapters/out`, `adapters/out/dialect`).
+  - Infraestructura Docker (`Nginx` + `Consul` + `ActiveMQ`), `start.ps1`, CI/CD (GitHub Actions + JaCoCo + SonarCloud), pruebas de carga con Locust + BD llena (`docs/load-testing.md`), aceptación E2E (`acceptance-tests/AcceptanceTests.java`) y calidad SonarQube A/A/A (`docs/quality-report.md`).
+  - Diagramas UML, casos de uso e interacciones en `docs/diagrams/` (`.drawio` + `.jpg`) y evidencias en `docs/images/`.
+- **Siguiente paso hacia `v6.0.0` (Entrega Final):**
+  - Revisión final de diagramas exportados, merge definitivo `develop` -> `master` y tag/Release `v6.0.0`.

@@ -106,8 +106,8 @@ Cada microservicio corre de forma autónoma en su propio puerto y proceso:
 
 1. **Arrancar el Ingestor / Consumidor (`storer` - Puerto 7071):**  
    Ejecutar la clase `Main` en `backend/storer`.
-   - Drena de forma secuencial y sin hilos la cola `fichajes.queue` con timeout de 2000 ms.
-   - Persiste de forma atómica en el Data Lake y mantiene activo el servidor web en `http://localhost:7071/` para consulta.
+   - Escucha de forma continua y sin hilos manuales el Topic `fichajes.topic` (suscripción durable `storer-sub`, timeout de 2000 ms).
+   - Persiste de forma atómica en el Data Lake (`CLIENT_ACKNOWLEDGE`) y mantiene activo el servidor web en `http://localhost:7071/` para consulta.
 2. **Arrancar el Capturador / Productor (`tracking-service` - Puerto 7070):**  
    Ejecutar la clase `Main` en `backend/tracking-service`.
    - Expone la API HTTP en el puerto 7070 (`/events` y `/swing` para abrir las ventanas *Torno Físico* y *Tarjeta NFC*) y emite eventos a ActiveMQ.

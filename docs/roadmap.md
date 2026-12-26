@@ -1,4 +1,4 @@
-# Roadmap y Estrategia de Ejecución — Control de Presencia (v4.0.0)
+# Roadmap y Estrategia de Ejecución — Control de Presencia (v6.0.0)
 
 Este documento detalla el estado actual, el orden de ataque paso a paso y la guía estratégica para abordar la implementación y reestructuración del sistema **Control de Presencia (ULPGC - IS2)**.
 
@@ -7,11 +7,11 @@ Este documento detalla el estado actual, el orden de ataque paso a paso y la gu�
 ## Resumen Ejecutivo del Estado
 
 ```
-[██████████████████████████████████░░] 95% Completado (Fases 1 a 10 cerradas)
+[███████████████████████████████████░] 98% Completado (Fases 1 a 10 y bloques 11.1–11.5 cerrados)
 ```
 
-- **Fases Completadas (10/11):** `tracking-service`, `storer`, `employee-*`, `building-*`, `schedule-*`, `reporting-service`, `auth-service`, SQLite WAL + SOLID/DRY, Frontends y Docker/Nginx/Consul.
-- **Fase Final (Fase 11):** Evidencias finales (capturas), prueba integral con Docker y merge/tag de entrega (`v5.0.0`).
+- **Fases Completadas (10/11 + QA/CQRS):** `tracking-service`, `storer`, `employee-*`, `building-*`, `schedule-*`, `reporting-service` (con Datamart CQRS), `auth-service`, SQLite WAL + SOLID/DRY, Frontends, Docker/Nginx/Consul, GitHub Actions, SonarQube A/A/A, Aceptación E2E y Locust con BD llena.
+- **Cierre Final (Bloque 11.6):** Revisión final y merge/tag de entrega (`v6.0.0`).
 
 ---
 
@@ -58,7 +58,7 @@ Este documento detalla el estado actual, el orden de ataque paso a paso y la gu�
                                     │
                                     ▼
 ┌────────────────────────────────────────────────────────────────────────┐
-│ PASO 6: Auditoría Final contra Rúbrica y Tag v5.0.0 / Entrega          │
+│ PASO 6: Auditoría Final contra Rúbrica y Tag v6.0.0 / Entrega          │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -76,16 +76,16 @@ Este documento detalla el estado actual, el orden de ataque paso a paso y la gu�
 | **6** | **Fase 6** | **`reporting-service`** | `7075` | **Completado** | **Alta** | **Núcleo analítico**: Cruza eventos + contratos + horarios para balance e incidentes. |
 | **7** | **Fase 7** | **Reestructuración REST & SOLID** | - | **Completado** | Media | `Output<T>`, validadores, ISP (`*Finder`/`*Lister`), SQLite WAL y unificación de paquetes. |
 | **8** | **Fase 8** | **Cuentas & CRUD Admin**| `7076-7079` | **Completado** | Media | `auth-service` (`users.db`) y módulos `*-admin` (`employee`, `building`, `schedule`). |
-| **9** | **Fase 9** | **Frontends & UI** | - | **Completado** | Media | `frontend/index.html`, `frontend/terminal.html` y torno Swing (`TurnstileFrame` / `CardReaderFrame`). |
-| **10**| **Fase 10**| **Docker, Nginx & Consul**| `8080/8500` | **Completado** | Media | Orquestación `docker-compose.yml`, API Gateway Nginx, Consul y `start.ps1`. |
-| **11**| **Fase 11**| **Datamart CQRS, QA & Cierre** | - | **En curso** | Media | Datamart SQLite, **SonarQube**, **GitHub Actions**, pruebas de **Aceptación**, estrés con **Locust** (BD llena) y tag `v5.0.0`. |
+| **9** | **Fase 9** | **Frontends & UI** | - | **Completado** | Media | SPA web unificada por roles (`frontend/index.html`) y torno Swing (`TurnstileFrame` / `CardReaderFrame`). |
+| **10**| **Fase 10**| **Docker, Nginx & Consul**| `8080/8500` | **Completado** | Media | Orquestación `compose.yaml`, API Gateway Nginx, Consul y `start.ps1`. |
+| **11**| **Fase 11**| **Datamart CQRS, QA & Cierre** | - | **En curso** | Media | Datamart SQLite, **SonarQube**, **GitHub Actions**, pruebas de **Aceptación**, estrés con **Locust** (BD llena) y tag `v6.0.0`. |
 
 ---
 
 ## Detalle de Tareas: Paso 1 Inmediato (`reporting-service`)
 
 ### ¿Cómo afrontar `reporting-service`?
-1. [x] **Diagrama UML:** Diagrama editable versionado en `docs/diagrams/reporting-service.drawio`.
+1. [x] **Diagrama UML:** Diagrama editable versionado en `docs/diagrams/core-services/reporting-service.drawio`.
 2. [x] **Setup Maven:** Configurado `backend/reporting-service/pom.xml` con Javalin, Gson, JUnit 5, AssertJ.
 3. [x] **Objetos de Negocio (`architecture.model`):** `IncidentType`, `Incident`, `DailyReport`, `MonthlyReport` (con Builders).
 4. [x] **Lógica de Dominio (`architecture.domain`):** Reglas puras y calculador de horas/incidencias que manejan los objetos de `model`.
@@ -146,8 +146,8 @@ Una vez cerrado `reporting-service`, aplicamos de forma incremental en los servi
 | Bloque | Tareas Pendientes | Objetivo |
 | :--- | :--- | :--- |
 | **11.1 Datamart CQRS (`reporting-service`)** | - [x] Publicar eventos de fichaje en **Topic** de ActiveMQ (`fichajes.topic`).<br>- [x] Implementar Proyector en streaming (`receive(timeout)`, sin hilos manuales) + replay batch desde `storer` (`SyncDatamartOperation`).<br>- [x] Persistir vistas de lectura en SQLite `reporting.db` (`SqlDatamartEventStore`) y consultar reportes desde el Datamart. | Cerrar el patrón **Feeder -> Broker -> Datalake / Datamart** sin recalcular en memoria en cada consulta. |
-| **11.2 Calidad Estática con SonarQube** | - [x] Levantar / conectar **SonarCloud** (`adrianrobaina102_control-presencia`) y JaCoCo en CI.<br>- [x] **Estudiar los resultados de SonarCloud / SonarQube** y documentarlos en [docs/quality-report.md](docs/quality-report.md).<br>- [x] Corregir hallazgos (`java:S5301` con `setTrustedPackages` y cierre JDBC `try-with-resources`). | Verificar cumplimiento de calidad, duplicación (DRY) y mantenibilidad. |
-| **11.3 Pruebas de Aceptación (E2E)** | - [x] Batería automatizada de aceptación en [acceptance-tests/AcceptanceTests.java](acceptance-tests/AcceptanceTests.java) (auth -> CRUD catálogos -> fichaje -> Datalake -> Datamart/Reportes).<br>- [x] Verificados los **3 regímenes horarios** (`CONTINUOUS`, `SPLIT`, `ROTATING`), cálculo de reporte diario/mensual y flujo CQRS completo (5/5 PASS). | Garantizar que el sistema completo cumple cada requisito funcional de la rúbrica de extremo a extremo. |
-| **11.4 Carga y Estrés con BD Llena (Locust)** | - [x] Crear `load-tests/locustfile.py` y ejecutar pruebas base/estrés (20, 400 con 0% fallos, y 2,000 usuarios).<br>- [x] Crear `load-tests/MassiveSeeder.java` (500 empleados, 20 edificios, 30,000 eventos en `reporting.db` y `store/`).<br>- [x] Re-ejecutar Locust con **BD llena** (400 y 2,000 usuarios con **0.00% fallos**) y documentar resultados en [docs/load-testing.md](docs/load-testing.md). | Validar estabilidad con volumen real de datos y documentar hasta dónde aguanta el sistema. |
+| **11.2 Calidad Estática con SonarQube** | - [x] Levantar / conectar **SonarCloud** (`adrianrobaina102_control-presencia`) y JaCoCo en CI.<br>- [x] **Estudiar los resultados de SonarCloud / SonarQube** y documentarlos en [quality-report.md](quality-report.md).<br>- [x] Corregir hallazgos (`java:S5301` con `setTrustedPackages` y cierre JDBC `try-with-resources`). | Verificar cumplimiento de calidad, duplicación (DRY) y mantenibilidad. |
+| **11.3 Pruebas de Aceptación (E2E)** | - [x] Batería automatizada de aceptación en [AcceptanceTests.java](../acceptance-tests/AcceptanceTests.java) (auth -> CRUD catálogos -> fichaje -> Datalake -> Datamart/Reportes).<br>- [x] Verificados los **3 regímenes horarios** (`CONTINUOUS`, `SPLIT`, `ROTATING`), cálculo de reporte diario/mensual y flujo CQRS completo (5/5 PASS). | Garantizar que el sistema completo cumple cada requisito funcional de la rúbrica de extremo a extremo. |
+| **11.4 Carga y Estrés con BD Llena (Locust)** | - [x] Crear `load-tests/locustfile.py` y ejecutar pruebas base/estrés (20, 400 con 0% fallos, y 2,000 usuarios).<br>- [x] Crear `load-tests/MassiveSeeder.java` (500 empleados, 20 edificios, 30,000 eventos en `reporting.db` y `store/`).<br>- [x] Re-ejecutar Locust con **BD llena** (400 y 2,000 usuarios con **0.00% fallos**) y documentar resultados en [load-testing.md](load-testing.md). | Validar estabilidad con volumen real de datos y documentar hasta dónde aguanta el sistema. |
 | **11.5 CI/CD con GitHub Actions** | - [x] Crear workflow `.github/workflows/ci-and-release.yml` ejecutado en `push` y `pull_request` (`develop`, `master`).<br>- [x] Compilar todos los módulos Maven y ejecutar `mvn test -Pcoverage` (Java 25 + JaCoCo + ActiveMQ service).<br>- [x] Integrar paso de escaneo **SonarCloud** (pendiente `SONAR_TOKEN` en GitHub Secrets) y empaquetado/release en tags `v*`. | Automatizar la verificación continua de compilación, cobertura y tests en cada cambio del repositorio. |
 | **11.6 Cierre GitFlow y Entrega** | - [ ] *(Opcional)* Auditoría de sesiones en `auth-service` (`LOGIN` / `LOGOUT` en tabla `session_logs` + `POST /logout`, separado de `fichajes.topic`).<br>- [x] Actualizar diagramas `.drawio` afectados (CQRS / Datamart).<br>- [ ] Merge final de `develop` a `master` y creación del tag `v6.0.0` (Release). | Entrega final lista y verificada. |

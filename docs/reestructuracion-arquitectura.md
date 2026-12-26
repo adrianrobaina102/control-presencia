@@ -1,4 +1,6 @@
-# 🏛️ Propuesta de Reestructuración Arquitectónica y Alineación REST
+# Propuesta de Reestructuración Arquitectónica y Alineación REST
+
+> **Documento histórico de diseño:** Esta propuesta sirvió de base para la reestructuración ejecutada en las Fases 6 a 8 (donde `core/ports/in` se consolidó finalmente como `architecture/operations`). Para el estado actual implementado, consulta [`system-architecture.md`](system-architecture.md) y [`architecture.md`](architecture.md).
 
 Este documento analiza el estado real del repositorio `control-presencia` y define la reestructuración necesaria para garantizar una Arquitectura Hexagonal estricta, desacoplamiento absoluto del core respecto a frameworks web (Javalin, HTTP, Gson, Jackson) y persistencia, soporte de API REST con el patrón `Output`, validación defensiva en frontera y preparación para autenticación/autorización y proxies inversos (Nginx).
 
