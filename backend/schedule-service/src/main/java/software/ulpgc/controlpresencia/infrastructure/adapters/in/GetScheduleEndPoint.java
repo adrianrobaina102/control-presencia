@@ -30,7 +30,7 @@ public class GetScheduleEndPoint implements EndPoint {
         Output<Schedule> output = operation.execute(id);
         if (output.isSuccess())
         {
-            ctx.contentType("application/json").result(gson.toJson(Output.ok(output)));
+            ctx.contentType("application/json").result(gson.toJson(output.result()));
         }
         else
         {
