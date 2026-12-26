@@ -127,7 +127,7 @@ public class MassiveSeeder {
                     LocalDate date = today.minusDays(d);
                     Path logFile = storeDir.resolve(String.valueOf(date.getYear()))
                             .resolve(String.format("%02d", date.getMonthValue()))
-                            .resolve(String.format("%04d%02d%02d.log", date.getYear(), date.getMonthValue(), date.getDayOfMonth()));
+                            .resolve(String.format("%04d%02d%02d.jsonl", date.getYear(), date.getMonthValue(), date.getDayOfMonth()));
                     Files.createDirectories(logFile.getParent());
                     try (BufferedWriter writer = Files.newBufferedWriter(logFile)) {
                         for (int e = 1; e <= EMPLOYEES; e++) {
