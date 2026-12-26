@@ -115,6 +115,65 @@ public class DailyReportCalculatorTest {
         assertThat(report.incidents()).isEmpty();
     }
 
+    @Test
+    public void should_calculate_rotating_shift_against_matching_interval_only() {
+        ScheduleInfo rotating = new ScheduleInfo(
+                "SCH-HOSPITAL-SHIFT", "Hospital", 5, 5,
+                List.of(
+                        new TimeInterval(LocalTime.of(7, 0), LocalTime.of(15, 0)),
+                        new TimeInterval(LocalTime.of(15, 0), LocalTime.of(23, 0))
+                ),
+                ShiftType.ROTATING,
+                List.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
+        );
+        List<TrackingInfo> events = List.of(
+                event(MONDAY, 15, 0, TrackingType.In),
+                event(MONDAY, 23, 0, TrackingType.Out)
+        );
+
+        DailyReport report = DailyReportCalculator.calculate("emp-03", MONDAY, rotating, events);
+
+        assertThat(report.expectedMinutes()).isEqualTo(480);
+        assertThat(report.actualMinutes()).isEqualTo(480);
+        assertThat(report.balanceMinutes()).isEqualTo(0);
+        assertThat(report.incidents()).isEmpty();
+    }
+
+    @Test
+    public void should_detect_late_arrival_on_second_interval_of_split_schedule() {
+        ScheduleInfo split = new ScheduleInfo(
+                "SCH-STORE-SPLIT", "Tienda", 10, 5,
+                List.of(
+                        new TimeInterval(LocalTime.of(9, 30), LocalTime.of(13, 30)),
+                        new TimeInterval(LocalTime.of(16, 30), LocalTime.of(20, 30))
+                ),
+                ShiftType.SPLIT,
+                List.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY, DayOfWeek.SATURDAY)
+        );
+        List<TrackingInfo> events = List.of(
+                event(MONDAY, 9, 30, TrackingType.In),
+                event(MONDAY, 13, 30, TrackingType.Out),
+                event(MONDAY, 16, 50, TrackingType.In),
+                event(MONDAY, 20, 30, TrackingType.Out)
+        );
+
+        DailyReport report = DailyReportCalculator.calculate("emp-02", MONDAY, split, events);
+
+        assertThat(report.expectedMinutes()).isEqualTo(480);
+        assertThat(report.actualMinutes()).isEqualTo(460);
+        assertThat(report.incidents())
+                .anySatisfy(inc -> {
+                    assertThat(inc.type()).isEqualTo(IncidentType.LATE_ARRIVAL);
+                    assertThat(inc.minutes()).isEqualTo(20);
+                });
+    }
+
+    @Test
+    public void should_calculate_overnight_interval_duration_across_midnight() {
+        TimeInterval nightShift = new TimeInterval(LocalTime.of(23, 0), LocalTime.of(7, 0));
+        assertThat(nightShift.durationMinutes()).isEqualTo(480);
+    }
+
     private ScheduleInfo officeSchedule() {
         return new ScheduleInfo(
                 "SCH-OFFICE",

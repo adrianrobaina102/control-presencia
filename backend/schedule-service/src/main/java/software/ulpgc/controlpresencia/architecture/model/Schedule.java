@@ -10,7 +10,10 @@ public record Schedule (String id, String name, int courtesyMinutes, int exitMar
         return days != null && days.contains(day);
     }
     public int totalExpectedMinutes(){
-        if (intervals == null) return 0;
+        if (intervals == null || intervals.isEmpty()) return 0;
+        if (type == ShiftType.ROTATING) {
+            return intervals.getFirst().durationMinutes();
+        }
         return intervals.stream()
                 .mapToInt(TimeInterval::durationMinutes)
                 .sum();
