@@ -445,8 +445,11 @@ function fillScheduleForm(sch) {
     document.getElementById('sch-courtesy').value = sch.courtesyMinutes ?? 10;
     document.getElementById('sch-exit-margin').value = sch.exitMarginMinutes ?? 5;
     const firstInterval = (sch.intervals ?? [])[0];
+    const secondInterval = (sch.intervals ?? [])[1];
     document.getElementById('sch-start').value = (firstInterval?.start ?? '08:00').slice(0, 5);
     document.getElementById('sch-end').value = (firstInterval?.end ?? '16:00').slice(0, 5);
+    document.getElementById('sch-start-2').value = secondInterval?.start ? secondInterval.start.slice(0, 5) : '';
+    document.getElementById('sch-end-2').value = secondInterval?.end ? secondInterval.end.slice(0, 5) : '';
     document.getElementById('sch-days').value = (sch.days ?? []).join(',');
 }
 
@@ -474,17 +477,26 @@ document.getElementById('schedule-form').addEventListener('submit', async (e) =>
     const id = document.getElementById('sch-id').value.trim();
     const start = document.getElementById('sch-start').value;
     const end = document.getElementById('sch-end').value;
+    const start2 = document.getElementById('sch-start-2').value;
+    const end2 = document.getElementById('sch-end-2').value;
+    const intervals = [{
+        start: start.length === 5 ? `${start}:00` : start,
+        end: end.length === 5 ? `${end}:00` : end
+    }];
+    if (start2 && end2) {
+        intervals.push({
+            start: start2.length === 5 ? `${start2}:00` : start2,
+            end: end2.length === 5 ? `${end2}:00` : end2
+        });
+    }
     const body = {
         id,
         name: document.getElementById('sch-name').value.trim(),
         courtesyMinutes: Number(document.getElementById('sch-courtesy').value || 0),
         exitMarginMinutes: Number(document.getElementById('sch-exit-margin').value || 0),
-        intervals: [{
-            start: start.length === 5 ? `${start}:00` : start,
-            end: end.length === 5 ? `${end}:00` : end
-        }],
+        intervals,
         type: document.getElementById('sch-type').value,
-        days: document.getElementById('sch-days').value.split(',').map(d => d.trim()).filter(Boolean)
+        days: document.getElementById('sch-days').value.split(',').map(d => d.trim().toUpperCase()).filter(Boolean)
     };
     try {
         if (editingScheduleId) {
@@ -509,6 +521,13 @@ document.getElementById('schedule-form').addEventListener('submit', async (e) =>
     }
 });
 
+function formatIncidents(incidents) {
+    if (!incidents || !incidents.length) return '—';
+    return incidents.map(inc => typeof inc === 'string'
+        ? inc
+        : `${inc.type}: ${inc.description ?? `${inc.minutes} min`}`).join('; ');
+}
+
 // Reportes visuales & Eventos en tabla
 function renderReport(summaryCards, rows) {
     const summaryEl = document.getElementById('report-summary');
@@ -529,7 +548,7 @@ function renderReport(summaryCards, rows) {
             <td>${r.actualMinutes}</td>
             <td>${r.expectedMinutes}</td>
             <td>${r.balanceMinutes}</td>
-            <td>${(r.incidents ?? []).join(', ') || '—'}</td>
+            <td>${formatIncidents(r.incidents)}</td>
         </tr>
     `).join('');
     wrapEl.classList.remove('hidden');
