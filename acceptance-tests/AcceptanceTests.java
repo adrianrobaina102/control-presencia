@@ -76,8 +76,13 @@ public class AcceptanceTests {
 
             String today = LocalDate.now().toString();
             HttpResponse<String> dailyRes = get("/reporting_service/reports/daily?employeeId=" + empId + "&date=" + today);
+            String compactDaily = dailyRes.body().replaceAll("\\s+", "");
             assertTrue(dailyRes.statusCode() == 200 && dailyRes.body().contains(empId),
                     "El Datamart debe generar el reporte diario de " + empId + ": " + dailyRes.body());
+            assertTrue(compactDaily.contains("\"expectedMinutes\":480"),
+                    "El reporte diario de " + empId + " debe calcular 480 minutos esperados para turno ROTATING: " + dailyRes.body());
+            assertTrue(!dailyRes.body().contains("UNJUSTIFIED_ABSENCE"),
+                    "El fichaje In debe haber llegado al Datamart evitando UNJUSTIFIED_ABSENCE: " + dailyRes.body());
             System.out.println("[PASS] Escenario 3: Flujo CQRS completo (Tracking -> ActiveMQ Topic -> Storer + Datamart)");
         } finally {
             delete("/employee_admin/employees/" + empId);
@@ -94,20 +99,27 @@ public class AcceptanceTests {
         assertTrue(split.contains("SPLIT"), "Falta horario SPLIT");
         assertTrue(rotating.contains("ROTATING"), "Falta horario ROTATING");
 
+        String sampleEmp = resolveSampleEmployeeId();
         String dateWithEvents = LocalDate.now().minusDays(1).toString();
-        HttpResponse<String> report = get("/reporting_service/reports/daily?employeeId=emp-001&date=" + dateWithEvents);
+        HttpResponse<String> report = get("/reporting_service/reports/daily?employeeId=" + sampleEmp + "&date=" + dateWithEvents);
         assertTrue(report.statusCode() == 200 && report.body().contains("actualMinutes"),
-                "Reporte diario de emp-001 debe devolver calculos: " + report.statusCode());
+                "Reporte diario de " + sampleEmp + " debe devolver calculos: " + report.statusCode());
         System.out.println("[PASS] Escenario 4: Los 3 regimenes horarios (CONTINUOUS, SPLIT, ROTATING) y calculo de reporte");
     }
 
     private static void testMonthlyReport() throws Exception {
+        String sampleEmp = resolveSampleEmployeeId();
         String month = YearMonth.now().toString();
-        HttpResponse<String> monthly = get("/reporting_service/reports/monthly?employeeId=emp-001&month=" + month);
+        HttpResponse<String> monthly = get("/reporting_service/reports/monthly?employeeId=" + sampleEmp + "&month=" + month);
         assertTrue(monthly.statusCode() == 200, "Reporte mensual debe devolver 200, fue " + monthly.statusCode());
         assertTrue(monthly.body().contains("totalExpectedHours") && monthly.body().contains("totalActualHours"),
                 "Reporte mensual debe contener totales agregados");
         System.out.println("[PASS] Escenario 5: Reporte Mensual agregado");
+    }
+
+    private static String resolveSampleEmployeeId() throws Exception {
+        if (get("/employee_service/employees/emp-01").statusCode() == 200) return "emp-01";
+        return "emp-001";
     }
 
     private static HttpResponse<String> get(String path) throws Exception {
