@@ -19,7 +19,7 @@ public class ActiveMQEventPublisher implements EventPublisher {
     }
 
     @Override
-    public void publish(TrackingEvent event) {
+    public synchronized void publish(TrackingEvent event) {
         try {
             producer.send(session.createTextMessage(serializer.serialize(event)));
         } catch (JMSException e) {

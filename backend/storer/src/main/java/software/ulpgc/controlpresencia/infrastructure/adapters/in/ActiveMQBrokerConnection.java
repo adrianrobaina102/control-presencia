@@ -12,7 +12,11 @@ public class ActiveMQBrokerConnection implements AutoCloseable {
     private final Session session;
 
     public ActiveMQBrokerConnection(String clientId) throws JMSException {
-        ActiveMQConnectionFactory broker = new ActiveMQConnectionFactory("tcp://localhost:61616");
+        this("tcp://localhost:61616", clientId);
+    }
+
+    public ActiveMQBrokerConnection(String brokerUrl, String clientId) throws JMSException {
+        ActiveMQConnectionFactory broker = new ActiveMQConnectionFactory(brokerUrl);
         broker.setTrustedPackages(List.of());
         this.connection = broker.createConnection();
         this.connection.setClientID(clientId);

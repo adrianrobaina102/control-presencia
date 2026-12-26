@@ -41,19 +41,6 @@ public class Main {
 
         Connection dbConnection = DriverManager.getConnection("jdbc:sqlite:" + dbPath);
         SqlDatamartEventStore datamart = new SqlDatamartEventStore(dbConnection, new SqliteDialect());
-        HttpEventReader historicalReader = new HttpEventReader(httpClient, gatewayUrl + "/storer", gson);
-        new SyncDatamartOperation(historicalReader, datamart).execute();
-
-        EmployeeReader employeeReader = new HttpEmployeeReader(httpClient, gatewayUrl + "/employee_service", gson);
-        ScheduleReader scheduleReader = new HttpScheduleReader(httpClient, gatewayUrl + "/schedule_service", gson);
-
-        var dailyOperation = new GenerateDailyReportOperation(employeeReader, datamart, scheduleReader);
-        var monthlyOperation = new GenerateMonthlyReportOperation(employeeReader, datamart, scheduleReader);
-
-        new WebService("reporting_service_v1", id, host, port, consul, app -> {
-            new GetDailyReportEndPoint(gson, dailyOperation).register(app);
-            new GetMonthlyReportEndPoint(gson, monthlyOperation).register(app);
-        }).start();
 
         ActiveMQBrokerConnection connection = new ActiveMQBrokerConnection(brokerUrl, "reporting-" + id);
         EventReceiver receiver = new ActiveMQEventReceiver(connection.getSession(), "fichajes.topic", "reporting-sub");
@@ -68,9 +55,29 @@ public class Main {
             } catch (Exception ignored) {}
         }));
 
+        HttpEventReader historicalReader = new HttpEventReader(httpClient, gatewayUrl + "/storer", gson);
+        new SyncDatamartOperation(historicalReader, datamart).execute();
+
+        EmployeeReader employeeReader = new HttpEmployeeReader(httpClient, gatewayUrl + "/employee_service", gson);
+        ScheduleReader scheduleReader = new HttpScheduleReader(httpClient, gatewayUrl + "/schedule_service", gson);
+
+        var dailyOperation = new GenerateDailyReportOperation(employeeReader, datamart, scheduleReader);
+        var monthlyOperation = new GenerateMonthlyReportOperation(employeeReader, datamart, scheduleReader);
+
+        new WebService("reporting_service_v1", id, host, port, consul, app -> {
+            new GetDailyReportEndPoint(gson, dailyOperation).register(app);
+            new GetMonthlyReportEndPoint(gson, monthlyOperation).register(app);
+        }).start();
+
         while (running.get()) {
-            String message = receiver.receive();
-            if (message != null) saveEventOperation.execute(message);
+            try {
+                String message = receiver.receive();
+                if (message != null) saveEventOperation.execute(message);
+            } catch (Exception e) {
+                if (running.get()) {
+                    System.err.println("Error processing event in reporting-service: " + e.getMessage());
+                }
+            }
         }
     }
 

@@ -19,8 +19,9 @@ public class Main {
         String host = args.length > 1 ? args[1] : "localhost";
         int port = args.length > 2 ? Integer.parseInt(args[2]) : 7071;
         String consul = args.length > 3 ? args[3] : "http://localhost:8500";
+        String brokerUrl = args.length > 4 ? args[4] : System.getenv().getOrDefault("ACTIVEMQ_URL", "tcp://localhost:61616");
 
-        ActiveMQBrokerConnection connection = new ActiveMQBrokerConnection("storer-datalake");
+        ActiveMQBrokerConnection connection = new ActiveMQBrokerConnection(brokerUrl, "storer-" + id);
         EventReceiver receiver = new ActiveMQEventReceiver(connection.getSession(), "fichajes.topic", "storer-sub");
         File storeDir = new File("store");
         Gson gson = new Gson();
@@ -46,10 +47,16 @@ public class Main {
 
         System.out.println("Storer encendido. Escuchando nuevos fichajes del topic...");
         while (running.get()) {
-            String message = receiver.receive();
-            if (message != null) {
-                System.out.println("Message received from topic: " + message);
-                storeOperation.execute(message);
+            try {
+                String message = receiver.receive();
+                if (message != null) {
+                    System.out.println("Message received from topic: " + message);
+                    storeOperation.execute(message);
+                }
+            } catch (Exception e) {
+                if (running.get()) {
+                    System.err.println("Error processing event in storer: " + e.getMessage());
+                }
             }
         }
     }
