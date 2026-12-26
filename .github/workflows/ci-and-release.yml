@@ -40,6 +40,7 @@ jobs:
         run: |
           if [ -n "$SONAR_TOKEN" ]; then
             mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+              -Dmaven.compiler.source=25 -Dmaven.compiler.target=25 \
               -Dsonar.host.url="$SONAR_HOST_URL" \
               -Dsonar.token="$SONAR_TOKEN" \
               -Dsonar.organization=adrianrobaina102 \
@@ -50,7 +51,7 @@ jobs:
           fi
 
       - name: Empaquetar JARs
-        run: mvn -B package -DskipTests
+        run: mvn -B package -DskipTests -Dmaven.compiler.source=25 -Dmaven.compiler.target=25
 
       - uses: actions/upload-artifact@v4
         with:
