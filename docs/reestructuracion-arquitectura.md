@@ -43,7 +43,7 @@ software.ulpgc.controlpresencia/
 ├── architecture/                                  <-- Core de negocio (100% Java puro, sin librerías externas)
 │   ├── model/                                     <-- Objetos puros del negocio (records, enums, entidades y value objects)
 │   ├── domain/                                    <-- Clases que manejan los objetos del negocio (reglas puras, cálculos, políticas)
-│   ├── operations/                                  <-- Acciones del sistema (Operation<Input, Output<T>> e implementaciones)
+│   ├── operations/                                <-- Acciones del sistema (Operation<Input, Output<T>> e implementaciones)
 │   └── ports/
 │       ├── in/                                    <-- Contratos de entrada
 │       ├── processing/                            <-- Contratos de transformación / serialización
@@ -105,7 +105,7 @@ Así, el Caso de Uso contiene la regla de negocio y decide si algo es un `ok`, `
 
 1. **Frontera HTTP (Adaptador de entrada):**
    * Validador defensivo antes de llegar al caso de uso: comprobación de nulos, cadenas vacías, rangos válidos, formatos de fecha (`LocalDate`, `YearMonth`), IDs permitidos.
-   * Si la entrada es inválida a nivel formato HTTP $\rightarrow$ `400 Bad Request` inmediato con mensaje descriptivo estructurado en JSON.
+   * Si la entrada es inválida a nivel de formato HTTP -> `400 Bad Request` inmediato con mensaje descriptivo estructurado en JSON.
 2. **Serialización desacoplada:**
    * Puerto `Serializer` / `Deserializer` en `ports/out` o adaptadores de serialización dedicados para no dispersar `Gson` o `Jackson` por el código de negocio.
 

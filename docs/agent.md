@@ -49,7 +49,7 @@ Se aplica de forma estricta el Principio de Responsabilidad Única (SRP) y el Pr
 
 ## 4. Regla de Oro: Inversión de Dependencias (Pure DI) y Desacoplamiento Externo
 Ninguna clase de negocio ni ningún adaptador debe instanciar por su cuenta dependencias externas pesadas o de terceros (como `new Gson()`, conexiones JMS de ActiveMQ, instancias de `new Faker()` o servidores Javalin).
-- **Inyección por Constructor:** Todas las dependencias externas (`Gson`, `Session`/`Connection` de ActiveMQ, `Faker`, rutas `File`, `Context` de Javalin) deben ser recibidas a través del constructor del adaptador correspondiente (`private final`).
+- **Inyección por Constructor:** Todas las dependencias externas (`Gson`, `Session`/`Connection` de ActiveMQ, `Faker`, rutas `File`, conexiones JDBC) deben ser recibidas a través del constructor del adaptador correspondiente (`private final`).
 - **Composition Root (`Main.java`):** La clase `Main` de cada módulo es el único lugar de toda la aplicación autorizado para instanciar librerías externas, arrancar servidores/conexiones, ensamblar los adaptadores con los casos de uso y arrancar la ejecución.
 
 ---
@@ -61,7 +61,7 @@ El sistema opera en módulos independientes comunicados por Apache ActiveMQ (`tc
 - **Consumo Seguro y Apagado Limpio (`storer` y `reporting-service`):**
   - Se utiliza `Session.CLIENT_ACKNOWLEDGE` y suscripciones durables (`storer-sub` y `reporting-sub`) para confirmar el mensaje solo tras guardarlo.
   - El adaptador consumidor utiliza `consumer.receive(2000)` en bucle controlado por `AtomicBoolean` (cerrado en shutdown hook) sin hilos manuales de consumo.
-- **Data Lake (`storer`) y Datamart (`reporting-service`):** Los eventos crudos se almacenan cronológicamente en `store/YYYY/MM/YYYYMMDD.log`, y el Datamart analítico se mantiene en `reporting.db` (SQLite WAL) con replay inicial desde `storer`.
+- **Data Lake (`storer`) y Datamart (`reporting-service`):** Los eventos crudos se almacenan cronológicamente en `store/YYYY/MM/YYYYMMDD.jsonl`, y el Datamart analítico se mantiene en `reporting.db` (SQLite WAL) con replay inicial desde `storer`.
 
 ---
 
@@ -113,15 +113,15 @@ El asistente actúa como el guardián de la calidad arquitectónica y de la rúb
    - Todo debe resolverse secuencialmente con timeouts nativos (ej. `consumer.receive(timeout)`).
 
 4. **Alerta 4: Cumplimiento de la Rúbrica Oficial (IS2 - ULPGC)**
-   - Documento de referencia: Artefacto `rubrica_proyecto_extraordinario.md`.
+   - Documento externo de referencia académica: `rubrica_proyecto_extraordinario.md` (criterios de evaluación de la asignatura, fuera del repositorio).
    - **Modelo de Horarios (20%):** Avisar proactivamente de que se requieren como mínimo **3 tipos de horario** claramente modelados:
      1. Corrido de oficina (ej. 08:00 a 16:00).
      2. Partido de tienda/restauración (ej. 09:00 a 14:00 y 17:00 a 20:00).
      3. Turnos/guardias rotativas de hospital (turnos rotativos 24/7).
      Además de cálculo de horas efectivas y detección de incidencias (retraso, salida temprana, ausencia, horas extra).
-   - **Estructura Frontend/Backend y 3 Aplicaciones UI (20%):** Avisar si el código mezcla responsabilidades visuales en el backend o si no se contempla la división de los **3 frontends** exigidos (Registro de presencia, Consulta/Auditoría de incidencias, y Administración de horarios).
+   - **Estructura Frontend/Backend y 3 Aplicaciones/Vistas UI (20%):** Avisar si el código mezcla responsabilidades visuales en el backend o si no se cubren las **3 vistas funcionales** exigidas (Registro de presencia, Consulta/Auditoría de incidencias y Administración de horarios), materializadas en la SPA web por roles (`frontend/index.html`) y el terminal Swing (`TurnstileFrame`/`CardReaderFrame`).
    - **Persistencia y Trazabilidad (15%):** Avisar si algún dato crítico (empleados, horarios, fichajes) se almacena en memoria volátil sin persistencia ni posibilidad de auditoría histórica.
-   - **README y Evidencias de Ejecución (15%):** Avisar cuando falten diagramas C4/hexagonal o capturas de pantalla de los 3 frontends antes de cerrar el proyecto.
+   - **README y Evidencias de Ejecución (15%):** Avisar cuando falten diagramas de arquitectura/UML o capturas de pantalla de las vistas de usuario antes de cerrar el proyecto.
 
 5. **Alerta 5: Recordatorio de Releases y Versionado GitFlow (Tags)**
    - Salta en cuanto se finaliza un hito funcional o servicio para avisar: *"¡Atención! Hemos completado este hito funcional. Toca hacer merge a master y crear el tag vX.X.0 antes de pasar a la siguiente tarea."*

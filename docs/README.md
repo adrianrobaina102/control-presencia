@@ -15,6 +15,7 @@ Bienvenido al centro de documentación técnica del sistema distribuido de **Con
 | **[`agent.md`](agent.md)** | **Architecture Guardrails & Guidelines**: Especificaciones técnicas, Clean Code, Pure DI y cumplimiento de la rúbrica oficial. |
 | **[`load-testing.md`](load-testing.md)** | **Pruebas de Carga y Estrés (Locust)**: Resultados hasta 2,000 usuarios concurrentes con BD llena (500 empleados y 30,000 eventos). |
 | **[`quality-report.md`](quality-report.md)** | **Informe de Calidad Estática (SonarQube / JaCoCo)**: Análisis de fiabilidad, seguridad (`java:S5301`), cierre JDBC y cobertura. |
+| **[`reestructuracion-arquitectura.md`](reestructuracion-arquitectura.md)** | **Propuesta Histórica de Reestructuración**: Documento de diseño previo a las Fases 6–8 (patrón `Output`, validación HTTP y desacople REST). |
 | **[`images/`](images/)** | Esquemas conceptuales originales de pizarra y capturas reales de los frontends y Consul. |
 
 ---

@@ -5,7 +5,7 @@ Este documento describe de forma visual cómo fluyen las acciones en el sistema 
 ---
 
 ## 1. Flujo 1: Registro y Emisión de un Fichaje (Módulo `tracking-service`)
-Muestra cómo una petición HTTP externa entra por Javalin, atraviesa el caso de uso sin acoplamiento y viaja como mensaje ligero hacia la cola de ActiveMQ.
+Muestra cómo una petición HTTP externa entra por Javalin, atraviesa el caso de uso sin acoplamiento y viaja como mensaje ligero hacia el Topic de ActiveMQ.
 
 ```text
 [ Cliente Web / Navegador / Torno: POST o GET http://localhost:7070/events?event=2026-11-02T15:00:00Z;emp-01;Oficina;In ]
@@ -39,13 +39,13 @@ Muestra cómo una petición HTTP externa entra por Javalin, atraviesa el caso de
 [ Topic ActiveMQ: "fichajes.topic" ] ────────> Mensaje distribuido a suscriptores durables
        │
        ▼
-[ context.status(201).result("Event registered") ] ──> Respuesta HTTP 201 al cliente
+[ context.status(201).result("Presence registered successfully") ] ──> Respuesta HTTP 201 al cliente
 ```
 
 ---
 
 ## 2. Flujo 2: Consumo y Persistencia en el Data Lake (Módulo `storer`)
-Muestra el procesamiento de la cola de ActiveMQ hacia el sistema de archivos cronológico en disco, con confirmación segura `CLIENT_ACKNOWLEDGE` y parada limpia sin hilos.
+Muestra el procesamiento desde el Topic de ActiveMQ hacia el sistema de archivos cronológico en disco, con confirmación segura `CLIENT_ACKNOWLEDGE` y parada limpia sin hilos.
 
 ```text
 [ Topic ActiveMQ: "fichajes.topic" (Durable Sub: "storer-sub") ]
@@ -65,19 +65,19 @@ Muestra el procesamiento de la cola de ActiveMQ hacia el sistema de archivos cro
        │
        ├──> Extrae timestamp del String: "2026-11-02T15:00:00Z"
        ├──> Calcula carpetas: store / YYYY / MM
-       ├──> Calcula fichero: YYYYMMDD.log  (ej: store/2026/11/20261102.log)
+       ├──> Calcula fichero: YYYYMMDD.jsonl  (ej: store/2026/11/20261102.jsonl)
        │
        ▼ (Escritura atómica en modo APPEND y UTF-8)
-[ Files.writeString(logFile, row, APPEND) ] ──> ¡Fichaje guardado de forma permanente en disco!
+[ Files.writeString(jsonlFile, row, APPEND) ] ──> Fichaje guardado de forma permanente en disco
        │
        ▼ (Solo tras asegurar el guardado en disco)
-[ message.acknowledge() ] ─────────────────────> ActiveMQ ya puede borrar el mensaje de la cola
+[ message.acknowledge() ] ─────────────────────> ActiveMQ confirma la entrega a la suscripción durable
 ```
 
 ---
 
 ## 3. Flujo 3: Consulta del Histórico de Fichajes en el Data Lake (Módulo `storer`)
-Muestra cómo el usuario o supervisor consulta en su navegador todos los eventos registrados sin tener que meter parámetros forzados.
+Muestra cómo el usuario o supervisor consulta en su navegador todos los eventos registrados sin necesidad de introducir parámetros obligatorios.
 
 ```text
 [ Navegador Web: GET http://localhost:7071/ ]
@@ -95,7 +95,7 @@ Muestra cómo el usuario o supervisor consulta en su navegador todos los eventos
 [ FileEventReader.read() ] (infrastructure.adapters.out)
        │
        ├──> Files.walk(storeRoot) ─────────> Recorre todas las carpetas del Data Lake
-       ├──> Filtra ficheros *.log ─────────> Lee cada línea cronológicamente
+       ├──> Filtra ficheros *.jsonl ────────> Lee cada línea cronológicamente
        │
        ▼
 [ Retorna List<String> con todos los fichajes ]
@@ -136,28 +136,31 @@ backend/tracking-service/src/main/java/software/ulpgc/controlpresencia/
 ```text
 backend/storer/src/main/java/software/ulpgc/controlpresencia/
 │
-├── application/                         <-- EL CORE (Reglas de persistencia puras)
-│   ├── ports/                           <-- Contratos: EventReceiver, EventRepository, EventReader
-│   └── operations/                        <-- Casos de uso: StoreEventOperation, GetEventsOperation
+├── architecture/                         <-- EL CORE (Reglas de persistencia puras)
+│   ├── ports/                            <-- Contratos: EventReceiver, EventWriter, EventReader
+│   └── operations/                       <-- Casos de uso: Operation, StoreEventOperation, GetEventsOperation
 │
-├── infrastructure/                      <-- INFRAESTRUCTURA (Ficheros, ActiveMQ y Web)
+├── infrastructure/                       <-- INFRAESTRUCTURA (Ficheros, ActiveMQ y Web)
 │   └── adapters/
-│       ├── ActiveMQBrokerConnection.java <-- Conexión JMS con CLIENT_ACKNOWLEDGE
-│       ├── ActiveMQEventReceiver.java    <-- Consumidor con timeout de 2000ms
-│       ├── FileEventRepository.java      <-- Escribe en store/YYYY/MM/YYYYMMDD.log
-│       ├── FileEventReader.java          <-- Lee recursivamente los logs de store/
-│       └── endpoints/                    <-- Adaptadores Web Javalin:
-│           ├── EndPoint.java
-│           └── GetEventsEndPoint.java    <-- Sirve el listado en GET /
+│       ├── in/                           <-- Entradas JMS y HTTP:
+│       │   ├── ActiveMQBrokerConnection.java <-- Conexión JMS con CLIENT_ACKNOWLEDGE y ClientID
+│       │   ├── ActiveMQEventReceiver.java    <-- Suscripción durable (storer-sub) con timeout de 2000ms
+│       │   ├── WebService.java               <-- Servidor Javalin + registro en Consul
+│       │   ├── ConsulRegistry.java           <-- Registro HTTP en Consul
+│       │   ├── EndPoint.java                 <-- Contrato de endpoints
+│       │   └── GetEventsEndPoint.java        <-- Sirve el listado en GET / y GET /events
+│       └── out/                          <-- Persistencia en disco:
+│           ├── FileEventWriter.java          <-- Escribe JSON Lines en store/YYYY/MM/YYYYMMDD.jsonl
+│           └── FileEventReader.java          <-- Lee recursivamente los ficheros *.jsonl de store/
 │
-└── Main.java                            <-- COMPOSITION ROOT (Puerto 7071, drena la cola y arranca)
+└── Main.java                             <-- COMPOSITION ROOT (Puerto 7071, bucle AtomicBoolean sobre fichajes.topic)
 ```
 
 ---
 
-## 5. Evolución hacia Microservicios Distribuidos (Portero)
+## 5. Evolución hacia Microservicios Distribuidos (Esquemas Iniciales)
 
-A partir del diseño en clase y los esquemas en pizarra, el sistema evoluciona hacia una arquitectura de múltiples microservicios independientes comunicados mediante API y Message Broker, configurados de forma externa.
+> **Nota histórica:** Esta sección documenta los esquemas originales de pizarra que originaron la evolución hacia microservicios independientes. Para la topología actual completa (incluyendo `schedule-*`, `reporting-service` con Datamart CQRS, `auth-service`, Nginx y Consul), consulta [`system-architecture.md`](system-architecture.md).
 
 ### 5.1. Esquemas de Pizarra y Red de Servicios
 
@@ -167,7 +170,7 @@ A partir del diseño en clase y los esquemas en pizarra, el sistema evoluciona h
 ![Mesh y Configuración Externa](images/mesh-and-configuration.jpg)
 *Esquema 2: Red Mesh con Gateway y formato del fichero de configuración (broker-url, token, employee-service-url, building-service-url).*
 
-### 5.2. Mapa General de la Red de Servicios
+### 5.2. Mapa General de la Red de Servicios (Fase Inicial)
 ```text
                        [ Fichero configuration.json ]
                        (broker-url, broker-token, employee-url, building-url)
@@ -180,23 +183,23 @@ A partir del diseño en clase y los esquemas en pizarra, el sistema evoluciona h
         ▼                               ▼                               ▼
 [ employee-service ]            [ ActiveMQ Broker ]             [ building-service ]
         ▲                               │                               ▲
-        │ (HTTP: gestiona)              ▼ (JMS: consume cola)           │ (HTTP: gestiona)
+        │ (HTTP: gestiona)              ▼ (JMS: consume topic)          │ (HTTP: gestiona)
 [ employee-admin ]                 [ storer ]                   [ building-admin ]
 (Employee Console)              (Guarda en store/)
 ```
 
-### 5.3. Módulos del Sistema
-1. **`tracking-service`**: Servicio de captura de eventos de presencia desde dispositivos (físicos o simulados). Lee configuración externa (configuration.json), valida si procede contra servicios satélite y publica eventos en el Broker.
-2. **storer**: Servicio de ingestión y archivo histórico. Consume los eventos publicados en el broker y los persiste en disco con alta disponibilidad y confirmación segura.
-3. **employee-service**: Microservicio con API REST para la gestión y consulta de empleados.
-4. **employee-admin**: Consola o interfaz administrativa para la gestión del ciclo de vida de los empleados.
-5. **`building-service`**: Microservicio con API REST para la gestión y consulta de edificios/sedes.
-6. **`building-admin`**: Consola o interfaz administrativa para la gestión de edificios/sedes.
+### 5.3. Módulos Base del Sistema
+1. **`tracking-service`**: Servicio de captura de eventos de presencia desde dispositivos (físicos o simulados). Lee configuración externa (`configuration.json`), valida si procede contra servicios satélite y publica eventos en el Broker.
+2. **`storer`**: Servicio de ingestión y archivo histórico. Consume los eventos publicados en el broker y los persiste en disco con alta disponibilidad y confirmación segura.
+3. **`employee-service`**: Microservicio con API REST para la consulta de empleados y contratos.
+4. **`employee-admin`**: Microservicio administrativo CRUD para la gestión del ciclo de vida de los empleados.
+5. **`building-service`**: Microservicio con API REST para la consulta de edificios y sedes.
+6. **`building-admin`**: Microservicio administrativo CRUD para la gestión de edificios y sedes.
 
 ---
 
 ## 6. Reglas de Oro para Defender la Arquitectura
 1. **Pure DI (Inversión de dependencias pura):** Ningún adaptador hace `new` de URLs, conexiones o librerías dentro de sí mismo. Todo entra por constructor (`private final`). El `Main` es el único lugar donde se instancian las herramientas técnicas.
-2. **Sin Concurrencia Manual:** No se usan `Thread`, `Runnable` ni `ExecutorService` para gestionar el consumidor. Se resuelve secuencialmente con `consumer.receive(2000)` para salir del bucle cuando la cola se vacíe.
+2. **Sin Concurrencia Manual:** No se usan `Thread`, `Runnable` ni `ExecutorService` para gestionar los consumidores JMS. El consumo continuo en `storer` y `reporting-service` se resuelve secuencialmente con `consumer.receive(2000)` dentro de un bucle controlado por `AtomicBoolean` y apagado limpio mediante shutdown hook.
 3. **Seguridad contra pérdidas de datos:** `storer` solo confirma (`acknowledge`) después de que `Files.writeString` termine con éxito en disco. Si el disco falla, el mensaje permanece seguro en ActiveMQ.
-4. **Sobrecarga de Métodos en Endpoints:** Los endpoints dividen las fases de trabajo sobrecargando el método `execute(...)` para mantener un único nivel de abstracción por método.
+4. **Endpoints Limpios y Reutilizables:** Los adaptadores HTTP implementan `EndPoint` aprovechando sus métodos `default` (`parseBody`, `writeResponse`) para centralizar el parseo y escritura de respuestas `Output<T>` manteniendo un único nivel de abstracción por método.

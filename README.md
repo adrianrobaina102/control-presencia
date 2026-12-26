@@ -4,7 +4,7 @@
 [![Maven](https://img.shields.io/badge/Build-Maven%20Multimodule-C71A36?logo=apachemaven&logoColor=white)](https://maven.apache.org/)
 [![ActiveMQ](https://img.shields.io/badge/Broker-Apache%20ActiveMQ%20(JMS)-blue?logo=apache&logoColor=white)](https://activemq.apache.org/)
 [![Javalin](https://img.shields.io/badge/Web-Javalin%206.1.3-brightgreen)](https://javalin.io/)
-[![Testing](https://img.shields.io/badge/Testing-JUnit%205%20%7C%20AssertJ-25A162?logo=junit5&logoColor=white)](https://junit.org/junit5/)
+[![Testing](https://img.shields.io/badge/Testing-JUnit%20Jupiter%20%7C%20AssertJ-25A162?logo=junit5&logoColor=white)](https://junit.org/junit5/)
 [![Architecture](https://img.shields.io/badge/Architecture-Hexagonal%20(Ports%20%26%20Adapters)-blueviolet)](docs/README.md)
 
 Proyecto de la asignatura **Ingeniería del Software 2 (ULPGC)**. Sistema distribuido de control de presencia, gestión de turnos laborales y auditoría horaria diseñado bajo **Arquitectura Hexagonal (Puertos y Adaptadores)**, Inversión de Dependencias pura (**Pure DI**) y mensajería asíncrona tolerante a fallos.
@@ -13,7 +13,7 @@ Proyecto de la asignatura **Ingeniería del Software 2 (ULPGC)**. Sistema distri
 
 ---
 
-## 1.  Objetivo y Modelo de Negocio
+## 1. Objetivo y Modelo de Negocio
 
 El sistema gestiona de forma distribuida el registro puntual de asistencia (`In` / `Out`) de empleados, desacoplando completamente los dispositivos de captura de presencia del almacenamiento histórico y de los servicios de consulta.
 
@@ -25,7 +25,7 @@ El sistema modela y audita **3 regímenes laborales** bien diferenciados:
 
 ---
 
-## 2.  Diagramas de Clases UML y Arquitectura Hexagonal
+## 2. Diagramas de Clases UML y Arquitectura Hexagonal
 
 Cada microservicio aísla estrictamente su Core (`architecture`) de la infraestructura y frameworks (`infrastructure`). Además de los diagramas globales de **Casos de Uso** ([`use-cases.drawio`](docs/diagrams/use-cases/use-cases.drawio)) e **Interacción entre Servicios** ([`service-interactions.drawio`](docs/diagrams/interactions/service-interactions.drawio)), cada módulo cuenta con su propio diagrama UML:
 
@@ -34,7 +34,7 @@ Gestiona la lectura de presencia desde terminales físicos o llamadas HTTP y pub
 *(Diagrama editable en [`docs/diagrams/core-services/tracking-service.drawio`](docs/diagrams/core-services/tracking-service.drawio))*
 
 ### B. Módulo `storer` (Data Lake y Persistencia Asíncrona)
-Consume eventos de ActiveMQ con confirmación segura `CLIENT_ACKNOWLEDGE`, particiona los fichajes cronológicamente en disco en formato plano (`store/YYYY/MM/YYYYMMDD.log`) y expone la API de consulta (`GET /events`).
+Consume eventos de ActiveMQ con confirmación segura `CLIENT_ACKNOWLEDGE`, particiona los fichajes cronológicamente en disco en formato JSON Lines (`store/YYYY/MM/YYYYMMDD.jsonl`) y expone la API de consulta (`GET /events`).
 *(Diagrama editable en [`docs/diagrams/core-services/storer.drawio`](docs/diagrams/core-services/storer.drawio))*
 
 ### C. Módulos `employee-service` y `employee-admin` (Lectura / Escritura Empleados)
@@ -49,8 +49,8 @@ Separación de microservicios entre consulta (`building-service`, `:7073`, `GET 
 Separación de microservicios entre consulta (`schedule-service`, `:7074`, `GET /schedules`) y administración CRUD (`schedule-admin`, `:7079`, `POST`/`PUT`/`DELETE`) sobre SQLite WAL (`schedules.db`) para normativas de jornada, intervalos (`TimeInterval`), tipos de turno (`ShiftType`) y tolerancias.
 *(Diagramas en [`docs/diagrams/read-services/schedule-service.drawio`](docs/diagrams/read-services/schedule-service.drawio) y [`docs/diagrams/admin-services/schedule-admin.drawio`](docs/diagrams/admin-services/schedule-admin.drawio))*
 
-### F. Módulo `reporting-service` (Motor Analítico)
-Cruza eventos del Data Lake (`storer`), contratos (`employee-service`) y horarios (`schedule-service`) para emitir reportes diarios (`/reports/daily`) y mensuales (`/reports/monthly`) en `:7075`.
+### F. Módulo `reporting-service` (Motor Analítico y Datamart CQRS)
+Consume el Topic `fichajes.topic` en streaming (con replay inicial desde `storer`), mantiene el Datamart indexado en SQLite WAL (`reporting.db`) y cruza contratos (`employee-service`) y horarios (`schedule-service`) para emitir reportes diarios (`/reports/daily`) y mensuales (`/reports/monthly`) en `:7075`.
 *(Diagrama editable en [`docs/diagrams/core-services/reporting-service.drawio`](docs/diagrams/core-services/reporting-service.drawio))*
 
 ### G. Módulo `auth-service` (Autenticación y Roles)
@@ -59,7 +59,7 @@ Gestiona el acceso (`POST /login`) y activación de cuentas (`POST /register`) e
 
 ---
 
-## 3.  Dependencias y Entorno de Desarrollo
+## 3. Dependencias y Entorno de Desarrollo
 
 - **JDK:** Oracle OpenJDK 27 (compatible con JDK 21+).
 - **Gestor de construcción:** Apache Maven multimodular (`pom.xml` padre en raíz y módulos bajo `backend/`).
@@ -68,13 +68,13 @@ Gestiona el acceso (`POST /login`) y activación de cuentas (`POST /register`) e
   - `SLF4J Simple 2.0.9`: Fachada de logging para Javalin y ActiveMQ.
   - `ActiveMQ Client 5.18.3`: Conexión JMS con el broker de mensajería.
   - `Gson 2.11.0`: Deserialización JSON desacoplada de la lógica de dominio.
-  - `SQLite JDBC (3.47.1.0)`: Persistencia relacional ligera en modo WAL (`employees.db`, `buildings.db`, `schedules.db`, `users.db`).
-  - `JUnit 5 (6.1.3)` & `AssertJ Core (3.27.7)`: Pruebas unitarias automatizadas con aserciones fluidas.
+  - `SQLite JDBC (3.47.1.0)`: Persistencia relacional ligera en modo WAL (`employees.db`, `buildings.db`, `schedules.db`, `users.db`, `reporting.db`).
+  - `JUnit Jupiter (6.1.3)` & `AssertJ Core (3.27.7)`: Pruebas unitarias automatizadas con aserciones fluidas.
   - `DataFaker 2.0.2`: Generación de datos sintéticos realistas para pruebas de carga.
 
 ---
 
-## 4.  Compilación y Ejecución
+## 4. Compilación y Ejecución
 
 ### Paso 1: Levantar infraestructura Docker (Consul + Nginx + ActiveMQ)
 ```bash
@@ -118,15 +118,22 @@ Cada microservicio corre de forma autónoma en su propio puerto y proceso:
 
 ---
 
-## 5.  Estructura del Repositorio
+## 5. Estructura del Repositorio
 
 ```text
+├── .github/workflows/ci-and-release.yml                # Pipeline CI/CD (Maven, JaCoCo, SonarCloud y Release)
+├── acceptance-tests/AcceptanceTests.java               # Pruebas de aceptación E2E contra Nginx (:8080)
+├── load-tests/                                         # Pruebas de carga y estrés (Locust + MassiveSeeder)
 ├── docs/                                               # Centro de documentación técnica
 │   ├── README.md                                       # Índice maestro de documentación
+│   ├── system-architecture.md                          # Arquitectura de sistema (Event-Driven + CQRS)
 │   ├── architecture.md                                 # Red de microservicios y flujos detallados
 │   ├── agent.md                                        # Architecture Guardrails & Directrices de Calidad
 │   ├── roadmap.md                                      # Planificación por fases y control de entrega
-│   ├── diagrams/                                       # Diagramas de arquitectura editables (.drawio)
+│   ├── load-testing.md                                 # Informe de pruebas de carga y estrés (Locust)
+│   ├── quality-report.md                               # Informe de calidad estática (SonarQube / JaCoCo)
+│   ├── reestructuracion-arquitectura.md                # Propuesta histórica de reestructuración REST
+│   ├── diagrams/                                       # Diagramas editables (.drawio) y exportados (.jpg)
 │   │   ├── README.md                                   # Índice por categorías y detalles técnicos
 │   │   ├── use-cases/use-cases.drawio                  # Casos de uso (Terminal, Empleado, Manager, Admin)
 │   │   ├── interactions/service-interactions.drawio    # Flujos Gateway, Consul, ActiveMQ y SQLite WAL
@@ -134,7 +141,7 @@ Cada microservicio corre de forma autónoma en su propio puerto y proceso:
 │   │   ├── read-services/                              # employee-service, building-service, schedule-service
 │   │   └── admin-services/                             # employee-admin, building-admin, schedule-admin
 │   └── images/                                         # Esquemas conceptuales y capturas
-├── frontend/                                           # Directorio raíz para aplicaciones cliente
+├── frontend/                                           # Aplicación web SPA por roles (index.html, app.js, styles.css)
 ├── backend/                                            # Módulos del backend distribuido
 │   ├── tracking-service/                               # Captura y emisión (Puerto 7070 & Swing GUI)
 │   ├── storer/                                         # Consumo JMS y Data Lake (Puerto 7071)
@@ -144,18 +151,18 @@ Cada microservicio corre de forma autónoma en su propio puerto y proceso:
 │   ├── building-admin/                                 # Administración CRUD de sedes (Puerto 7077)
 │   ├── schedule-service/                               # Consulta de regímenes horarios (Puerto 7074)
 │   ├── schedule-admin/                                 # Administración CRUD de horarios (Puerto 7079)
-│   ├── reporting-service/                              # Motor analítico diario y mensual (Puerto 7075)
+│   ├── reporting-service/                              # Motor analítico y Datamart SQLite (Puerto 7075)
 │   ├── auth-service/                                   # Autenticación y registro de usuarios (Puerto 7078)
 │   └── load-balancer/                                  # Docker Compose (Nginx, Consul, ActiveMQ) y start.ps1
 └── store/                                              # Data Lake particionado cronológicamente
     └── YYYY/
         └── MM/
-            └── YYYYMMDD.log
+            └── YYYYMMDD.jsonl
 ```
 
 ---
 
-## 6.  Contrato de Comunicación HTTP
+## 6. Contrato de Comunicación HTTP
 
 | Microservicio | Método | Ruta | Descripción | Código |
 | :--- | :---: | :--- | :--- | :---: |
@@ -170,13 +177,13 @@ Cada microservicio corre de forma autónoma en su propio puerto y proceso:
 
 ---
 
-## 7.  Verificación y Pruebas Unitarias
+## 7. Verificación y Pruebas Unitarias
 
-El proyecto cuenta con una batería completa de pruebas automatizadas con JUnit 5 y AssertJ en todos sus módulos:
+El proyecto cuenta con una batería completa de pruebas automatizadas con JUnit Jupiter y AssertJ en todos sus módulos:
 - **`tracking-service`:** `RegisterPresenceOperationTest`, `JsonConfigurationReaderTest`, `ActiveMQEventPublisherTest`.
 - **`storer`:** `StoreEventOperationTest`, `GetEventsOperationTest`, `FileEventWriterTest`, `ActiveMQEventReceiverTest`.
 - **`employee-service` / `employee-admin`:** `GetEmployeeOperationTest`, `ListEmployeesOperationTest`, `SqlEmployeeReaderTest`, `Create/Update/DeleteEmployeeOperationTest`, `SqlEmployeeWriterTest`.
-- **`building-service` / `building-admin`:** `GetBuildingOperationTest`, `ListBuildingsOperationTest`, `JsonBuildingReaderTest`, `Create/Update/DeleteBuildingOperationTest`, `SqliteBuildingWriterTest`.
+- **`building-service` / `building-admin`:** `GetBuildingOperationTest`, `ListBuildingsOperationTest`, `JsonBuildingReaderTest`, `Create/Update/DeleteBuildingOperationTest`, `JsonFileBuildingWriterTest`.
 - **`schedule-service` / `schedule-admin`:** `GetScheduleOperationTest`, `ListSchedulesOperationTest`, `SqlScheduleReaderTest`, `Create/Update/DeleteScheduleOperationTest`, `SqlScheduleWriterTest`.
 - **`reporting-service`:** `DailyReportCalculatorTest`, `GenerateDailyReportOperationTest`, `GenerateMonthlyReportOperationTest`, `HttpEmployeeReaderTest`, `HttpEventReaderTest`, `HttpScheduleReaderTest`, `SqlDatamartEventStoreTest`, `SyncDatamartOperationTest`.
 - **`auth-service`:** `LoginOperationTest`, `RegisterUserOperationTest`, `SqlUserWriterTest`.
@@ -197,7 +204,7 @@ Consulta el informe completo y los pasos de reproducción en [`docs/load-testing
 
 ---
 
-## 8.  Principios de Diseño para la Defensa (IS2)
+## 8. Principios de Diseño para la Defensa (IS2)
 
 1. **Pure DI:** Cero `new` dentro de clases de negocio o adaptadores. Todas las dependencias técnicas entran por constructor (`private final`) y se ensamblan únicamente en el Composition Root (`Main.java`).
 2. **Sin Concurrencia Manual:** No se usan `Thread`, `Runnable` ni `ExecutorService` para la gestión de colas; el consumo se gestiona secuencialmente mediante timeouts JMS.
@@ -205,7 +212,7 @@ Consulta el informe completo y los pasos de reproducción en [`docs/load-testing
 
 ---
 
-## 9.  Evidencias y Capturas
+## 9. Evidencias y Capturas
 
 ### Login y Panel de Fichaje
 ![Login](docs/images/frontend-login.png)

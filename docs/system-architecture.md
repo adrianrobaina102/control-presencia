@@ -23,7 +23,7 @@ El sistema combina una arquitectura **Orientada a Eventos (Event-Driven)** con e
        │ JMS (Topic: fichajes.topic)                  │ Lee Datamart SQLite (reporting.db)
        ▼                                              ├──▶ employee-service (:7072)
   Apache ActiveMQ (:61616)                            └──▶ schedule-service (:7074)
-       ├──► Durable Sub (storer :7071) ──▶ store/YYYY/MM/YYYYMMDD.log (Datalake)
+       ├──► Durable Sub (storer :7071) ──▶ store/YYYY/MM/YYYYMMDD.jsonl (Datalake)
        └──► Durable Sub (reporting-service :7075) ──▶ reporting.db (Datamart SQLite WAL)
 ```
 

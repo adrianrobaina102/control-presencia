@@ -14,7 +14,7 @@ Este documento recoge los resultados de rendimiento, concurrencia y resistencia 
 * **Seeding masivo (`load-tests/MassiveSeeder.java`):**
   * **500 empleados** (`emp-001`..`emp-500`) repartidos entre los 3 regímenes horarios (`CONTINUOUS`, `SPLIT`, `ROTATING`).
   * **20 edificios** (`bld-001`..`bld-020`).
-  * **30,000 eventos de fichaje** (30 días históricos) persistidos tanto en el **Datamart SQLite (`reporting.db`)** como en el **Datalake (`store/YYYY/MM/YYYYMMDD.log`)**, generado en **792 ms**.
+  * **30,000 eventos de fichaje** (30 días históricos) persistidos tanto en el **Datamart SQLite (`reporting.db`)** como en el **Datalake (`store/YYYY/MM/YYYYMMDD.jsonl`)**, generados en **792 ms**.
 
 ---
 
