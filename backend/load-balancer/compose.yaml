@@ -4,6 +4,8 @@ services:
   consul:
     image: hashicorp/consul:2.1.0
     command: agent -dev -client=0.0.0.0 -recursor=127.0.0.11
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "8500:8500"
       - "8600:8600"
@@ -16,6 +18,8 @@ services:
 
   nginx:
     image: nginx:stable
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       consul:
         condition: service_healthy
