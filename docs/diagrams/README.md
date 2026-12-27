@@ -4,31 +4,41 @@
 
 ---
 
-## Índice por Carpetas
+## Vistas Principales por Bloque
 
-### 1. Casos de Uso (`use-cases/`)
-- **Casos de Uso (actores y permisos):** [`use-cases.jpg`](use-cases/use-cases.jpg)
+### 1. Visión Global e Interacción entre Servicios (CQRS + Gateway)
+Muestra la comunicación de extremo a extremo: los clientes entran por **Nginx (`:8080`)** con descubrimiento en **Consul (`:8500`)**; los fichajes de `tracking-service` viajan por el Topic **`fichajes.topic`** de ActiveMQ hacia el Data Lake (`storer`, JSON Lines) y el Datamart (`reporting-service`, `reporting.db`).
 
-### 2. Interacción entre Servicios (`interactions/`)
-- **Interacción entre Servicios (Gateway, Consul, ActiveMQ Topic, Datalake y Datamart):** [`service-interactions.jpg`](interactions/service-interactions.jpg)
+![Interacción entre Servicios](interactions/service-interactions.jpg)
 
-### 3. Core de Fichajes, Almacenamiento, Reportes y Auth (`core-services/`)
-- **Captura y Publicación (`tracking-service`) — Core:** [`tracking-service-core.jpg`](core-services/tracking-service-core.jpg)
-- **Captura y Publicación (`tracking-service`) — Infraestructura:** [`tracking-service-infra.jpg`](core-services/tracking-service-infra.jpg)
-- **Ingesta y Data Lake (`storer`):** [`storer.jpg`](core-services/storer.jpg)
-- **Núcleo Analítico y Datamart (`reporting-service`) — Core:** [`reporting-service-core.jpg`](core-services/reporting-service-core.jpg)
-- **Núcleo Analítico y Datamart (`reporting-service`) — Infraestructura:** [`reporting-service-infra.jpg`](core-services/reporting-service-infra.jpg)
-- **Autenticación (`auth-service`):** [`auth-service.jpg`](core-services/auth-service.jpg)
+- **También en este bloque:** [Casos de Uso (`use-cases.jpg`)](use-cases/use-cases.jpg) | [Interacción entre Servicios (`service-interactions.jpg`)](interactions/service-interactions.jpg)
 
-### 4. Servicios de Consulta (`read-services/`)
-- **Empleados (`employee-service`):** [`employee-service.jpg`](read-services/employee-service.jpg)
-- **Edificios y Sedes (`building-service`):** [`building-service.jpg`](read-services/building-service.jpg)
-- **Regímenes Horarios (`schedule-service`):** [`schedule-service.jpg`](read-services/schedule-service.jpg)
+### 2. Bloque Core y Motor Analítico (`core-services/`)
+Representa el núcleo de `reporting-service`, responsable de calcular horas efectivas e incidencias sobre los 3 regímenes horarios (`CONTINUOUS`, `SPLIT`, `ROTATING`) leyendo del Datamart CQRS.
 
-### 5. Servicios de Administración CRUD (`admin-services/`)
-- **Administración de Empleados (`employee-admin`):** [`employee-admin.jpg`](admin-services/employee-admin.jpg)
-- **Administración de Edificios (`building-admin`):** [`building-admin.jpg`](admin-services/building-admin.jpg)
-- **Administración de Horarios (`schedule-admin`):** [`schedule-admin.jpg`](admin-services/schedule-admin.jpg)
+![Núcleo Analítico reporting-service](core-services/reporting-service-core.jpg)
+
+- **Resto del bloque Core:**
+  - **Captura y Publicación (`tracking-service`) — Core:** [`tracking-service-core.jpg`](core-services/tracking-service-core.jpg)
+  - **Captura y Publicación (`tracking-service`) — Infraestructura:** [`tracking-service-infra.jpg`](core-services/tracking-service-infra.jpg)
+  - **Ingesta y Data Lake (`storer`):** [`storer.jpg`](core-services/storer.jpg)
+  - **Núcleo Analítico (`reporting-service`) — Core:** [`reporting-service-core.jpg`](core-services/reporting-service-core.jpg)
+  - **Núcleo Analítico (`reporting-service`) — Infraestructura:** [`reporting-service-infra.jpg`](core-services/reporting-service-infra.jpg)
+  - **Autenticación (`auth-service`):** [`auth-service.jpg`](core-services/auth-service.jpg)
+
+### 3. Bloque de Catálogos y Administración CRUD (`read-services/` y `admin-services/`)
+Ilustra el patrón hexagonal estándar replicado en los 6 servicios maestros (`employee`, `building` y `schedule`): modelos `record`/`enum`, contrato `Operation<I, O>` con `Output<T>`, puertos segregados (`*Reader` / `*Writer`), SQLite WAL y `EndPoint` desacoplados.
+
+![Administración de Empleados employee-admin](admin-services/employee-admin.jpg)
+
+- **Servicios de Consulta (`read-services/`):**
+  - **Empleados (`employee-service`):** [`employee-service.jpg`](read-services/employee-service.jpg)
+  - **Edificios y Sedes (`building-service`):** [`building-service.jpg`](read-services/building-service.jpg)
+  - **Regímenes Horarios (`schedule-service`):** [`schedule-service.jpg`](read-services/schedule-service.jpg)
+- **Servicios de Administración CRUD (`admin-services/`):**
+  - **Administración de Empleados (`employee-admin`):** [`employee-admin.jpg`](admin-services/employee-admin.jpg)
+  - **Administración de Edificios (`building-admin`):** [`building-admin.jpg`](admin-services/building-admin.jpg)
+  - **Administración de Horarios (`schedule-admin`):** [`schedule-admin.jpg`](admin-services/schedule-admin.jpg)
 
 ---
 
