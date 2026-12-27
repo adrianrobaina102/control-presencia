@@ -13,7 +13,7 @@ El sistema combina una arquitectura **Orientada a Eventos (Event-Driven)** con e
                  │
                  ▼ HTTP (:8080/api/v1/*)
   ┌─────────────────────────────┐
-  │ Nginx Gateway (:8080)       │ ◀── Consul (:8500 Service Discovery)
+  │ Nginx Gateway (:8080)       │ <-- Consul (:8500 Service Discovery)
   └──────────────┬──────────────┘
                  │
        ┌─────────┴────────────────────────────────────┐
@@ -21,10 +21,10 @@ El sistema combina una arquitectura **Orientada a Eventos (Event-Driven)** con e
   [ Lado Command (Eventos) ]                     [ Lado Query / Analítico ]
   tracking-service (:7070)                       reporting-service (:7075)
        │ JMS (Topic: fichajes.topic)                  │ Lee Datamart SQLite (reporting.db)
-       ▼                                              ├──▶ employee-service (:7072)
-  Apache ActiveMQ (:61616)                            └──▶ schedule-service (:7074)
-       ├──► Durable Sub (storer :7071) ──▶ store/YYYY/MM/YYYYMMDD.jsonl (Datalake)
-       └──► Durable Sub (reporting-service :7075) ──▶ reporting.db (Datamart SQLite WAL)
+       ▼                                              ├──> employee-service (:7072)
+  Apache ActiveMQ (:61616)                            └──> schedule-service (:7074)
+       ├──> Durable Sub (storer :7071) --> store/YYYY/MM/YYYYMMDD.jsonl (Datalake)
+       └──> Durable Sub (reporting-service :7075) --> reporting.db (Datamart SQLite WAL)
 ```
 
 ---

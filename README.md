@@ -25,37 +25,23 @@ El sistema modela y audita **3 regímenes laborales** bien diferenciados:
 
 ---
 
-## 2. Diagramas de Clases UML y Arquitectura Hexagonal
+## 2. Arquitectura y Diagramas UML
 
-Cada microservicio aísla estrictamente su Core (`architecture`) de la infraestructura y frameworks (`infrastructure`). Además de los diagramas globales de **Casos de Uso** ([`use-cases.jpg`](docs/diagrams/use-cases/use-cases.jpg)) e **Interacción entre Servicios** ([`service-interactions.jpg`](docs/diagrams/interactions/service-interactions.jpg)), cada módulo cuenta con su propio diagrama UML:
+Cada microservicio aísla estrictamente su Core (`architecture`) de la infraestructura y frameworks (`infrastructure`) bajo **Arquitectura Hexagonal** y **Pure DI**.
 
-### A. Módulo `tracking-service` (Capturador y Productor)
-Gestiona la lectura de presencia desde terminales físicos o llamadas HTTP y publica los eventos de forma individual en el broker JMS.
-*(Diagramas en [`tracking-service-core.jpg`](docs/diagrams/core-services/tracking-service-core.jpg) y [`tracking-service-infra.jpg`](docs/diagrams/core-services/tracking-service-infra.jpg))*
+![Interacción entre Servicios](docs/diagrams/interactions/service-interactions.jpg)
 
-### B. Módulo `storer` (Data Lake y Persistencia Asíncrona)
-Consume eventos de ActiveMQ con confirmación segura `CLIENT_ACKNOWLEDGE`, particiona los fichajes cronológicamente en disco en formato JSON Lines (`store/YYYY/MM/YYYYMMDD.jsonl`) y expone la API de consulta (`GET /events`).
-*(Diagrama en [`storer.jpg`](docs/diagrams/core-services/storer.jpg))*
+| Módulo | Puerto | Responsabilidad Principal | Persistencia |
+| :--- | :---: | :--- | :--- |
+| **`tracking-service`** | `7070` | Captura de fichajes (HTTP / Swing) y emisión a `fichajes.topic` | ActiveMQ |
+| **`storer`** | `7071` | Suscriptor durable al Topic y Data Lake inmutable (`store/YYYY/MM/YYYYMMDD.jsonl`) | JSON Lines |
+| **`employee-service` / `-admin`** | `7072` / `7076` | Consulta y CRUD de empleados, roles y contratos | `employees.db` |
+| **`building-service` / `-admin`** | `7073` / `7077` | Consulta y CRUD de edificios y sedes | `buildings.db` |
+| **`schedule-service` / `-admin`** | `7074` / `7079` | Consulta y CRUD de regímenes horarios (`CONTINUOUS`, `SPLIT`, `ROTATING`) | `schedules.db` |
+| **`reporting-service`** | `7075` | Proyector CQRS (Datamart) y reportes diarios/mensuales | `reporting.db` |
+| **`auth-service`** | `7078` | Login y registro con SHA-256 validado contra `employee-service` | `users.db` |
 
-### C. Módulos `employee-service` y `employee-admin` (Lectura / Escritura Empleados)
-Separación de microservicios entre consulta (`employee-service`, `:7072`, `GET /employees`) y administración CRUD (`employee-admin`, `:7076`, `POST`/`PUT`/`DELETE`) sobre SQLite WAL (`employees.db`).
-*(Diagramas en [`employee-service.jpg`](docs/diagrams/read-services/employee-service.jpg) y [`employee-admin.jpg`](docs/diagrams/admin-services/employee-admin.jpg))*
-
-### D. Módulos `building-service` y `building-admin` (Lectura / Escritura Sedes)
-Separación de microservicios entre consulta (`building-service`, `:7073`, `GET /buildings`) y administración CRUD (`building-admin`, `:7077`, `POST`/`PUT`/`DELETE`) sobre SQLite WAL (`buildings.db`).
-*(Diagramas en [`building-service.jpg`](docs/diagrams/read-services/building-service.jpg) y [`building-admin.jpg`](docs/diagrams/admin-services/building-admin.jpg))*
-
-### E. Módulos `schedule-service` y `schedule-admin` (Lectura / Escritura Horarios)
-Separación de microservicios entre consulta (`schedule-service`, `:7074`, `GET /schedules`) y administración CRUD (`schedule-admin`, `:7079`, `POST`/`PUT`/`DELETE`) sobre SQLite WAL (`schedules.db`) para normativas de jornada, intervalos (`TimeInterval`), tipos de turno (`ShiftType`) y tolerancias.
-*(Diagramas en [`schedule-service.jpg`](docs/diagrams/read-services/schedule-service.jpg) y [`schedule-admin.jpg`](docs/diagrams/admin-services/schedule-admin.jpg))*
-
-### F. Módulo `reporting-service` (Motor Analítico y Datamart CQRS)
-Consume el Topic `fichajes.topic` en streaming (con replay inicial desde `storer`), mantiene el Datamart indexado en SQLite WAL (`reporting.db`) y cruza contratos (`employee-service`) y horarios (`schedule-service`) para emitir reportes diarios (`/reports/daily`) y mensuales (`/reports/monthly`) en `:7075`.
-*(Diagramas en [`reporting-service-core.jpg`](docs/diagrams/core-services/reporting-service-core.jpg) y [`reporting-service-infra.jpg`](docs/diagrams/core-services/reporting-service-infra.jpg))*
-
-### G. Módulo `auth-service` (Autenticación y Roles)
-Gestiona el acceso (`POST /login`) y activación de cuentas (`POST /register`) en `:7078` con contraseñas hasheadas en **SHA-256** sobre SQLite WAL (`users.db`), validando el estado activo y rol actualizado contra `employee-service`.
-*(Diagrama en [`auth-service.jpg`](docs/diagrams/core-services/auth-service.jpg))*
+> **Ver todos los diagramas UML (14 diagramas):** consulta [`docs/diagrams/README.md`](docs/diagrams/README.md) para ver los diagramas de casos de uso, interacciones y clases de cada microservicio (con `tracking-service` y `reporting-service` divididos en Core e Infraestructura).
 
 ---
 
