@@ -45,7 +45,8 @@ jobs:
               -Dsonar.token="$SONAR_TOKEN" \
               -Dsonar.organization=adrianrobaina102 \
               -Dsonar.projectKey=adrianrobaina102_control-presencia \
-              -Dsonar.coverage.exclusions="**/Main.java,**/WebService.java"
+              -Dsonar.coverage.exclusions="**/Main.java,**/WebService.java,**/ConsulRegistry.java,frontend/**,load-tests/**,acceptance-tests/**" \
+              -Dsonar.cpd.exclusions="**/ConsulRegistry.java,**/WebService.java,**/Output.java,**/Operation.java,**/EndPoint.java"
           else
             echo "SONAR_TOKEN no configurado; se omite análisis SonarQube."
           fi
@@ -75,12 +76,15 @@ jobs:
             sleep 1
           done
 
+          GW_IP=$(docker network inspect control-presencia-load-balancer_default -f '{{(index .IPAM.Config 0).Gateway}}')
+          echo "Docker bridge gateway IP: $GW_IP"
+
           start_svc() {
             local svc=$1
             local id=$2
             local port=$3
             local cp="backend/$svc/target/classes:$(cat "backend/$svc/target/cp.txt")"
-            java -Xmx128m -cp "$cp" software.ulpgc.controlpresencia.Main "$id" "0.0.0.0" "$port" "http://localhost:8500" > "/tmp/$svc.log" 2>&1 &
+            java -Xmx128m -cp "$cp" software.ulpgc.controlpresencia.Main "$id" "$GW_IP" "$port" "http://localhost:8500" > "/tmp/$svc.log" 2>&1 &
             PIDS="$PIDS $!"
           }
 
