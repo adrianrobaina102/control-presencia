@@ -98,11 +98,12 @@ O manualmente desde IntelliJ ejecutando `Main.java` de cada módulo (`7070`–`7
 
 ### Tests
 ```bash
-mvn test -pl backend/employee-service,backend/employee-admin,backend/building-service,backend/building-admin,backend/schedule-service,backend/schedule-admin,backend/reporting-service,backend/auth-service
+# Tests unitarios de todos los modulos (sin requerir ActiveMQ levantado)
+mvn test -Dtest="!ActiveMQEventPublisherTest,!ActiveMQEventReceiverTest" -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
-### Ejecución de los Servicios Distribuidos
-Cada microservicio corre de forma autónoma en su propio puerto y proceso:
+### Arranque manual alternativo (sin `start.ps1`)
+Si prefieres arrancar cada microservicio manualmente desde IntelliJ en lugar de usar `start.ps1`:
 
 1. **Arrancar el Ingestor / Consumidor (`storer` - Puerto 7071):**  
    Ejecutar la clase `Main` en `backend/storer`.
@@ -207,7 +208,7 @@ Consulta el informe completo y los pasos de reproducción en [`docs/load-testing
 ## 8. Principios de Diseño para la Defensa (IS2)
 
 1. **Pure DI:** Cero `new` dentro de clases de negocio o adaptadores. Todas las dependencias técnicas entran por constructor (`private final`) y se ensamblan únicamente en el Composition Root (`Main.java`).
-2. **Sin Concurrencia Manual:** No se usan `Thread`, `Runnable` ni `ExecutorService` para la gestión de colas; el consumo se gestiona secuencialmente mediante timeouts JMS.
+2. **Sin Concurrencia Manual:** No se usan `Thread`, `Runnable` ni `ExecutorService` para la gestión del Topic JMS (`fichajes.topic`); el consumo se resuelve secuencialmente mediante timeouts (`consumer.receive(2000)`).
 3. **Persistencia Garantizada:** `storer` solo confirma (`CLIENT_ACKNOWLEDGE`) tras asegurar el volcado físico en disco mediante `Files.writeString`.
 
 ---

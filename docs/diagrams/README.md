@@ -11,7 +11,7 @@ Muestra la comunicación de extremo a extremo: los clientes entran por **Nginx (
 
 ![Interacción entre Servicios](interactions/service-interactions.jpg)
 
-- **También en este bloque:** [Casos de Uso (`use-cases.jpg`)](use-cases/use-cases.jpg) | [Interacción entre Servicios (`service-interactions.jpg`)](interactions/service-interactions.jpg)
+- **También en este bloque:** [Casos de Uso (`use-cases.jpg`)](use-cases/use-cases.jpg).
 
 ### 2. Bloque Core y Motor Analítico (`core-services/`)
 Representa el núcleo de `reporting-service`, responsable de calcular horas efectivas e incidencias sobre los 3 regímenes horarios (`CONTINUOUS`, `SPLIT`, `ROTATING`) leyendo del Datamart CQRS.
@@ -22,7 +22,6 @@ Representa el núcleo de `reporting-service`, responsable de calcular horas efec
   - **Captura y Publicación (`tracking-service`) — Core:** [`tracking-service-core.jpg`](core-services/tracking-service-core.jpg)
   - **Captura y Publicación (`tracking-service`) — Infraestructura:** [`tracking-service-infra.jpg`](core-services/tracking-service-infra.jpg)
   - **Ingesta y Data Lake (`storer`):** [`storer.jpg`](core-services/storer.jpg)
-  - **Núcleo Analítico (`reporting-service`) — Core:** [`reporting-service-core.jpg`](core-services/reporting-service-core.jpg)
   - **Núcleo Analítico (`reporting-service`) — Infraestructura:** [`reporting-service-infra.jpg`](core-services/reporting-service-infra.jpg)
   - **Autenticación (`auth-service`):** [`auth-service.jpg`](core-services/auth-service.jpg)
 
@@ -36,7 +35,6 @@ Ilustra el patrón hexagonal estándar replicado en los 6 servicios maestros (`e
   - **Edificios y Sedes (`building-service`):** [`building-service.jpg`](read-services/building-service.jpg)
   - **Regímenes Horarios (`schedule-service`):** [`schedule-service.jpg`](read-services/schedule-service.jpg)
 - **Servicios de Administración CRUD (`admin-services/`):**
-  - **Administración de Empleados (`employee-admin`):** [`employee-admin.jpg`](admin-services/employee-admin.jpg)
   - **Administración de Edificios (`building-admin`):** [`building-admin.jpg`](admin-services/building-admin.jpg)
   - **Administración de Horarios (`schedule-admin`):** [`schedule-admin.jpg`](admin-services/schedule-admin.jpg)
 
