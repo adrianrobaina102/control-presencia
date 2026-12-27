@@ -76,8 +76,12 @@ jobs:
             sleep 1
           done
 
-          sed 's/consul:8600/127.0.0.1:8600/g' backend/load-balancer/webservice.conf > /tmp/webservice-ci.conf
-          docker run -d --name ci-nginx --network host -v /tmp/webservice-ci.conf:/etc/nginx/conf.d/default.conf:ro nginx:stable
+          docker run -d --name ci-nginx \
+            --network control-presencia-load-balancer_default \
+            --add-host=host.docker.internal:host-gateway \
+            -p 8080:80 \
+            -v "$PWD/backend/load-balancer/webservice.conf:/etc/nginx/conf.d/default.conf:ro" \
+            nginx:stable
 
           start_svc() {
             local svc=$1
@@ -97,9 +101,9 @@ jobs:
 
           READY=0
           for i in $(seq 1 30); do
-            if curl -sf http://localhost:80/api/v1/employee_service/employees > /dev/null \
-              && curl -sf http://localhost:80/api/v1/building_service/buildings > /dev/null \
-              && curl -sf http://localhost:80/api/v1/schedule_service/schedules > /dev/null; then
+            if curl -sf http://localhost:8080/api/v1/employee_service/employees > /dev/null \
+              && curl -sf http://localhost:8080/api/v1/building_service/buildings > /dev/null \
+              && curl -sf http://localhost:8080/api/v1/schedule_service/schedules > /dev/null; then
               READY=1
               break
             fi
@@ -111,7 +115,7 @@ jobs:
             exit 1
           fi
 
-          locust -f load-tests/locustfile.py --host http://localhost:80 --headless -u 10 -r 5 -t 15s --only-summary --exit-code-on-error 1
+          locust -f load-tests/locustfile.py --host http://localhost:8080 --headless -u 10 -r 5 -t 15s --only-summary --exit-code-on-error 1
 
       - uses: actions/upload-artifact@v4
         with:
