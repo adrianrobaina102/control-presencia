@@ -85,19 +85,25 @@ jobs:
 
           start_svc() {
             local svc=$1
+            local id=$2
+            local port=$3
             local cp="backend/$svc/target/classes:$(cat "backend/$svc/target/cp.txt")"
-            java -Xmx128m -cp "$cp" software.ulpgc.controlpresencia.Main > "/tmp/$svc.log" 2>&1 &
+            java -Xmx128m -cp "$cp" software.ulpgc.controlpresencia.Main "$id" "0.0.0.0" "$port" "http://localhost:8500" > "/tmp/$svc.log" 2>&1 &
             PIDS="$PIDS $!"
           }
 
-          for svc in employee-admin building-admin schedule-admin auth-service; do
-            start_svc "$svc"
-          done
+          start_svc employee-admin ea1 7076
+          start_svc building-admin ba1 7077
+          start_svc schedule-admin sa1 7079
+          start_svc auth-service as1 7078
           sleep 4
 
-          for svc in tracking-service storer employee-service building-service schedule-service reporting-service; do
-            start_svc "$svc"
-          done
+          start_svc tracking-service ts1 7070
+          start_svc storer st1 7071
+          start_svc employee-service es1 7072
+          start_svc building-service bs1 7073
+          start_svc schedule-service ss1 7074
+          start_svc reporting-service rs1 7075
 
           READY=0
           for i in $(seq 1 30); do
@@ -111,7 +117,8 @@ jobs:
           done
           if [ "$READY" -ne 1 ]; then
             echo "Los microservicios no respondieron a tiempo por Nginx"
-            tail -n 30 /tmp/*.log || true
+            docker logs ci-nginx || true
+            tail -n 20 /tmp/*.log || true
             exit 1
           fi
 
