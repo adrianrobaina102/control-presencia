@@ -27,9 +27,28 @@ El sistema modela y audita **3 regímenes laborales** bien diferenciados:
 
 ## 2. Arquitectura y Diagramas UML
 
-Cada microservicio aísla estrictamente su Core (`architecture`) de la infraestructura y frameworks (`infrastructure`) bajo **Arquitectura Hexagonal** y **Pure DI**.
+Cada microservicio aísla estrictamente su Core (`architecture`) de la infraestructura y frameworks (`infrastructure`) bajo **Arquitectura Hexagonal** y **Pure DI**. A continuación se muestra el diagrama principal de cada bloque arquitectónico y los enlaces al resto de vistas detalladas ([índice completo en `docs/diagrams/`](docs/diagrams/README.md)):
+
+### 2.1. Visión Global e Interacción entre Servicios (CQRS + Gateway)
+Muestra la topología completa del sistema: los frontends entran por **Nginx (`:8080`)** con descubrimiento dinámico en **Consul (`:8500`)**; los fichajes emitidos por `tracking-service` viajan por el Topic **`fichajes.topic`** de ActiveMQ hacia dos suscriptores durables: el Data Lake (`storer`, JSON Lines) y el Datamart analítico (`reporting-service`, `reporting.db`).
 
 ![Interacción entre Servicios](docs/diagrams/interactions/service-interactions.jpg)
+
+*También en este bloque:* [Casos de Uso (`use-cases.jpg`)](docs/diagrams/use-cases/use-cases.jpg).
+
+### 2.2. Bloque Core y Motor Analítico (`core-services/`)
+Representa el núcleo de `reporting-service`, encargado de cruzar fichajes del Datamart con contratos y los 3 regímenes horarios (`CONTINUOUS`, `SPLIT`, `ROTATING`) mediante `DailyReportCalculator` e `IncidentDetector` para generar reportes diarios y mensuales sin acoplamiento a infraestructura.
+
+![Núcleo Analítico reporting-service](docs/diagrams/core-services/reporting-service-core.jpg)
+
+*Resto de diagramas del bloque:* [`reporting-service-infra.jpg`](docs/diagrams/core-services/reporting-service-infra.jpg) | [`tracking-service-core.jpg`](docs/diagrams/core-services/tracking-service-core.jpg) | [`tracking-service-infra.jpg`](docs/diagrams/core-services/tracking-service-infra.jpg) | [`storer.jpg`](docs/diagrams/core-services/storer.jpg) | [`auth-service.jpg`](docs/diagrams/core-services/auth-service.jpg).
+
+### 2.3. Bloque de Catálogos y Administración CRUD (`read-services/` y `admin-services/`)
+Ilustra el patrón hexagonal estándar replicado en los 6 servicios de maestros (`employee`, `building` y `schedule`): modelos inmutables (`record`/`enum`), contrato `Operation<I, O>` con `Output<T>`, segregación de puertos (`*Reader` / `*Writer`), persistencia SQLite WAL y adaptadores `EndPoint` desacoplados.
+
+![Administración de Empleados employee-admin](docs/diagrams/admin-services/employee-admin.jpg)
+
+*Resto de diagramas del bloque:* [`employee-service.jpg`](docs/diagrams/read-services/employee-service.jpg) | [`building-service.jpg`](docs/diagrams/read-services/building-service.jpg) | [`building-admin.jpg`](docs/diagrams/admin-services/building-admin.jpg) | [`schedule-service.jpg`](docs/diagrams/read-services/schedule-service.jpg) | [`schedule-admin.jpg`](docs/diagrams/admin-services/schedule-admin.jpg).
 
 | Módulo | Puerto | Responsabilidad Principal | Persistencia |
 | :--- | :---: | :--- | :--- |
@@ -40,8 +59,6 @@ Cada microservicio aísla estrictamente su Core (`architecture`) de la infraestr
 | **`schedule-service` / `-admin`** | `7074` / `7079` | Consulta y CRUD de regímenes horarios (`CONTINUOUS`, `SPLIT`, `ROTATING`) | `schedules.db` |
 | **`reporting-service`** | `7075` | Proyector CQRS (Datamart) y reportes diarios/mensuales | `reporting.db` |
 | **`auth-service`** | `7078` | Login y registro con SHA-256 validado contra `employee-service` | `users.db` |
-
-> **Ver todos los diagramas UML (14 diagramas):** consulta [`docs/diagrams/README.md`](docs/diagrams/README.md) para ver los diagramas de casos de uso, interacciones y clases de cada microservicio (con `tracking-service` y `reporting-service` divididos en Core e Infraestructura).
 
 ---
 
