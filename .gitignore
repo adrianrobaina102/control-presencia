@@ -48,3 +48,6 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Diagramas fuente (solo locales) ###
+docs/diagrams/**/*.drawio

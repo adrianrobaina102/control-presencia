@@ -6,7 +6,7 @@ Actúa como un compañero de equipo experto en Ingeniería del Software en Java 
 - **Formato de Cambios:** Cuando modifiques archivos existentes que ya tienen bastante código, señala claramente con comentarios `// <-- AÑADIR AQUÍ` o `// <-- CAMBIO CLAVE` qué líneas exactas deben tocarse.
 - **Idioma:** Explicaciones y conversación en **español**. Código, nombres de variables/clases/métodos y mensajes de **Git commits en inglés** (mensajes claros, descriptivos y directos en imperativo, **sin** usar prefijos de Conventional Commits como `feat:`, `fix:`, `refactor:`, etc.).
 - **Commits Atómicos y Cortos:** Cada commit debe representar una única unidad lógica de cambio (una sola responsabilidad por commit). Los mensajes deben ser concisos y de **una sola línea directa**, sin cuerpos largos ni viñetas redundantes (ejemplo: `Add Operation base interface and RegisterTrackingEventOperation implementation`). Separar siempre código, pruebas y documentación en commits independientes.
-- **Formato de Diagramas (Draw.io):** Todos los diagramas UML de arquitectura se mantienen y versionan en formato editable **`.drawio`** dentro de `docs/diagrams/` organizados por carpetas (`use-cases/`, `interactions/`, `core-services/`, `read-services/`, `admin-services/`), permitiendo su lectura y actualización continua en paralelo al desarrollo.
+- **Formato de Diagramas:** Todos los diagramas UML de arquitectura se mantienen localmente en `.drawio` (ignorados en Git) y se publican exportados en **`.jpg`** dentro de `docs/diagrams/` organizados por carpetas (`use-cases/`, `interactions/`, `core-services/`, `read-services/`, `admin-services/`).
 - **Restricciones Académicas:** **PROHIBIDO** utilizar concurrencia compleja o hilos (`Thread`, `ExecutorService`, `Runnable`) para gestionar el ciclo de vida de los consumidores. Todo debe resolverse de forma secuencial y limpia (ej. mediante timeouts nativos de red/JMS).
 
 ---
@@ -135,6 +135,6 @@ El asistente actúa como el guardián de la calidad arquitectónica y de la rúb
   - Persistencia **SQLite WAL** en `auth`, `employee`, `building`, `schedule` y **Datamart CQRS** (`reporting.db`) sobre ActiveMQ Topic (`fichajes.topic`).
   - Clean Code, SOLID y DRY: `Output<T>`, `*Validator`, métodos `default` en `EndPoint`, ISP (`*Finder`/`*Lister`), `ConsulRegistry`, `try-with-resources` en JDBC y paquetes unificados (`adapters/in`, `adapters/out`, `adapters/out/dialect`).
   - Infraestructura Docker (`Nginx` + `Consul` + `ActiveMQ`), `start.ps1`, CI/CD (GitHub Actions + JaCoCo + SonarCloud), pruebas de carga con Locust + BD llena (`docs/load-testing.md`), aceptación E2E (`acceptance-tests/AcceptanceTests.java`) y calidad SonarQube A/A/A (`docs/quality-report.md`).
-  - Diagramas UML, casos de uso e interacciones en `docs/diagrams/` (`.drawio` + `.jpg`) y evidencias en `docs/images/`.
+  - Diagramas UML, casos de uso e interacciones en `docs/diagrams/` (`.jpg`) y evidencias en `docs/images/`.
 - **Siguiente paso hacia `v6.0.0` (Entrega Final):**
   - Revisión final de diagramas exportados, merge definitivo `develop` -> `master` y tag/Release `v6.0.0`.

@@ -27,35 +27,35 @@ El sistema modela y audita **3 regímenes laborales** bien diferenciados:
 
 ## 2. Diagramas de Clases UML y Arquitectura Hexagonal
 
-Cada microservicio aísla estrictamente su Core (`architecture`) de la infraestructura y frameworks (`infrastructure`). Además de los diagramas globales de **Casos de Uso** ([`use-cases.drawio`](docs/diagrams/use-cases/use-cases.drawio)) e **Interacción entre Servicios** ([`service-interactions.drawio`](docs/diagrams/interactions/service-interactions.drawio)), cada módulo cuenta con su propio diagrama UML:
+Cada microservicio aísla estrictamente su Core (`architecture`) de la infraestructura y frameworks (`infrastructure`). Además de los diagramas globales de **Casos de Uso** ([`use-cases.jpg`](docs/diagrams/use-cases/use-cases.jpg)) e **Interacción entre Servicios** ([`service-interactions.jpg`](docs/diagrams/interactions/service-interactions.jpg)), cada módulo cuenta con su propio diagrama UML:
 
 ### A. Módulo `tracking-service` (Capturador y Productor)
 Gestiona la lectura de presencia desde terminales físicos o llamadas HTTP y publica los eventos de forma individual en el broker JMS.
-*(Diagrama editable en [`docs/diagrams/core-services/tracking-service.drawio`](docs/diagrams/core-services/tracking-service.drawio))*
+*(Diagramas en [`tracking-service-core.jpg`](docs/diagrams/core-services/tracking-service-core.jpg) y [`tracking-service-infra.jpg`](docs/diagrams/core-services/tracking-service-infra.jpg))*
 
 ### B. Módulo `storer` (Data Lake y Persistencia Asíncrona)
 Consume eventos de ActiveMQ con confirmación segura `CLIENT_ACKNOWLEDGE`, particiona los fichajes cronológicamente en disco en formato JSON Lines (`store/YYYY/MM/YYYYMMDD.jsonl`) y expone la API de consulta (`GET /events`).
-*(Diagrama editable en [`docs/diagrams/core-services/storer.drawio`](docs/diagrams/core-services/storer.drawio))*
+*(Diagrama en [`storer.jpg`](docs/diagrams/core-services/storer.jpg))*
 
 ### C. Módulos `employee-service` y `employee-admin` (Lectura / Escritura Empleados)
 Separación de microservicios entre consulta (`employee-service`, `:7072`, `GET /employees`) y administración CRUD (`employee-admin`, `:7076`, `POST`/`PUT`/`DELETE`) sobre SQLite WAL (`employees.db`).
-*(Diagramas en [`docs/diagrams/read-services/employee-service.drawio`](docs/diagrams/read-services/employee-service.drawio) y [`docs/diagrams/admin-services/employee-admin.drawio`](docs/diagrams/admin-services/employee-admin.drawio))*
+*(Diagramas en [`employee-service.jpg`](docs/diagrams/read-services/employee-service.jpg) y [`employee-admin.jpg`](docs/diagrams/admin-services/employee-admin.jpg))*
 
 ### D. Módulos `building-service` y `building-admin` (Lectura / Escritura Sedes)
 Separación de microservicios entre consulta (`building-service`, `:7073`, `GET /buildings`) y administración CRUD (`building-admin`, `:7077`, `POST`/`PUT`/`DELETE`) sobre SQLite WAL (`buildings.db`).
-*(Diagramas en [`docs/diagrams/read-services/building-service.drawio`](docs/diagrams/read-services/building-service.drawio) y [`docs/diagrams/admin-services/building-admin.drawio`](docs/diagrams/admin-services/building-admin.drawio))*
+*(Diagramas en [`building-service.jpg`](docs/diagrams/read-services/building-service.jpg) y [`building-admin.jpg`](docs/diagrams/admin-services/building-admin.jpg))*
 
 ### E. Módulos `schedule-service` y `schedule-admin` (Lectura / Escritura Horarios)
 Separación de microservicios entre consulta (`schedule-service`, `:7074`, `GET /schedules`) y administración CRUD (`schedule-admin`, `:7079`, `POST`/`PUT`/`DELETE`) sobre SQLite WAL (`schedules.db`) para normativas de jornada, intervalos (`TimeInterval`), tipos de turno (`ShiftType`) y tolerancias.
-*(Diagramas en [`docs/diagrams/read-services/schedule-service.drawio`](docs/diagrams/read-services/schedule-service.drawio) y [`docs/diagrams/admin-services/schedule-admin.drawio`](docs/diagrams/admin-services/schedule-admin.drawio))*
+*(Diagramas en [`schedule-service.jpg`](docs/diagrams/read-services/schedule-service.jpg) y [`schedule-admin.jpg`](docs/diagrams/admin-services/schedule-admin.jpg))*
 
 ### F. Módulo `reporting-service` (Motor Analítico y Datamart CQRS)
 Consume el Topic `fichajes.topic` en streaming (con replay inicial desde `storer`), mantiene el Datamart indexado en SQLite WAL (`reporting.db`) y cruza contratos (`employee-service`) y horarios (`schedule-service`) para emitir reportes diarios (`/reports/daily`) y mensuales (`/reports/monthly`) en `:7075`.
-*(Diagrama editable en [`docs/diagrams/core-services/reporting-service.drawio`](docs/diagrams/core-services/reporting-service.drawio))*
+*(Diagramas en [`reporting-service-core.jpg`](docs/diagrams/core-services/reporting-service-core.jpg) y [`reporting-service-infra.jpg`](docs/diagrams/core-services/reporting-service-infra.jpg))*
 
 ### G. Módulo `auth-service` (Autenticación y Roles)
 Gestiona el acceso (`POST /login`) y activación de cuentas (`POST /register`) en `:7078` con contraseñas hasheadas en **SHA-256** sobre SQLite WAL (`users.db`), validando el estado activo y rol actualizado contra `employee-service`.
-*(Diagrama editable en [`docs/diagrams/core-services/auth-service.drawio`](docs/diagrams/core-services/auth-service.drawio))*
+*(Diagrama en [`auth-service.jpg`](docs/diagrams/core-services/auth-service.jpg))*
 
 ---
 
@@ -133,11 +133,11 @@ Cada microservicio corre de forma autónoma en su propio puerto y proceso:
 │   ├── load-testing.md                                 # Informe de pruebas de carga y estrés (Locust)
 │   ├── quality-report.md                               # Informe de calidad estática (SonarQube / JaCoCo)
 │   ├── reestructuracion-arquitectura.md                # Propuesta histórica de reestructuración REST
-│   ├── diagrams/                                       # Diagramas editables (.drawio) y exportados (.jpg)
+│   ├── diagrams/                                       # Diagramas UML y arquitectura exportados (.jpg)
 │   │   ├── README.md                                   # Índice por categorías y detalles técnicos
-│   │   ├── use-cases/use-cases.drawio                  # Casos de uso (Terminal, Empleado, Manager, Admin)
-│   │   ├── interactions/service-interactions.drawio    # Flujos Gateway, Consul, ActiveMQ y SQLite WAL
-│   │   ├── core-services/                              # tracking-service, storer, reporting-service, auth-service
+│   │   ├── use-cases/use-cases.jpg                     # Casos de uso (Terminal, Empleado, Manager, Admin)
+│   │   ├── interactions/service-interactions.jpg       # Flujos Gateway, Consul, ActiveMQ y SQLite WAL
+│   │   ├── core-services/                              # tracking-service (core/infra), storer, reporting-service (core/infra), auth-service
 │   │   ├── read-services/                              # employee-service, building-service, schedule-service
 │   │   └── admin-services/                             # employee-admin, building-admin, schedule-admin
 │   └── images/                                         # Esquemas conceptuales y capturas
